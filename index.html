@@ -159,6 +159,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
 @media(max-width:700px){.steps{grid-template-columns:1fr 1fr}.os{grid-template-columns:auto minmax(0,1fr)}.os .acts{grid-column:2;justify-content:flex-start}.bar select{flex:1 1 45%}.seg{width:100%}.seg button{flex:1;padding:0 6px}}
 @media(max-width:600px){table{font-size:11px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);white-space:normal}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:no-preference){.os.flash{animation:fl .8s ease-out}}
+.imp{background:var(--soft);border-radius:10px;padding:12px;border-top:5px solid var(--c)}.imp h3{font-size:16px}.imp p{margin:4px 0 8px;font-size:13px;color:var(--mute)}.imp .drop{padding:14px}
 .prc{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center}
 .prc h3{font-size:15px}.prc p{margin:2px 0 0;font-size:13px;color:var(--mute)}
 .ckl{display:grid;gap:4px;margin-top:6px}.ckl label{display:flex;gap:8px;align-items:center;font-size:13px}
@@ -234,9 +235,9 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
 
   <section id="v-importar" class="hide">
     <div class="card">
-      <h2>Importar o relatório do Neovero</h2>
-      <p class="note">Exporte no Neovero o “Relatório de OS sintético” em Excel (.xlsx) e envie aqui. As OS novas entram, as que já existiam são atualizadas e <b>tudo o que a equipe registrou é mantido</b>.</p>
-      <div id="impBox"><label class="drop"><input type="file" id="fFile" accept=".xlsx,.xls,.csv" class="hide" multiple><b>Escolher arquivo(s) do Neovero</b><br><span class="note">.xlsx (RelOsSintetico). Se calibração, preventiva e segurança elétrica vierem em arquivos separados, selecione todos juntos.</span></label></div>
+      <h2>Importar relatórios do Neovero</h2>
+      <p class="note">Exporte no Neovero o “Relatório de OS sintético” (.xlsx) <b>separado por tipo</b> e importe cada um no seu lugar. Cada importação só atualiza as OS daquele tipo: importar preventivas não mexe nas calibrações, e vice-versa. Tudo o que a equipe registrou é mantido.</p>
+      <div id="impBox" class="two" style="gap:10px"></div>
       <div id="impPrev" class="hide" style="margin-top:14px"></div>
       <p class="note hide" id="impNo">Só administradores podem importar. Peça ao responsável.</p>
     </div>
@@ -464,13 +465,16 @@ function renderGeral(){const grp=f=>{const m=new Map();for(const r of REL){const
   const sa=[...CTL].filter(([os,c])=>!RELMAP.has(os)&&!c.lanc&&(c.and||c.obs));$('sairamCard').classList.toggle('hide',!sa.length);
   $('tSairam').innerHTML='<thead><tr><th>OS</th><th>Equipamento</th><th>Setor</th><th>Andamento</th><th>Observação</th></tr></thead><tbody>'+sa.map(([os,c])=>`<tr class="click" data-open="${esc(os)}"><td>${esc(os)}</td><td>${esc(c.equip)}</td><td>${esc(c.setor)}</td><td>${esc(c.and||'')}</td><td>${esc(c.obs||'')}</td></tr>`).join('')+'</tbody>'}
 
+const IMPC={cal:'#1f3a5a',prev:'#5b8fc9',se:'#c9a92b'};
 function renderImport(){$('impBox').classList.toggle('hide',!canImp);$('impNo').classList.toggle('hide',canImp);
-  const H=(META&&META.hist)||[];$('tHist').innerHTML=H.length?'<thead><tr><th>Data</th><th>Arquivo</th><th class="n">OS</th><th class="n">Novas</th><th class="n">Saíram</th><th>Por</th></tr></thead><tbody>'+H.slice().reverse().map(h=>`<tr><td>${esc(br(h.em))}</td><td>${esc(h.arquivo)}</td><td class="n">${h.total}</td><td class="n">${h.novas}</td><td class="n">${h.sairam}</td><td>${esc(h.por||'')}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td>Nenhuma importação ainda.</td></tr></tbody>'}
+  const T=(META&&META.tipos)||{};const cnt={cal:0,prev:0,se:0};for(const r of REL)cnt[tipoK(r)]++;
+  $('impBox').innerHTML=['cal','prev','se'].map(k=>{const t=T[k]||(k==='cal'&&META&&!META.tipos?{em:META.em,arquivo:META.arquivo}:null);return`<div class="imp" style="--c:${IMPC[k]}"><h3>${TIPOS[k].l==='Seg. elétrica'?'Segurança elétrica':TIPOS[k].l}</h3><p>${cnt[k]} OS no sistema${t?` · última importação ${esc(br(t.em))}`:' · nunca importado'}</p><label class="drop"><input type="file" class="hide" data-imp="${k}" accept=".xlsx,.xls,.csv" multiple><b>Importar ${k==='cal'?'calibrações':k==='prev'?'preventivas':'segurança elétrica'}</b></label></div>`}).join('');
+  const H=(META&&META.hist)||[];$('tHist').innerHTML=H.length?'<thead><tr><th>Data</th><th>Tipo</th><th>Arquivo</th><th class="n">OS</th><th class="n">Novas</th><th class="n">Saíram</th><th>Por</th></tr></thead><tbody>'+H.slice().reverse().map(h=>`<tr><td>${esc(br(h.em))}</td><td>${esc(h.tipo?TIPOS[h.tipo].l:'Calibração')}</td><td>${esc(h.arquivo)}</td><td class="n">${h.total}</td><td class="n">${h.novas}</td><td class="n">${h.sairam}</td><td>${esc(h.por||'')}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td>Nenhuma importação ainda.</td></tr></tbody>'}
 
 function render(){const k=counts();renderStatus(k);const v=location.hash.slice(1)||'registrar';
   if(v==='geral')renderGeral();else if(v==='importar')renderImport();else if(v==='horas')renderHoras();else if(v==='procs')renderProcs();else renderRegistrar(k);
   if(v!=='registrar')$('lote').classList.remove('on');
-  $('sub').textContent=META?`Relatório de ${br(META.em)} · ${REL.length} OS · lançamento no Neovero toda sexta`:(db?'Nenhum relatório importado ainda':'Conectando…')}
+  $('sub').textContent=META?`Atualizado em ${br(META.em)} · ${REL.length} OS · lançamento no Neovero toda sexta`:(db?'Nenhum relatório importado ainda':'Conectando…')}
 
 
 /* ---------- gravação ---------- */
@@ -660,23 +664,27 @@ function parseRows(rows){let h=-1;for(let i=0;i<Math.min(rows.length,30);i++){co
     if(o.os&&/^\d+$/.test(o.os)&&!seen.has(o.os)){seen.add(o.os);out.push(o)}}return out}
 async function readFile(f){const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});
   for(const n of wb.SheetNames){const it=parseRows(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''}));if(it&&it.length)return it}return null}
-function preview(items,arquivo){const novas=items.filter(r=>!RELMAP.has(r.os)).length,ids=new Set(items.map(r=>r.os)),sairam=REL.filter(r=>!ids.has(r.os)).length;pending={items,arquivo,novas,sairam};
-  const nt={cal:0,prev:0,se:0};for(const r of items)nt[tipoK(r)]++;let mult=0;{const m=new Map();for(const r of items){const k=eqKey(r);m.set(k,(m.get(k)||0)+1)}for(const v of m.values())if(v>1)mult++}
-  $('impPrev').classList.remove('hide');$('impPrev').innerHTML=`<p><b>${esc(arquivo)}</b>: ${items.length} OS (${nt.cal} calibração · ${nt.prev} preventiva · ${nt.se} segurança elétrica) · ${mult} equipamentos com mais de 1 OS · <b>${novas}</b> novas · <b>${sairam}</b> saíram do relatório · ${items.length-novas} continuam (registros mantidos).</p><div class="acts" style="justify-content:flex-start"><button id="bImp">Confirmar importação</button><button class="ghost" id="bImpX">Cancelar</button></div>`;
+let impTipo='cal';
+function preview(items,arquivo,k){const doTipo=items.filter(r=>tipoK(r)===k),outros=items.length-doTipo.length;
+  if(!doTipo.length){$('impPrev').classList.remove('hide');$('impPrev').innerHTML=`<p style="color:var(--red)"><b>${esc(arquivo)}</b>: nenhuma OS de <b>${esc(TIPOS[k].l)}</b> nesse arquivo. Confira se exportou o relatório certo no Neovero ou se escolheu o botão de importação certo.</p>`;return}
+  const atual=REL.filter(r=>tipoK(r)===k),ids=new Set(doTipo.map(r=>r.os)),novas=doTipo.filter(r=>!RELMAP.has(r.os)).length,sairam=atual.filter(r=>!ids.has(r.os)).length;
+  pending={items:doTipo,arquivo,novas,sairam,tipo:k};
+  $('impPrev').classList.remove('hide');$('impPrev').innerHTML=`<div class="sibbox" style="border-color:${IMPC[k]};background:var(--panel)"><p style="margin:0"><b>${esc(TIPOS[k].l)}</b> — ${esc(arquivo)}</p><p style="margin:6px 0">${doTipo.length} OS · <b>${novas}</b> novas · <b>${sairam}</b> saíram do relatório · ${doTipo.length-novas} continuam (registros mantidos).${outros?`<br><span style="color:var(--red)">${outros} OS de outros tipos no arquivo serão ignoradas (importe-as no botão do tipo delas).</span>`:''}<br><span class="note">As OS de outros tipos já no sistema não serão alteradas.</span></p><div class="acts" style="justify-content:flex-start"><button id="bImp">Confirmar importação</button><button class="ghost" id="bImpX">Cancelar</button></div></div>`;
   $('bImp').onclick=()=>doImport();$('bImpX').onclick=()=>{pending=null;$('impPrev').classList.add('hide')}}
-$('fFile').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;
+document.addEventListener('change',async e=>{const inp=e.target.closest('[data-imp]');if(!inp)return;const k=inp.dataset.imp,fs=[...inp.files];inp.value='';if(!fs.length)return;
   if(typeof XLSX==='undefined'){toast('O leitor de Excel não carregou. Recarregue a página.');return}
   const all=new Map(),nomes=[];
   for(const f of fs){try{const it=await readFile(f);if(!it){toast(`“${f.name}”: não encontrei a tabela de OS (colunas “OS” e “Equipamento”).`);return}for(const r of it)all.set(r.os,r);nomes.push(f.name)}catch(err){toast(`Não consegui ler “${f.name}”. Envie o .xlsx exportado do Neovero.`);return}}
-  preview([...all.values()],nomes.join(' + '))};
-async function doImport(){if(!pending||!sb)return;const{items,arquivo,novas,sairam}=pending;const b=$('bImp');if(b){b.disabled=true;b.textContent='Importando…'}
+  preview([...all.values()],nomes.join(' + '),k)});
+async function doImport(){if(!pending||!sb)return;const{items,arquivo,novas,sairam}=pending,k=pending.tipo||'cal';const b=$('bImp');if(b){b.disabled=true;b.textContent='Importando…'}
   const hoje=today();for(const r of items)r.inc=r.inc||RELMAP.get(r.os)?.inc||hoje;
   try{for(let i=0;i<items.length;i+=400){const {error}=await sb.from('os_rel').upsert(items.slice(i,i+400).map(r=>({os:r.os,data:r})));if(error)throw error}
-    const ids=new Set(items.map(r=>r.os)),out=REL.filter(r=>!ids.has(r.os)).map(r=>r.os);
+    const ids=new Set(items.map(r=>r.os)),out=REL.filter(r=>tipoK(r)===k&&!ids.has(r.os)).map(r=>r.os);
     for(let i=0;i<out.length;i+=200){const {error}=await sb.from('os_rel').delete().in('os',out.slice(i,i+200));if(error)throw error}
-    const hist=[...(META?.hist||[]),{em:hoje,arquivo,total:items.length,novas,sairam,por:uid||''}].slice(-36);
-    const {error}=await sb.from('rel_meta').upsert({id:1,data:{em:hoje,arquivo,total:items.length,hist}});if(error)throw error;
-    pending=null;$('impPrev').innerHTML=`<p><b>Importação concluída:</b> ${items.length} OS, ${novas} novas, ${sairam} saíram.</p>`;toast('Relatório importado');await loadAll()}
+    const hist=[...(META?.hist||[]),{em:hoje,tipo:k,arquivo,total:items.length,novas,sairam,por:uid||''}].slice(-60);
+    const tipos={...((META&&META.tipos)||(META&&META.em?{cal:{em:META.em,arquivo:META.arquivo,total:META.total}}:{})),[k]:{em:hoje,arquivo,total:items.length}};
+    const {error}=await sb.from('rel_meta').upsert({id:1,data:{em:hoje,arquivo,total:REL.filter(r=>tipoK(r)!==k).length+items.length,tipos,hist}});if(error)throw error;
+    pending=null;$('impPrev').innerHTML=`<p><b>Importação de ${esc(TIPOS[k].l)} concluída:</b> ${items.length} OS, ${novas} novas, ${sairam} saíram.</p>`;toast('Relatório importado');await loadAll()}
   catch(e){console.warn(e);if(b){b.disabled=false;b.textContent='Tentar de novo'}toast(/security|42501/.test((e&&e.message||'')+(e&&e.code||''))?'Só administradores podem importar.':'Falhou no meio da importação. Tente de novo: nada se perde.')}}
 
 /* ---------- dados (Supabase) ---------- */
