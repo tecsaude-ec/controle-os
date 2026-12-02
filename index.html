@@ -95,7 +95,15 @@ button.ghost{background:transparent;color:var(--ink)}button:disabled{opacity:.45
 .pmbar{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px}.pmbar button{min-height:30px;font-size:11px;font-weight:600;background:var(--panel);color:var(--ink);border:1px solid var(--line);padding:0 10px}.pmbar button.on{background:#5b2d91;border-color:#5b2d91;color:#fff}.pmbar button b{font-weight:500;opacity:.7;margin-left:4px}
 .pmopts{display:grid;gap:8px}.pmopts button{justify-content:flex-start;text-align:left;background:var(--soft);color:var(--ink);border:2px solid transparent;font-weight:600;white-space:normal;padding:10px 12px;line-height:1.25}.pmopts button small{display:block;font-weight:400;color:var(--mute);font-size:11px}.pmopts button.on{border-color:#5b2d91}
 .hbar{display:grid;grid-template-columns:minmax(0,14em) 1fr 3em;gap:10px;align-items:center;padding:6px 0;cursor:pointer}.hbar .b{height:14px;border-radius:7px;background:var(--soft);overflow:hidden}.hbar .b i{display:block;height:100%;background:#5b2d91}.hbar .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
-.tg.cr{background:#c0392b;color:#fff}.tg.co{background:light-dark(#fbe3df,#4a1f1a);color:light-dark(#a32a1c,#f3a497)}
+.tg.cr{background:#c0392b;color:#fff}
+.tg.tm{background:light-dark(#e3f1f4,#173740);color:light-dark(#00506a,#8fd0de)}
+.tchips{display:flex;flex-wrap:wrap;gap:6px}.tchips button{min-height:38px;font-size:14px;background:var(--soft);color:var(--ink);border:2px solid transparent;padding:0 12px}.tchips button.on{border-color:var(--brand);background:var(--panel);color:var(--brand)}
+.hday{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden}
+.hday h3{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;background:var(--soft);font-size:15px}
+.hday h3 b{font-variant-numeric:tabular-nums;color:var(--brand)}
+.hrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 12px;border-top:1px solid var(--line);font-size:13px;cursor:pointer}
+.hrow .hm{font:700 14px "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}.hrow .hm.zero{color:var(--red);font-weight:600}
+.qrow{display:flex;gap:6px;align-items:stretch}.qrow>button:first-child{flex:1}.qrow .qdel{flex:none;background:transparent;color:var(--red);border:1px solid var(--line);padding:0 10px}.tg.co{background:light-dark(#fbe3df,#4a1f1a);color:light-dark(#a32a1c,#f3a497)}
 .os .t .corr{font-size:11px;margin-top:2px;color:light-dark(#a32a1c,#f3a497);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fcorr{min-height:38px;border-radius:8px;background:var(--panel);color:#c0392b;border:1px solid var(--line);font-size:12px}
 .fcorr.on{background:#c0392b;color:#fff;border-color:#c0392b}
@@ -149,6 +157,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
   <nav id="nav">
     <a href="#registrar" data-v="registrar">Registrar</a>
     <a href="#geral" data-v="geral">Visão geral</a>
+    <a href="#horas" data-v="horas">Minhas horas</a>
     <a href="#importar" data-v="importar">Importar relatório</a>
   </nav>
   <div id="acct" class="acct hide"><button class="ghost" id="bPerfil" title="Trocar quem está usando">👤 <span id="who"></span> · trocar</button><button class="ghost" id="bSair">Sair</button></div>
@@ -184,6 +193,18 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
     <div class="card hide" id="sairamCard"><h2>Saíram do relatório, mas têm anotação</h2><p class="note">Não vieram no último relatório do Neovero (provavelmente foram fechadas lá). Confira; se estiver certo, ignore.</p><div class="scroll"><table class="stack" id="tSairam"></table></div></div>
   </section>
 
+  <section id="v-horas" class="hide">
+    <div class="bar">
+      <select id="hTec" aria-label="Técnico"></select>
+      <div class="seg" id="hPer"></div>
+      <input type="date" id="hIni" aria-label="De" style="flex:0 1 160px"><input type="date" id="hFim" aria-label="Até" style="flex:0 1 160px">
+      <button class="ghost" id="hCopy">Copiar para lançar</button>
+    </div>
+    <div class="pipe"><div class="steps" id="hKpi"></div></div>
+    <p class="note" id="hNote"></p>
+    <div id="hLista"></div>
+  </section>
+
   <section id="v-importar" class="hide">
     <div class="card">
       <h2>Importar o relatório do Neovero</h2>
@@ -211,6 +232,8 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
   <div id="dCorr"></div><div id="dPm"></div>
   <div class="f"><label>Andamento</label><div class="pick" id="dAnd"></div></div>
   <div class="f"><label for="dExec">Data em que foi feita</label><input type="date" id="dExec"></div>
+  <div class="f"><label for="dMin">Tempo gasto</label><input id="dMin" placeholder="ex.: 30min, 1h, 1h30"></div>
+  <div class="f"><label for="dExe">Feita por</label><select id="dExe"></select></div>
   <label class="f chk"><input type="checkbox" class="ck" id="dLanc"> Lançada no Neovero</label>
   <div class="f" id="dDlBox"><label for="dDl">Data do lançamento</label><input type="date" id="dDl"></div>
   <div class="f"><label for="dObs">Observação</label><textarea id="dObs" placeholder="Ex.: aguardando setor liberar o equipamento"></textarea></div>
@@ -242,11 +265,19 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
   <div class="f"><label for="nsP">Nova senha (mín. 8 caracteres)</label><input id="nsP" type="password" autocomplete="new-password"></div>
   <div class="acts" style="justify-content:flex-start"><button id="nsOk">Salvar senha</button></div>
 </div></div>
+<div class="modal" id="fz"><div style="border-top-color:var(--blue);max-width:480px">
+  <h2 id="fzT">Concluir OS</h2><p class="note" id="fzS" style="margin-top:0"></p>
+  <div class="f"><label>Quando foi feita?</label><div class="tchips" id="fzDia"></div><input type="date" id="fzData" style="margin-top:6px;max-width:200px"></div>
+  <div class="f"><label id="fzTL">Quanto tempo levou?</label><div class="tchips" id="fzTempo"></div><input id="fzOutro" placeholder="Outro: ex. 1h15 ou 75" style="margin-top:6px;max-width:200px"></div>
+  <div class="f hide" id="fzModoBox"><label>Para várias OS</label><div class="tchips" id="fzModo"></div></div>
+  <div class="f"><label for="fzExe">Feita por</label><select id="fzExe"></select></div>
+  <div class="acts" style="justify-content:flex-start"><button id="fzOk" class="b-done">✓ Concluir</button><button class="ghost" id="fzSem">Concluir sem tempo</button><button class="ghost" id="fzX">Cancelar</button></div>
+</div></div>
 <div class="modal" id="quem"><div style="border-top-color:var(--brand2);max-width:440px">
-  <h2>Quem está usando?</h2><p class="note">Toque no seu nome. Este aparelho vai lembrar, e seus registros saem com o seu nome.</p>
+  <h2>Quem está usando?</h2><p class="note">Toque no seu nome. Tudo o que você registrar sai com o seu nome.</p>
   <div class="pmopts" id="qLista"></div>
-  <div class="f" style="margin-top:14px"><label for="qNovo">Não está na lista? Adicione seu nome</label><div class="acts" style="justify-content:flex-start;flex-wrap:nowrap"><input id="qNovo" placeholder="Ex.: João Silva"><button id="qAdd">Adicionar</button></div></div>
-  <p class="note" id="qEdit"></p>
+  <div class="f" style="margin-top:14px"><label for="qNovo">Técnico novo no setor? Adicione o nome</label><div class="acts" style="justify-content:flex-start;flex-wrap:nowrap"><input id="qNovo" placeholder="Ex.: João Silva"><button id="qAdd">Adicionar</button></div></div>
+  <p class="note"><button type="button" class="ghost" id="qGer" style="min-height:30px;font-size:12px">Editar lista da equipe</button></p>
 </div></div>
 <div class="toast" id="toast"><span id="toastT"></span><button id="toastU" class="hide">Desfazer</button></div>
 
@@ -284,7 +315,14 @@ const atrasada=os=>{const c=ctl(os);return stage(os)==='feita'&&today()>sextaDe(
 let tT;function toast(t,undo){$('toastT').textContent=t;const u=$('toastU');u.classList.toggle('hide',!undo);u.onclick=()=>{$('toast').classList.remove('on');undo()};$('toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('toast').classList.remove('on'),undo?12000:3500)}
 
 /* ---------- rotas ---------- */
-const VIEWS=['registrar','geral','importar'];
+const VIEWS=['registrar','geral','horas','importar'];
+const fmtMin=m=>{m=+m||0;if(!m)return'';const h=Math.floor(m/60),r=m%60;return h?(h+'h'+(r?String(r).padStart(2,'0'):'')):r+'min'};
+function parseTempo(t){t=String(t||'').trim().toLowerCase().replace(',','.');if(!t)return 0;let m;
+  if(m=/^(\d+):(\d{1,2})$/.exec(t))return +m[1]*60+ +m[2];
+  if(m=/^(\d+(?:\.\d+)?)\s*h\s*(\d{1,2})?\s*(?:min|m)?$/.exec(t))return Math.round(+m[1]*60)+(+m[2]||0);
+  if(m=/^(\d+)\s*(?:min|m)?$/.exec(t))return +m[1];return NaN}
+const DSEM=['dom','seg','ter','qua','qui','sex','sáb'];
+const exeOf=c=>c.exe||c.por||'';
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'registrar';VIEWS.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));render()}
 addEventListener('hashchange',route);
 
@@ -316,6 +354,7 @@ function baseFilter(r,noSit){const T=terms(),eq=$('fEquip').value,se=$('fSetor')
 function rowHTML(r){const s=stage(r.os),c=ctl(r.os),on=sel.has(r.os);let tags=`<span class="tg ${r.sit==='Pendente'?'pe':'ab'}">${esc(r.sit||'?')}</span>`;
   if(c.and==='Aguardando peça/terceiro'&&s==='andamento')tags+='<span class="tg w">Aguardando peça</span>';else if(s==='andamento')tags+='<span class="tg a">Em andamento</span>';
   if(s==='feita')tags+=atrasada(r.os)?'<span class="tg r">ATRASADA</span>':`<span class="tg" style="background:var(--blue);color:#fff">Feita ${esc(br(c.exec).slice(0,5))}</span>`;
+  if((s==='feita'||s==='lancada')&&(c.min||exeOf(c)))tags+=`<span class="tg tm">⏱ ${c.min?esc(fmtMin(c.min)):'sem tempo'}${exeOf(c)?' · '+esc(exeOf(c).split(' ')[0]):''}</span>`;
   if(s==='lancada')tags+=`<span class="tg g">Lançada ${esc(br(c.dlanc).slice(0,5))}</span>`;
   if(r.sit==='Pendente'&&stage(r.os)!=='lancada'){const pm=pmOf(r.os);tags+=pm?`<span class="tg pm" data-pm="${esc(r.os)}" role="button" tabindex="0">⏸ ${esc(PML[pm])}</span>`:`<span class="tg pm0" data-pm="${esc(r.os)}" role="button" tabindex="0">+ motivo da pendência</span>`}
   if(c.corr)tags+=c.corr.osn?`<span class="tg co">Corretiva OS ${esc(c.corr.osn)}</span>`:'<span class="tg cr">⚠ Corretiva: abrir OS</span>';
@@ -361,7 +400,7 @@ function renderImport(){$('impBox').classList.toggle('hide',!canImp);$('impNo').
   const H=(META&&META.hist)||[];$('tHist').innerHTML=H.length?'<thead><tr><th>Data</th><th>Arquivo</th><th class="n">OS</th><th class="n">Novas</th><th class="n">Saíram</th><th>Por</th></tr></thead><tbody>'+H.slice().reverse().map(h=>`<tr><td>${esc(br(h.em))}</td><td>${esc(h.arquivo)}</td><td class="n">${h.total}</td><td class="n">${h.novas}</td><td class="n">${h.sairam}</td><td>${esc(h.por||'')}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td>Nenhuma importação ainda.</td></tr></tbody>'}
 
 function render(){const k=counts();renderStatus(k);const v=location.hash.slice(1)||'registrar';
-  if(v==='geral')renderGeral();else if(v==='importar')renderImport();else renderRegistrar(k);
+  if(v==='geral')renderGeral();else if(v==='importar')renderImport();else if(v==='horas')renderHoras();else renderRegistrar(k);
   if(v!=='registrar')$('lote').classList.remove('on');
   $('sub').textContent=META?`Relatório de ${br(META.em)} · ${REL.length} OS · lançamento no Neovero toda sexta`:(db?'Nenhum relatório importado ainda':'Conectando…')}
 
@@ -386,8 +425,8 @@ const LBL={andamento:'em andamento',feita:'feita',lancada:'lançada no Neovero'}
 document.addEventListener('click',e=>{const t=e.target;
   const st=t.closest('[data-stage]');if(st){const s=st.dataset.stage;fStage=fStage===s?'fazer':s;sel.clear();render();return}
   const si=t.closest('[data-sit]');if(si){fSit=si.dataset.sit;if(fSit!=='Pendente')fPm='';render();return}
-  const ac=t.closest('[data-act]');if(ac){const os=ac.dataset.os,a=ac.dataset.act;apply([[os,patchFor(a)]],`OS ${os} marcada como ${LBL[a]}`);return}
-  const bk=t.closest('[data-bulk]');if(bk){const a=bk.dataset.bulk,L=[...sel];if(a==='limpar'){sel.clear();render();return}if(a==='pm'){openPm([...sel]);return}sel.clear();apply(L.map(os=>[os,patchFor(a)]),`${L.length} OS marcada${L.length>1?'s':''} como ${LBL[a]}`);return}
+  const ac=t.closest('[data-act]');if(ac){const os=ac.dataset.os,a=ac.dataset.act;if(a==='feita'){openFz([os]);return}apply([[os,patchFor(a)]],`OS ${os} marcada como ${LBL[a]}`);return}
+  const bk=t.closest('[data-bulk]');if(bk){const a=bk.dataset.bulk,L=[...sel];if(a==='limpar'){sel.clear();render();return}if(a==='pm'){openPm([...sel]);return}if(a==='feita'){openFz([...sel]);return}sel.clear();apply(L.map(os=>[os,patchFor(a)]),`${L.length} OS marcada${L.length>1?'s':''} como ${LBL[a]}`);return}
   const pmb=t.closest('[data-pm]');if(pmb){openPm([pmb.dataset.pm]);return}
   const fp=t.closest('[data-fpm]');if(fp){fPm=fp.dataset.fpm;render();return}
   const gp=t.closest('[data-gpm]');if(gp){fSit='Pendente';fPm=gp.dataset.gpm;fStage='todas';$('fEquip').value='';$('fSetor').value='';location.hash='registrar';return}
@@ -425,6 +464,53 @@ $('cmSave').onclick=()=>{const os=cmOs,m=$('cmMot').value.trim();if(!m){toast('E
 $('cmDel').onclick=()=>{const os=cmOs;closeC();apply([[os,{corr:null}]],'Corretiva removida')};
 $('stB').onclick=()=>{fStage='feita';location.hash==='#registrar'||location.hash===''?render():location.hash='registrar'};
 
+/* ---------- concluir com tempo ---------- */
+const TEMPOS=[15,30,45,60,90,120,180,240];let fzList=[],fzMin=0,fzModo='cada';
+function exeOpts(sel){const L=[...new Set([...EQUIPE,sel].filter(Boolean))];return '<option value="">—</option>'+L.map(n=>`<option${n===sel?' selected':''}>${esc(n)}</option>`).join('')}
+function fzDias(){const d=$('fzData').value,h=today(),o=new Date();o.setDate(o.getDate()-1);const on=iso(o);
+  $('fzDia').innerHTML=[[h,'Hoje'],[on,'Ontem']].map(([v,l])=>`<button type="button" data-fzd="${v}" class="${d===v?'on':''}">${l}</button>`).join('')}
+function fzTempos(){$('fzTempo').innerHTML=TEMPOS.map(m=>`<button type="button" data-fzt="${m}" class="${fzMin===m&&!$('fzOutro').value?'on':''}">${fmtMin(m)}</button>`).join('')}
+function openFz(list){if(!uid){openQuem();toast('Escolha quem está usando');return}fzList=list;fzMin=0;fzModo='cada';const one=list.length===1,r=RELMAP.get(list[0])||{};
+  $('fzT').textContent=one?`Concluir ${r.tag||'OS '+list[0]}`:`Concluir ${list.length} OS`;$('fzS').textContent=one?`${r.equip||''} · ${r.setor||''} · OS ${list[0]}`:'Data e técnico valem para todas.';
+  $('fzData').value=ctl(list[0]).exec||today();$('fzOutro').value='';$('fzExe').innerHTML=exeOpts(uid);
+  $('fzModoBox').classList.toggle('hide',one);$('fzModo').innerHTML=[['cada','Tempo de cada OS'],['total','Tempo total (divide entre elas)']].map(([v,l])=>`<button type="button" data-fzm="${v}" class="${fzModo===v?'on':''}">${l}</button>`).join('');
+  $('fzTL').textContent=one?'Quanto tempo levou?':'Quanto tempo?';fzDias();fzTempos();$('fz').classList.add('on')}
+$('fzDia').onclick=e=>{const b=e.target.closest('[data-fzd]');if(b){$('fzData').value=b.dataset.fzd;fzDias()}};
+$('fzData').oninput=fzDias;
+$('fzTempo').onclick=e=>{const b=e.target.closest('[data-fzt]');if(b){fzMin=+b.dataset.fzt;$('fzOutro').value='';fzTempos()}};
+$('fzOutro').oninput=()=>{fzTempos()};
+$('fzModo').onclick=e=>{const b=e.target.closest('[data-fzm]');if(!b)return;fzModo=b.dataset.fzm;$('fzModo').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.fzm===fzModo))};
+const closeFz=()=>$('fz').classList.remove('on');$('fzX').onclick=closeFz;$('fz').onclick=e=>{if(e.target.id==='fz')closeFz()};
+function doFz(semTempo){let mn=0;if(!semTempo){mn=$('fzOutro').value.trim()?parseTempo($('fzOutro').value):fzMin;if(isNaN(mn)){toast('Tempo inválido. Use ex.: 1h15 ou 75');return}if(!mn){toast('Escolha o tempo ou use “Concluir sem tempo”');return}}
+  const d=$('fzData').value||today(),exe=$('fzExe').value||uid,L=fzList;if(fzModo==='total'&&L.length>1&&mn)mn=Math.round(mn/L.length);
+  closeFz();sel.clear();apply(L.map(os=>[os,{and:'Concluído',lanc:false,dlanc:'',exec:d,min:mn||0,exe}]),`${L.length>1?L.length+' OS feitas':'OS feita'}${mn?' · '+fmtMin(mn)+(L.length>1?' cada':''):''}`)}
+$('fzOk').onclick=()=>doFz(false);$('fzSem').onclick=()=>doFz(true);
+
+/* ---------- minhas horas ---------- */
+let hPer='semana';
+function perRange(){const d=new Date(),h=today();if(hPer==='semana')return[segunda(),h];
+  if(hPer==='passada'){const a=parseISO(segunda());a.setDate(a.getDate()-7);const b=new Date(a);b.setDate(b.getDate()+6);return[iso(a),iso(b)]}
+  if(hPer==='mes')return[h.slice(0,8)+'01',h];
+  if(hPer==='mesant'){const a=new Date(d.getFullYear(),d.getMonth()-1,1),b=new Date(d.getFullYear(),d.getMonth(),0);return[iso(a),iso(b)]}
+  return[$('hIni').value||h,$('hFim').value||h]}
+function horasData(){const tec=$('hTec').value,[a,b]=perRange();const L=[];
+  for(const [os,c] of CTL){if(!c.exec||c.and!=='Concluído')continue;if(c.exec<a||c.exec>b)continue;if(tec&&exeOf(c)!==tec)continue;const r=RELMAP.get(os)||c;L.push({os,c,r})}
+  L.sort((x,y)=>y.c.exec.localeCompare(x.c.exec)||(x.r.tag||'').localeCompare(y.r.tag||''));return{L,a,b,tec}}
+function renderHoras(){const hs=$('hTec'),cur0=hs.value||(hs.dataset.init?'':uid);hs.dataset.init='1';const names=[...new Set([...EQUIPE,...[...CTL.values()].map(exeOf).filter(Boolean)])].sort((x,y)=>x.localeCompare(y,'pt'));
+  hs.innerHTML='<option value="">Todos os técnicos</option>'+names.map(n=>`<option${n===cur0?' selected':''}>${esc(n)}</option>`).join('');
+  $('hPer').innerHTML=[['semana','Esta semana'],['passada','Semana passada'],['mes','Este mês'],['mesant','Mês passado'],['custom','Período']].map(([v,l])=>`<button data-hper="${v}" class="${hPer===v?'on':''}">${l}</button>`).join('');
+  $('hIni').classList.toggle('hide',hPer!=='custom');$('hFim').classList.toggle('hide',hPer!=='custom');
+  const {L,a,b,tec}=horasData(),tot=L.reduce((s,x)=>s+(+x.c.min||0),0),sem=L.filter(x=>!x.c.min).length,dias=new Set(L.map(x=>x.c.exec)).size;
+  $('hKpi').innerHTML=[['Horas registradas',fmtMin(tot)||'0h',''],['OS feitas',L.length,''],['Dias trabalhados',dias,''],['OS sem tempo',sem,sem?'alarm':'']].map(([l,n,c])=>`<div class="step ${c}" style="cursor:default"><span>${l}</span><strong>${esc(n)}</strong></div>`).join('');
+  $('hNote').textContent=`${tec||'Todos os técnicos'} · ${br(a)} a ${br(b)}`+(sem?` · ${sem} OS sem tempo: toque nelas para completar.`:'');
+  const G=new Map();for(const x of L){(G.get(x.c.exec)||G.set(x.c.exec,[]).get(x.c.exec)).push(x)}
+  $('hLista').innerHTML=L.length?[...G].map(([d,xs])=>{const t=xs.reduce((s,x)=>s+(+x.c.min||0),0);return`<div class="hday"><h3><span>${esc(br(d))} (${DSEM[parseISO(d).getDay()]}) · ${xs.length} OS</span><b>${esc(fmtMin(t)||'—')}</b></h3>${xs.map(({os,c,r})=>`<div class="hrow" data-open="${esc(os)}"><span class="tagid">${esc(r.tag||'—')}</span><span><b>${esc(r.equip||'')}</b> · OS ${esc(os)} · ${esc(r.setor||'')}${tec?'':' · '+esc(exeOf(c))}${c.lanc?' · <span style="color:var(--green)">lançada</span>':''}</span><span class="hm${c.min?'':' zero'}">${c.min?esc(fmtMin(c.min)):'+ tempo'}</span></div>`).join('')}</div>`}).join(''):'<div class="empty">Nenhuma OS feita nesse período.</div>'}
+$('hPer').onclick=e=>{const b=e.target.closest('[data-hper]');if(!b)return;hPer=b.dataset.hper;if(hPer==='custom'&&!$('hIni').value){$('hIni').value=segunda();$('hFim').value=today()}renderHoras()};
+['hTec','hIni','hFim'].forEach(id=>$(id).addEventListener('change',renderHoras));
+$('hCopy').onclick=async()=>{const {L,a,b,tec}=horasData();if(!L.length){toast('Nada no período');return}const G=new Map();for(const x of L){(G.get(x.c.exec)||G.set(x.c.exec,[]).get(x.c.exec)).push(x)}
+  let t=`Horas — ${tec||'todos'} — ${br(a)} a ${br(b)}\n`;for(const [d,xs] of [...G].reverse()){const tt=xs.reduce((s,x)=>s+(+x.c.min||0),0);t+=`\n${br(d)} (${DSEM[parseISO(d).getDay()]}) — total ${fmtMin(tt)||'0'}\n`;for(const {os,c,r} of xs)t+=`  OS ${os} · ${r.tag||''} · ${r.equip||''} · ${fmtMin(c.min)||'sem tempo'}${tec?'':' · '+exeOf(c)}\n`}
+  t+=`\nTotal: ${fmtMin(L.reduce((s,x)=>s+(+x.c.min||0),0))}`;try{await navigator.clipboard.writeText(t);toast('Copiado — cole onde precisar')}catch(e){toast('Não deu para copiar aqui')}};
+
 /* ---------- gaveta ---------- */
 function pickAnd(v){dAnd=v;$('dAnd').innerHTML=AND.map(a=>`<button type="button" data-and="${esc(a)}" class="${a===v?'on':''}">${esc(a)}</button>`).join('')}
 $('dAnd').onclick=e=>{const b=e.target.closest('[data-and]');if(!b)return;pickAnd(b.dataset.and);if(dAnd==='Concluído'&&!$('dExec').value)$('dExec').value=today()};
@@ -433,13 +519,13 @@ function openD(os){cur=os;const r=RELMAP.get(os)||{},c=ctl(os);$('dT').textConte
   $('dInfo').innerHTML=I.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
   $('dCorr').innerHTML=c.corr?`<div class="dcorr"><b>⚠ Corretiva${c.corr.osn?' — OS '+esc(c.corr.osn):' — falta abrir OS no Neovero'}</b><br>${esc(c.corr.motivo)}<br><button class="ghost" style="margin-top:8px;min-height:30px" data-corr="${esc(os)}">Editar corretiva / copiar texto</button></div>`:`<button class="b-corr" style="margin-bottom:14px" data-corr="${esc(os)}">⚠ Precisa de corretiva</button>`;
   $('dPm').innerHTML=r.sit==='Pendente'?`<div class="f"><label>Motivo da pendência</label><button class="ghost" data-pm="${esc(os)}" style="width:100%;justify-content:flex-start">${pmOf(os)?'⏸ '+esc(PML[pmOf(os)]):'+ Informar motivo da pendência'}</button></div>`:'';
-  pickAnd(c.and||'Não iniciado');$('dExec').value=c.exec||'';$('dLanc').checked=!!c.lanc;$('dDl').value=c.dlanc||'';$('dObs').value=c.obs||'';$('dDlBox').classList.toggle('hide',!c.lanc);
+  pickAnd(c.and||'Não iniciado');$('dExec').value=c.exec||'';$('dMin').value=fmtMin(c.min);$('dExe').innerHTML=exeOpts(exeOf(c)||(c.and==='Concluído'?'':uid));$('dLanc').checked=!!c.lanc;$('dDl').value=c.dlanc||'';$('dObs').value=c.obs||'';$('dDlBox').classList.toggle('hide',!c.lanc);
   $('dPor').textContent=c.em?`Última alteração: ${c.por||'alguém'} em ${br(c.em.slice(0,10))}`:'';$('dSave').disabled=!canWrite;$('drawer').classList.add('on')}
 const closeD=()=>{$('drawer').classList.remove('on');cur=null};
 $('dX').onclick=closeD;$('dCancel').onclick=closeD;$('drawer').onclick=e=>{if(e.target.id==='drawer')closeD()};
-addEventListener('keydown',e=>{if(e.key==='Escape'){closeD();closeC();closePm()}if(e.key==='Enter'&&e.target.matches('[data-pm]'))openPm([e.target.dataset.pm])});
+addEventListener('keydown',e=>{if(e.key==='Escape'){closeD();closeC();closePm();closeFz()}if(e.key==='Enter'&&e.target.matches('[data-pm]'))openPm([e.target.dataset.pm])});
 $('dLanc').onchange=()=>{$('dDlBox').classList.toggle('hide',!$('dLanc').checked);if($('dLanc').checked&&!$('dDl').value)$('dDl').value=today()};
-$('dSave').onclick=()=>{const os=cur,lanc=$('dLanc').checked;closeD();apply([[os,{and:lanc?'Concluído':dAnd,exec:$('dExec').value,lanc,dlanc:lanc?($('dDl').value||today()):'',obs:$('dObs').value.trim()}]],`OS ${os} salva`)};
+$('dSave').onclick=()=>{const os=cur,lanc=$('dLanc').checked,mn=parseTempo($('dMin').value);if(isNaN(mn)){toast('Tempo inválido. Use ex.: 30min, 1h, 1h30');return}closeD();apply([[os,{and:lanc?'Concluído':dAnd,exec:$('dExec').value,min:mn||0,exe:$('dExe').value,lanc,dlanc:lanc?($('dDl').value||today()):'',obs:$('dObs').value.trim()}]],`OS ${os} salva`)};
 
 /* ---------- importação ---------- */
 function parseRows(rows){let h=-1;for(let i=0;i<Math.min(rows.length,30);i++){const n=rows[i].map(x=>String(x).trim().toLowerCase());if(n.includes('os')&&n.includes('equipamento')){h=i;break}}if(h<0)return null;
@@ -484,18 +570,20 @@ let EQUIPE=[];
 const getQuem=()=>{try{return localStorage.getItem('tec_quem')||''}catch(e){return''}};
 function setQuem(n){uid=n;try{localStorage.setItem('tec_quem',n)}catch(e){}$('who').textContent=n;$('quem').classList.remove('on');toast('Olá, '+n.split(' ')[0]+'!');render()}
 async function loadEquipe(){const {data}=await sb.from('equipe').select('nome').order('nome');EQUIPE=(data||[]).map(x=>x.nome)}
-function openQuem(){$('qLista').innerHTML=EQUIPE.length?EQUIPE.map(n=>`<button type="button" data-quem="${esc(n)}" class="${n===uid?'on':''}">${esc(n)}</button>`).join(''):'<p class="note">Ninguém cadastrado ainda. Adicione seu nome abaixo.</p>';
-  $('qEdit').textContent='';$('qNovo').value='';$('quem').classList.add('on')}
-$('qLista').onclick=e=>{const b=e.target.closest('[data-quem]');if(b)setQuem(b.dataset.quem)};
+let qGer=false;function openQuem(){$('qLista').innerHTML=EQUIPE.length?EQUIPE.map(n=>qGer?`<div class="qrow"><button type="button" data-quem="${esc(n)}" class="${n===uid?'on':''}">${esc(n)}</button><button type="button" class="qdel" data-qdel="${esc(n)}" aria-label="Remover ${esc(n)}">Remover</button></div>`:`<button type="button" data-quem="${esc(n)}" class="${n===uid?'on':''}">${esc(n)}${n===uid?' <small>(último a usar este aparelho)</small>':''}</button>`).join(''):'<p class="note">Ninguém cadastrado ainda. Adicione seu nome abaixo.</p>';
+  $('qNovo').value='';$('quem').classList.add('on')}
+$('qLista').onclick=async e=>{const d=e.target.closest('[data-qdel]');if(d){const n=d.dataset.qdel;const {error}=await sb.from('equipe').delete().eq('nome',n);if(error){toast('Não consegui remover.');return}await loadEquipe();openQuem();toast(n+' removido da lista (os registros dele continuam)');return}
+  const b=e.target.closest('[data-quem]');if(b){qGer=false;setQuem(b.dataset.quem)}};
+$('qGer').onclick=()=>{qGer=!qGer;$('qGer').textContent=qGer?'Concluir edição':'Editar lista da equipe';openQuem()};
 $('qAdd').onclick=async()=>{const n=$('qNovo').value.trim().replace(/\s+/g,' ');if(n.length<2){toast('Digite o nome');return}
   const {error}=await sb.from('equipe').upsert({nome:n});if(error){toast('Não consegui adicionar.');return}await loadEquipe();setQuem(n)};
 $('qNovo').onkeydown=e=>{if(e.key==='Enter')$('qAdd').click()};
-$('quem').onclick=e=>{if(e.target.id==='quem'&&uid)$('quem').classList.remove('on')};
+$('quem').onclick=e=>{if(e.target.id==='quem'&&uid&&EQUIPE.includes(uid))$('quem').classList.remove('on')};
 let started=false;
 async function start(session){if(started)return;started=true;$('login').classList.remove('on');db=true;canImp=true;$('acct').classList.remove('hide');
   $('stT').textContent='Carregando…';
   try{await loadEquipe();await loadAll()}catch(e){$('stT').textContent='Sem conexão com os dados';$('status').className='status alarm';return}
-  const q=getQuem();if(q){uid=q;$('who').textContent=q}else openQuem();
+  const q=getQuem();if(q){uid=q;$('who').textContent=q}openQuem();
   sb.channel('tec').on('postgres_changes',{event:'*',schema:'public',table:'os_ctl'},pl=>{const os=(pl.new&&pl.new.os)||(pl.old&&pl.old.os);if(!os||LOCAL.has(os))return;if(pl.eventType==='DELETE')CTL.delete(os);else CTL.set(os,pl.new.data);render()})
     .on('postgres_changes',{event:'*',schema:'public',table:'rel_meta'},()=>loadAll())
     .subscribe();
