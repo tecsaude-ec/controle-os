@@ -104,6 +104,10 @@ button.ghost{background:transparent;color:var(--ink)}button:disabled{opacity:.45
 .pmopts{display:grid;gap:8px}.pmopts button{justify-content:flex-start;text-align:left;background:var(--soft);color:var(--ink);border:2px solid transparent;font-weight:600;white-space:normal;padding:10px 12px;line-height:1.25}.pmopts button small{display:block;font-weight:400;color:var(--mute);font-size:11px}.pmopts button.on{border-color:#5b2d91}
 .hbar{display:grid;grid-template-columns:minmax(0,14em) 1fr 3em;gap:10px;align-items:center;padding:6px 0;cursor:pointer}.hbar .b{height:14px;border-radius:7px;background:var(--soft);overflow:hidden}.hbar .b i{display:block;height:100%;background:#5b2d91}.hbar .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 .tg.cr{background:#c0392b;color:#fff}
+.tg.tp{border:1px solid #9fb0bf;color:#0d2e4a}.tg.tp.cal{background:#fff}.tg.tp.prev{background:#dde9f6}.tg.tp.se{background:#f7f1cf}
+.tg.sib{background:#e8590c;color:#fff;cursor:pointer}
+.sibbox{background:light-dark(#fff1e6,#3a2414);border:1px solid #e8590c;border-radius:8px;padding:10px 12px;margin:0 0 12px;font-size:14px}
+.sibbox b{color:#c2410c}.sibbox label{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:13px}
 .tg.tm{background:light-dark(#e3f1f4,#173740);color:light-dark(#00506a,#8fd0de)}
 .tchips{display:flex;flex-wrap:wrap;gap:6px}.tchips button{min-height:38px;font-size:14px;background:var(--soft);color:var(--ink);border:2px solid transparent;padding:0 12px}.tchips button.on{border-color:var(--brand);background:var(--panel);color:var(--brand)}
 .hday{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden}
@@ -191,6 +195,10 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
       <select id="fSetor"></select>
       <button class="fcorr" id="fCorr">⚠ Corretivas</button>
     </div>
+    <div class="bar">
+      <div class="seg" id="segTipo"></div>
+      <button class="fcorr" id="fMulti" style="color:#c2410c">🔗 Mesmo equipamento</button>
+    </div>
     <div class="pmbar hide" id="pmBar"></div>
     <p class="note" id="sInfo" aria-live="polite"></p>
     <div id="lista"></div>
@@ -250,7 +258,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
   <div class="dh"><h2 id="dT" style="margin:0"></h2><button class="ghost" id="dX">Fechar</button></div>
   <dl id="dInfo"></dl>
   <button class="ghost" id="dPrint" style="margin-bottom:12px">🖨 Imprimir check-list desta OS</button>
-  <div id="dCorr"></div><div id="dPm"></div>
+  <div id="dSib"></div><div id="dCorr"></div><div id="dPm"></div>
   <div class="f"><label>Andamento</label><div class="pick" id="dAnd"></div></div>
   <div class="f"><label for="dExec">Data em que foi feita</label><input type="date" id="dExec"></div>
   <div class="f"><label for="dMin">Tempo gasto</label><input id="dMin" placeholder="ex.: 30min, 1h, 1h30"></div>
@@ -290,6 +298,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
   <h2 id="fzT">Concluir OS</h2><p class="note" id="fzS" style="margin-top:0"></p>
   <div class="f"><label>Quando foi feita?</label><div class="tchips" id="fzDia"></div><input type="date" id="fzData" style="margin-top:6px;max-width:200px"></div>
   <div class="f"><label id="fzTL">Quanto tempo levou?</label><div class="tchips" id="fzTempo"></div><input id="fzOutro" placeholder="Outro: ex. 1h15 ou 75" style="margin-top:6px;max-width:200px"></div>
+  <div id="fzSib"></div>
   <div class="f hide" id="fzModoBox"><label>Para várias OS</label><div class="tchips" id="fzModo"></div></div>
   <div class="f"><label for="fzExe">Feita por</label><select id="fzExe"></select></div>
   <div class="acts" style="justify-content:flex-start"><button id="fzOk" class="b-done">✓ Concluir</button><button class="ghost" id="fzSem">Concluir sem tempo</button><button class="ghost" id="fzX">Cancelar</button></div>
@@ -303,10 +312,17 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
 </div></div>
 <div class="modal" id="pr"><div style="border-top-color:var(--brand);max-width:520px">
   <h2 id="prT">Imprimir check-list</h2><p class="note" id="prS" style="margin-top:0"></p>
+  <div id="prSib"></div>
+  <div class="f"><label>O que imprimir</label><label class="chk" style="min-height:28px"><input type="checkbox" class="ck" id="prCk" checked> Check-list do procedimento</label><label class="chk" style="min-height:28px"><input type="checkbox" class="ck" id="prEt"> Etiqueta (certificado UV1-nº da OS, execução e próxima)</label></div>
   <div class="f" id="prProcBox"><label for="prProc">Procedimento de calibração</label><select id="prProc"></select><div class="ckl" id="prSecs"></div></div>
-  <div class="f"><label class="chk" style="min-height:30px"><input type="checkbox" class="ck" id="prSE"> Incluir folha de segurança elétrica (PTSE001)</label>
+  <div class="f"><label class="chk" style="min-height:30px"><input type="checkbox" class="ck" id="prSE"> Adicionar folha de segurança elétrica (PTSE001)</label>
     <div id="prSEbox" class="hide"><div class="tchips" id="prClasse"></div><div class="ckl" id="prSEsecs"></div></div></div>
   <div class="acts" style="justify-content:flex-start"><button id="prOk">🖨 Imprimir</button><button class="ghost" id="prX">Cancelar</button></div>
+</div></div>
+<div class="modal" id="sb"><div style="border-top-color:#e8590c;max-width:480px">
+  <h2>🔗 Este equipamento tem mais OS</h2><p class="note" id="sbS" style="margin-top:0"></p>
+  <div id="sbL"></div>
+  <div class="acts" style="justify-content:flex-start;margin-top:12px"><button id="sbAll" style="background:#e8590c;border-color:#e8590c">Iniciar marcadas</button><button class="ghost" id="sbOne">Só esta OS</button></div>
 </div></div>
 <div class="modal" id="quem"><div style="border-top-color:var(--brand2);max-width:440px">
   <h2>Quem está usando?</h2><p class="note">Toque no seu nome. Tudo o que você registrar sai com o seu nome.</p>
@@ -359,6 +375,14 @@ function parseTempo(t){t=String(t||'').trim().toLowerCase().replace(',','.');if(
   if(m=/^(\d+):(\d{1,2})$/.exec(t))return +m[1]*60+ +m[2];
   if(m=/^(\d+(?:\.\d+)?)\s*h\s*(\d{1,2})?\s*(?:min|m)?$/.exec(t))return Math.round(+m[1]*60)+(+m[2]||0);
   if(m=/^(\d+)\s*(?:min|m)?$/.exec(t))return +m[1];return NaN}
+const TIPOS={cal:{l:'Calibração',sh:'CAL'},prev:{l:'Preventiva',sh:'PREV'},se:{l:'Seg. elétrica',sh:'SE'}};
+const tipoK=r=>{const t=String((r&&r.tipo)||'').toUpperCase();return /PREVENT/.test(t)?'prev':/SEGURAN|EL[EÉ]TRIC/.test(t)?'se':'cal'};
+const eqKey=r=>{const n=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return n(r.tag)?'T:'+n(r.tag):n(r.serie)?'S:'+n(r.serie)+'|'+n(r.equip):n(r.pat)?'P:'+n(r.pat):'O:'+r.os};
+let SIB=new Map(),fTipo='',fMulti=false;
+function buildSib(){SIB=new Map();for(const r of REL){const k=eqKey(r);(SIB.get(k)||SIB.set(k,[]).get(k)).push(r.os)}}
+const pendente=os=>!['feita','lancada'].includes(stage(os));
+function sibs(os,all){const r=RELMAP.get(os);if(!r)return[];return(SIB.get(eqKey(r))||[]).filter(x=>x!==os&&(all||pendente(x)))}
+const tipoTag=r=>{const k=tipoK(r);return`<span class="tg tp ${k}">${TIPOS[k].sh}</span>`};
 const DSEM=['dom','seg','ter','qua','qui','sex','sáb'];
 const exeOf=c=>c.exe||c.por||'';
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'registrar';VIEWS.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));render()}
@@ -388,8 +412,10 @@ const searching=()=>terms().length>0;
 function hit(r,T){const f=[r.tag,r.os,r.serie,r.pat,r.modelo,r.equip].map(norm);return T.some(t=>f.some(x=>x.includes(t)))}
 function baseFilter(r,noSit){const T=terms(),eq=$('fEquip').value,se=$('fSetor').value;
   if(!noSit&&fSit&&r.sit!==fSit)return false;if(eq&&r.equip!==eq)return false;if(se&&r.setor!==se)return false;
+  if(fTipo&&tipoK(r)!==fTipo)return false;if(fMulti&&(SIB.get(eqKey(r))||[]).length<2)return false;
   if(fCorr&&!ctl(r.os).corr)return false;if(fPm&&r.sit==='Pendente'?((fPm==='sem'?'':fPm)!==pmOf(r.os)):fPm&&r.sit!=='Pendente')return false;if(T.length&&!hit(r,T))return false;return true}
-function rowHTML(r){const s=stage(r.os),c=ctl(r.os),on=sel.has(r.os);let tags=`<span class="tg ${r.sit==='Pendente'?'pe':'ab'}">${esc(r.sit||'?')}</span>`;
+function rowHTML(r){const s=stage(r.os),c=ctl(r.os),on=sel.has(r.os);let tags=tipoTag(r)+`<span class="tg ${r.sit==='Pendente'?'pe':'ab'}">${esc(r.sit||'?')}</span>`;
+  {const sb=sibs(r.os);if(sb.length)tags+=`<span class="tg sib" data-open="${esc(r.os)}" title="Mais OS pendentes neste equipamento">🔗 +${sb.length}: ${sb.map(x=>TIPOS[tipoK(RELMAP.get(x))].sh).join(', ')}</span>`}
   if(c.and==='Aguardando peça/terceiro'&&s==='andamento')tags+='<span class="tg w">Aguardando peça</span>';else if(s==='andamento')tags+='<span class="tg a">Em andamento</span>';
   if(s==='feita')tags+=atrasada(r.os)?'<span class="tg r">ATRASADA</span>':`<span class="tg" style="background:var(--blue);color:#fff">Feita ${esc(br(c.exec).slice(0,5))}</span>`;
   if((s==='feita'||s==='lancada')&&(c.min||exeOf(c)))tags+=`<span class="tg tm">⏱ ${c.min?esc(fmtMin(c.min)):'sem tempo'}${exeOf(c)?' · '+esc(exeOf(c).split(' ')[0]):''}</span>`;
@@ -404,9 +430,12 @@ function rowHTML(r){const s=stage(r.os),c=ctl(r.os),on=sel.has(r.os);let tags=`<
   b+=`<button class="b-go" data-open="${esc(r.os)}" aria-label="Detalhes e observação">${c.obs?'📝':'⋯'}</button>`;
   return`<div class="os${on?' sel':''}${flash.has(r.os)?' flash':''}" style="--c:${ST[s].c}"><input type="checkbox" class="ck" data-sel="${esc(r.os)}"${on?' checked':''} aria-label="Selecionar OS ${esc(r.os)}"><div class="t" data-open="${esc(r.os)}"><span class="tagid">${esc(r.tag||'sem TAG')}</span><b>${esc(r.equip)}</b><span class="tags">${tags}</span><div class="l2">OS ${esc(r.os)} · ${esc([r.modelo,r.fab].filter(Boolean).join(' '))}${r.serie?' · série '+esc(r.serie):''}${r.pat?' · pat. '+esc(r.pat):''} · aberta ${esc((r.abert||'').slice(0,10))}${(()=>{const d=dias(r.abert);return d!=null&&d>30?` <b style="color:${d>180?'var(--red)':'var(--amber)'}">(há ${d} dias)</b>`:''})()}</div>${c.corr?`<div class="corr">⚠ ${esc(c.corr.motivo)}</div>`:''}${c.obs?`<div class="obs">📝 ${esc(c.obs)}</div>`:''}</div><div class="acts">${b}</div></div>`}
 function renderRegistrar(k){renderPipe(k);opts('fEquip','equip','Todos os equipamentos');opts('fSetor','setor','Todos os setores');
-  const want0=searching()||fCorr?STG.todas:STG[fStage],ns=REL.filter(r=>baseFilter(r,true)&&want0.includes(stage(r.os))),nA=ns.filter(r=>r.sit==='Aberta').length,nP=ns.filter(r=>r.sit==='Pendente').length,base=REL.filter(r=>baseFilter(r));
+  const want0=searching()||fCorr||fMulti?STG.todas:STG[fStage],ns=REL.filter(r=>baseFilter(r,true)&&want0.includes(stage(r.os))),nA=ns.filter(r=>r.sit==='Aberta').length,nP=ns.filter(r=>r.sit==='Pendente').length,base=REL.filter(r=>baseFilter(r));
+  {const nt={'':0,cal:0,prev:0,se:0};for(const r of REL.filter(r=>{const k=fTipo;fTipo='';const ok=baseFilter(r);fTipo=k;return ok})){nt['']++;nt[tipoK(r)]++}
+   $('segTipo').innerHTML=[['','Todos os tipos'],['cal','Calibração'],['prev','Preventiva'],['se','Seg. elétrica']].map(([v,l])=>`<button data-tipo="${v}" class="${fTipo===v?'on':''}">${l}<b>${nt[v]}</b></button>`).join('');
+   let nm=0;for(const v of SIB.values())if(v.length>1)nm++;const fm=$('fMulti');fm.textContent=`🔗 Mesmo equipamento (${nm})`;fm.classList.toggle('on',fMulti);if(fMulti){fm.style.background='#e8590c';fm.style.color='#fff'}else{fm.style.background='';fm.style.color='#c2410c'}}
   $('segSit').innerHTML=[['','Todas',ns.length],['Aberta','Abertas',nA],['Pendente','Pendentes',nP]].map(([v,l,n])=>`<button data-sit="${v}" class="${fSit===v?'on':''}">${l}<b>${n}</b></button>`).join('');
-  const want=searching()||fCorr?STG.todas:STG[fStage],L=base.filter(r=>want.includes(stage(r.os))).sort((a,b)=>abKey(a.abert).localeCompare(abKey(b.abert)));
+  const want=searching()||fCorr||fMulti?STG.todas:STG[fStage],L=base.filter(r=>want.includes(stage(r.os))).sort((a,b)=>abKey(a.abert).localeCompare(abKey(b.abert)));
   const pb=$('pmBar');pb.classList.toggle('hide',fSit!=='Pendente');if(fSit==='Pendente'){const cnt={};const P2=REL.filter(r=>{if(r.sit!=='Pendente')return false;const T=terms(),eq=$('fEquip').value,se=$('fSetor').value;if(eq&&r.equip!==eq)return false;if(se&&r.setor!==se)return false;if(fCorr&&!ctl(r.os).corr)return false;if(T.length&&!hit(r,T))return false;return true});for(const r of P2){const k=pmOf(r.os)||'sem';cnt[k]=(cnt[k]||0)+1}
     pb.innerHTML=[['','Todos os motivos',P2.length],['sem','Sem motivo',cnt.sem||0],...PM.map(([k,l])=>[k,l,cnt[k]||0]).filter(x=>x[2])].map(([k,l,n])=>`<button data-fpm="${k}" class="${fPm===k?'on':''}">${esc(l)}<b>${n}</b></button>`).join('')}
   const T=terms();$('sInfo').textContent=T.length?`${L.length} OS encontrada${L.length===1?'':'s'} para ${T.length>1?T.length+' TAGs/termos':'“'+$('fBusca').value.trim()+'”'} — buscando em todas as etapas`+(T.length>1?` · não encontrados: ${T.filter(t=>!REL.some(r=>norm(r.tag)===t||norm(r.os)===t||norm(r.serie)===t||norm(r.pat)===t)).join(', ')||'nenhum'}`:''):'';
@@ -463,8 +492,9 @@ const LBL={andamento:'em andamento',feita:'feita',lancada:'lançada no Neovero'}
 /* ---------- eventos ---------- */
 document.addEventListener('click',e=>{const t=e.target;
   const st=t.closest('[data-stage]');if(st){const s=st.dataset.stage;fStage=fStage===s?'fazer':s;sel.clear();render();return}
+  const tp=t.closest('[data-tipo]');if(tp){fTipo=tp.dataset.tipo;render();return}
   const si=t.closest('[data-sit]');if(si){fSit=si.dataset.sit;if(fSit!=='Pendente')fPm='';render();return}
-  const ac=t.closest('[data-act]');if(ac){const os=ac.dataset.os,a=ac.dataset.act;if(a==='feita'){openFz([os]);return}apply([[os,patchFor(a)]],`OS ${os} marcada como ${LBL[a]}`);return}
+  const ac=t.closest('[data-act]');if(ac){const os=ac.dataset.os,a=ac.dataset.act;if(a==='feita'){openFz([os]);return}if(a==='andamento'&&sibs(os).length){openSb(os);return}apply([[os,patchFor(a)]],`OS ${os} marcada como ${LBL[a]}`);return}
   const bk=t.closest('[data-bulk]');if(bk){const a=bk.dataset.bulk,L=[...sel];if(a==='limpar'){sel.clear();render();return}if(a==='pm'){openPm([...sel]);return}if(a==='feita'){openFz([...sel]);return}if(a==='print'){openPr([...sel]);return}sel.clear();apply(L.map(os=>[os,patchFor(a)]),`${L.length} OS marcada${L.length>1?'s':''} como ${LBL[a]}`);return}
   const pr=t.closest('[data-print]');if(pr){openPr([pr.dataset.print]);return}
   const pb=t.closest('[data-pblank]');if(pb){printBlank(pb.dataset.pblank);return}
@@ -490,6 +520,7 @@ function openPm(list){pmTarget=list.filter(os=>RELMAP.has(os));if(!pmTarget.leng
 const closePm=()=>$('pmM').classList.remove('on');$('pmX').onclick=closePm;$('pmM').onclick=e=>{if(e.target.id==='pmM')closePm()};
 $('pmO').onclick=e=>{const b=e.target.closest('[data-pmset]');if(!b)return;const k=b.dataset.pmset,L=pmTarget;closePm();sel.clear();apply(L.map(os=>[os,{pmot:k}]),`${L.length>1?L.length+' OS':'OS'} → ${PML[k]}`);if(k==='corretiva'&&L.length===1&&!ctl(L[0]).corr)setTimeout(()=>openC(L[0]),300)};
 $('pmClr').onclick=()=>{const L=pmTarget;closePm();apply(L.map(os=>[os,{pmot:''}]),'Motivo removido')};
+$('fMulti').onclick=()=>{fMulti=!fMulti;render()};
 $('fCorr').onclick=()=>{fCorr=!fCorr;render()};
 const MOTS=['Fora da tolerância','Não liga','Bateria com defeito','Sensor/cabo danificado','Alarme não funciona','Dano físico/carcaça','Display com falha','Vazamento','Ruído anormal'];
 function corrText(os){const r=RELMAP.get(os)||ctl(os),m=$('cmMot').value.trim();return`Equipamento: ${r.equip||''}${r.modelo?' '+r.modelo:''}${r.fab?' ('+r.fab+')':''}\nTAG: ${r.tag||'-'}${r.serie?' · Nº série: '+r.serie:''}${r.pat?' · Patrimônio: '+r.pat:''}\nSetor: ${r.setor||'-'}\nOrigem: calibração OS ${os} em ${br(ctl(os).exec||today())}.\nMotivo: ${m||'(descreva o motivo)'}\nEquipamento encaminhado para manutenção corretiva.`}
@@ -505,6 +536,15 @@ $('cmSave').onclick=()=>{const os=cmOs,m=$('cmMot').value.trim();if(!m){toast('E
 $('cmDel').onclick=()=>{const os=cmOs;closeC();apply([[os,{corr:null}]],'Corretiva removida')};
 $('stB').onclick=()=>{fStage='feita';location.hash==='#registrar'||location.hash===''?render():location.hash='registrar'};
 
+/* ---------- aviso: mais OS no mesmo equipamento ---------- */
+let sbOs=null;
+const sibLine=(x,ck,name)=>{const r=RELMAP.get(x),st=stage(x);return`<label><input type="checkbox" class="ck" data-${name}="${esc(x)}"${ck?' checked':''}> <span class="tg tp ${tipoK(r)}">${TIPOS[tipoK(r)].sh}</span> <b>${esc(TIPOS[tipoK(r)].l)}</b> · OS ${esc(x)} · ${esc(ST[st].l)}${r.sit?' · '+esc(r.sit):''}</label>`};
+function openSb(os){sbOs=os;const r=RELMAP.get(os);$('sbS').textContent=`${r.tag||''} · ${r.equip} · ${r.setor}. Aproveite e faça junto:`;
+  $('sbL').innerHTML=`<div class="sibbox">${sibLine(os,true,'sbx').replace('<label>','<label style="opacity:.75">')}${sibs(os).map(x=>sibLine(x,true,'sbx')).join('')}</div>`;$('sb').classList.add('on')}
+const closeSb=()=>$('sb').classList.remove('on');$('sb').onclick=e=>{if(e.target.id==='sb')closeSb()};
+$('sbAll').onclick=()=>{const L=[...document.querySelectorAll('[data-sbx]:checked')].map(x=>x.dataset.sbx);closeSb();if(L.length)apply(L.map(o=>[o,patchFor('andamento')]),`${L.length} OS em andamento`)};
+$('sbOne').onclick=()=>{const os=sbOs;closeSb();apply([[os,patchFor('andamento')]],`OS ${os} em andamento`)};
+
 /* ---------- concluir com tempo ---------- */
 const TEMPOS=[15,30,45,60,90,120,180,240];let fzList=[],fzMin=0,fzModo='cada';
 function exeOpts(sel){const L=[...new Set([...EQUIPE,sel].filter(Boolean))];return '<option value="">—</option>'+L.map(n=>`<option${n===sel?' selected':''}>${esc(n)}</option>`).join('')}
@@ -515,6 +555,7 @@ function openFz(list){if(!uid){openQuem();toast('Escolha quem está usando');ret
   $('fzT').textContent=one?`Concluir ${r.tag||'OS '+list[0]}`:`Concluir ${list.length} OS`;$('fzS').textContent=one?`${r.equip||''} · ${r.setor||''} · OS ${list[0]}`:'Data e técnico valem para todas.';
   $('fzData').value=ctl(list[0]).exec||today();$('fzOutro').value='';$('fzExe').innerHTML=exeOpts(uid);
   $('fzModoBox').classList.toggle('hide',one);$('fzModo').innerHTML=[['cada','Tempo de cada OS'],['total','Tempo total (divide entre elas)']].map(([v,l])=>`<button type="button" data-fzm="${v}" class="${fzModo===v?'on':''}">${l}</button>`).join('');
+  {const sb=one?sibs(list[0]):[];$('fzSib').innerHTML=sb.length?`<div class="sibbox"><b>🔗 Não esqueça:</b> este equipamento também tem ${sb.length} OS pendente${sb.length>1?'s':''}. Marque as que você fez agora:${sb.map(x=>sibLine(x,false,'fzs')).join('')}</div>`:''}
   $('fzTL').textContent=one?'Quanto tempo levou?':'Quanto tempo?';fzDias();fzTempos();$('fz').classList.add('on')}
 $('fzDia').onclick=e=>{const b=e.target.closest('[data-fzd]');if(b){$('fzData').value=b.dataset.fzd;fzDias()}};
 $('fzData').oninput=fzDias;
@@ -523,7 +564,7 @@ $('fzOutro').oninput=()=>{fzTempos()};
 $('fzModo').onclick=e=>{const b=e.target.closest('[data-fzm]');if(!b)return;fzModo=b.dataset.fzm;$('fzModo').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.fzm===fzModo))};
 const closeFz=()=>$('fz').classList.remove('on');$('fzX').onclick=closeFz;$('fz').onclick=e=>{if(e.target.id==='fz')closeFz()};
 function doFz(semTempo){let mn=0;if(!semTempo){mn=$('fzOutro').value.trim()?parseTempo($('fzOutro').value):fzMin;if(isNaN(mn)){toast('Tempo inválido. Use ex.: 1h15 ou 75');return}if(!mn){toast('Escolha o tempo ou use “Concluir sem tempo”');return}}
-  const d=$('fzData').value||today(),exe=$('fzExe').value||uid,L=fzList;if(fzModo==='total'&&L.length>1&&mn)mn=Math.round(mn/L.length);
+  const d=$('fzData').value||today(),exe=$('fzExe').value||uid,L=[...fzList,...[...document.querySelectorAll('[data-fzs]:checked')].map(x=>x.dataset.fzs)];if(fzModo==='total'&&L.length>1&&mn)mn=Math.round(mn/L.length);
   closeFz();sel.clear();apply(L.map(os=>[os,{and:'Concluído',lanc:false,dlanc:'',exec:d,min:mn||0,exe}]),`${L.length>1?L.length+' OS feitas':'OS feita'}${mn?' · '+fmtMin(mn)+(L.length>1?' cada':''):''}`)}
 $('fzOk').onclick=()=>doFz(false);$('fzSem').onclick=()=>doFz(true);
 
@@ -532,31 +573,41 @@ const PROCS=window.PROCEDIMENTOS||[],CALS=PROCS.filter(p=>p.tipo==='cal'),SE=PRO
 let prList=[],prClasse='I';
 const secChecks=(p,id)=>p?p.secoes.map((s,i)=>`<label><input type="checkbox" class="ck" data-${id}="${i}" checked> ${String(i+1).padStart(2,'0')} ${esc(s.titulo)}</label>`).join(''):'';
 function renderPrSecs(){const p=CALS.find(x=>x.id===$('prProc').value);$('prSecs').innerHTML=prList.length===1&&p?secChecks(p,'psec'):''}
-function renderPrSE(){$('prSEbox').classList.toggle('hide',!$('prSE').checked);$('prClasse').innerHTML=[['I','Classe I'],['II','Classe II']].map(([v,l])=>`<button type="button" data-cls="${v}" class="${prClasse===v?'on':''}">${l}</button>`).join('');
+function renderPrSE(){const temSE=$('prSE').checked||prAll().some(os=>tipoK(RELMAP.get(os)||{})==='se');$('prSEbox').classList.toggle('hide',!temSE);$('prClasse').innerHTML=[['I','Classe I'],['II','Classe II']].map(([v,l])=>`<button type="button" data-cls="${v}" class="${prClasse===v?'on':''}">${l}</button>`).join('');
   $('prSEsecs').innerHTML=SE?SE.secoes.map((s,i)=>prClasse==='II'&&s.terra?'':`<label><input type="checkbox" class="ck" data-sesec="${i}" checked> ${esc(s.titulo)}</label>`).join(''):''}
 function openPr(list){closeD();prList=list.filter(os=>RELMAP.has(os)||CTL.has(os));if(!prList.length)return;const one=prList.length===1,r=RELMAP.get(prList[0])||ctl(prList[0]);
+  {const sb=one?sibs(prList[0],true):[];$('prSib').innerHTML=sb.length?`<div class="sibbox"><b>🔗 Este equipamento tem mais ${sb.length} OS.</b> Imprimir junto:${sb.map(x=>sibLine(x,pendente(x),'prs')).join('')}</div>`:''}
+  $('prEt').checked=prList.every(os=>['feita','lancada'].includes(stage(os)));
   $('prT').textContent=one?`Imprimir — ${r.tag||'OS '+prList[0]}`:`Imprimir ${prList.length} check-lists`;
-  const auto=prList.map(os=>procPara((RELMAP.get(os)||ctl(os)).equip)),sem=auto.filter(x=>!x).length;
+  const auto=prList.map(os=>{const x=RELMAP.get(os)||ctl(os);return tipoK(x)==='cal'?procPara(x.equip):null}),sem=prList.filter((os,i)=>!auto[i]&&tipoK(RELMAP.get(os)||{})==='cal').length;
   $('prS').textContent=one?`${r.equip||''} · ${r.setor||''} · OS ${prList[0]}`:`O procedimento é escolhido pelo tipo de cada equipamento.${sem?` ${sem} OS ainda sem procedimento na biblioteca (sai só a segurança elétrica, se marcada).`:''}`;
   $('prProcBox').classList.toggle('hide',!one);
   $('prProc').innerHTML='<option value="">— Nenhum (só segurança elétrica) —</option>'+CALS.map(p=>`<option value="${p.id}"${auto[0]===p?' selected':''}>${esc(p.codigo+' - '+p.nome+' '+p.versao)}</option>`).join('');
-  $('prSE').checked=!auto[0]&&one;prClasse='I';renderPrSecs();renderPrSE();$('pr').classList.add('on')}
+  $('prSE').checked=false;prClasse='I';$('prProcBox').classList.toggle('hide',!one||tipoK(r)!=='cal');renderPrSecs();renderPrSE();$('pr').classList.add('on')}
+const prAll=()=>[...prList,...[...document.querySelectorAll('[data-prs]:checked')].map(x=>x.dataset.prs)];
+$('prSib').onchange=renderPrSE;
 $('prProc').onchange=renderPrSecs;$('prSE').onchange=renderPrSE;
 $('prClasse').onclick=e=>{const b=e.target.closest('[data-cls]');if(b){prClasse=b.dataset.cls;renderPrSE()}};
 const closePr=()=>$('pr').classList.remove('on');$('prX').onclick=closePr;$('pr').onclick=e=>{if(e.target.id==='pr')closePr()};
 $('dPrint').onclick=()=>openPr([$('dPrint').dataset.print]);
-function doPrint(html){$('print').innerHTML='<style>'+FOLHA_CSS+'</style>'+html;setTimeout(()=>{try{window.print()}catch(e){toast('Não consegui abrir a impressão neste aparelho')}},120)}
+function doPrint(html){$('print').innerHTML='<style>'+FOLHA_CSS+ETIQ_CSS+'</style>'+html;setTimeout(()=>{try{window.print()}catch(e){toast('Não consegui abrir a impressão neste aparelho')}},120)}
 addEventListener('afterprint',()=>{$('print').innerHTML=''});
-$('prOk').onclick=()=>{const one=prList.length===1,withSE=$('prSE').checked&&SE;let html='',n=0;
-  const seSecs=withSE?[...document.querySelectorAll('[data-sesec]:checked')].map(x=>+x.dataset.sesec):null;
-  for(const os of prList){const r={...(RELMAP.get(os)||ctl(os)),os};const p=one?CALS.find(x=>x.id===$('prProc').value):procPara(r.equip);
-    if(p){const secs=one?[...document.querySelectorAll('[data-psec]:checked')].map(x=>+x.dataset.psec):null;html+=folhaHTML(p,r,{tecnico:uid,secoes:secs});n++}
-    if(withSE){html+=folhaHTML(SE,r,{tecnico:uid,classe:prClasse,secoes:seSecs});n++}}
-  if(!n){toast('Nenhuma folha para imprimir: escolha um procedimento ou marque a segurança elétrica');return}
+$('prOk').onclick=()=>{const one=prList.length===1,addSE=$('prSE').checked&&SE,ck=$('prCk').checked,et=$('prEt').checked;let html='',n=0;const ets=[];
+  if(!ck&&!et){toast('Marque check-list e/ou etiqueta');return}
+  const seSecs=[...document.querySelectorAll('[data-sesec]:checked')].map(x=>+x.dataset.sesec);
+  const all=prAll();
+  for(const os of all){const r={...(RELMAP.get(os)||ctl(os)),os},tk=tipoK(r),c=ctl(os);
+    if(ck){if(tk==='se'&&SE){html+=folhaHTML(SE,r,{tecnico:uid,classe:prClasse,secoes:seSecs});n++}
+      else if(tk==='cal'){const p=one&&os===prList[0]?CALS.find(x=>x.id===$('prProc').value):procPara(r.equip);if(p){const secs=one&&os===prList[0]?[...document.querySelectorAll('[data-psec]:checked')].map(x=>+x.dataset.psec):null;html+=folhaHTML(p,r,{tecnico:uid,secoes:secs});n++}}
+      if(addSE&&tk!=='se'){html+=folhaHTML(SE,r,{tecnico:uid,classe:prClasse,secoes:seSecs});n++}}
+    if(et)ets.push({tipo:tk,os,exec:c.exec||today(),classe:prClasse})}
+  if(ets.length){html+=etiquetasHTML(ets);n++}
+  if(!n){toast('Nada para imprimir: OS sem procedimento na biblioteca (preventiva ainda não tem check-list).');return}
   closePr();sel.clear();render();doPrint(html)};
-function printBlank(id){const [base,cls]=id.split(':');const p=PROCS.find(x=>x.id===base);if(!p)return;doPrint(folhaHTML(p,{},{classe:cls||'I'}))}
+function printBlank(id){const [base,cls]=id.split(':');if(base==='ETQ'){doPrint(etiquetasHTML(Array(14).fill({tipo:cls})));return}const p=PROCS.find(x=>x.id===base);if(!p)return;doPrint(folhaHTML(p,{},{classe:cls||'I'}))}
 function renderProcs(){const cnt=p=>REL.filter(r=>procPara(r.equip)===p).length;
   $('pLista').innerHTML=CALS.map(p=>`<div class="prc"><div><h3>${esc(p.codigo)} — ${esc(p.nome)} <small style="color:var(--mute);font-weight:500">${esc(p.versao)}</small></h3><p>Calibração · ${esc(p.equipamento)} · ${p.secoes.length} itens · ${cnt(p)} OS no relatório atual</p></div><button class="ghost" data-pblank="${p.id}">🖨 Em branco</button></div>`).join('')
+   +`<div class="prc"><div><h3>Etiquetas em branco</h3><p>Modelo TECSAÚDE (14 por folha A4) para preencher à mão.</p></div><div class="acts"><button class="ghost" data-pblank="ETQ:cal">🖨 Calibração</button><button class="ghost" data-pblank="ETQ:prev">🖨 Preventiva</button><button class="ghost" data-pblank="ETQ:se">🖨 Seg. elétrica</button></div></div>`
    +(SE?`<div class="prc"><div><h3>${esc(SE.codigo)} — ${esc(SE.nome)} <small style="color:var(--mute);font-weight:500">${esc(SE.versao)}</small></h3><p>Segurança elétrica · Classe I completo. Classe II: sem resistência ao terra, fuga pelo terra e condições de falha no terra.</p></div><div class="acts"><button class="ghost" data-pblank="PTSE001:I">🖨 Classe I</button><button class="ghost" data-pblank="PTSE001:II">🖨 Classe II</button></div></div>`:'')}
 
 /* ---------- minhas horas ---------- */
@@ -591,13 +642,14 @@ function openD(os){cur=os;const r=RELMAP.get(os)||{},c=ctl(os);$('dT').textConte
   const I=[['Equipamento',r.equip||c.equip],['Modelo',[r.modelo,r.fab].filter(Boolean).join(' · ')],['TAG',r.tag||c.tag],['Nº de série',r.serie],['Patrimônio',r.pat],['Setor',r.setor||c.setor],['Plano',r.plano],['Situação Neovero',r.sit||'Saiu do relatório'],['Abertura',r.abert],['Responsável',r.resp],['Pendências',r.pend],['Incluída em',br(r.inc)]].filter(x=>x[1]);
   $('dInfo').innerHTML=I.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
   $('dPrint').dataset.print=os;
+  {const sb=sibs(os,true);$('dSib').innerHTML=sb.length?`<div class="sibbox"><b>🔗 Mesmo equipamento (${esc(r.tag||'')}):</b>${sb.map(x=>{const rr=RELMAP.get(x);return`<div style="margin-top:6px"><span class="tg tp ${tipoK(rr)}">${TIPOS[tipoK(rr)].sh}</span> ${esc(TIPOS[tipoK(rr)].l)} · OS ${esc(x)} · ${esc(ST[stage(x)].l)} <button class="ghost" data-open="${esc(x)}" style="min-height:26px;font-size:12px;padding:0 8px">abrir</button></div>`}).join('')}</div>`:''}
   $('dCorr').innerHTML=c.corr?`<div class="dcorr"><b>⚠ Corretiva${c.corr.osn?' — OS '+esc(c.corr.osn):' — falta abrir OS no Neovero'}</b><br>${esc(c.corr.motivo)}<br><button class="ghost" style="margin-top:8px;min-height:30px" data-corr="${esc(os)}">Editar corretiva / copiar texto</button></div>`:`<button class="b-corr" style="margin-bottom:14px" data-corr="${esc(os)}">⚠ Precisa de corretiva</button>`;
   $('dPm').innerHTML=r.sit==='Pendente'?`<div class="f"><label>Motivo da pendência</label><button class="ghost" data-pm="${esc(os)}" style="width:100%;justify-content:flex-start">${pmOf(os)?'⏸ '+esc(PML[pmOf(os)]):'+ Informar motivo da pendência'}</button></div>`:'';
   pickAnd(c.and||'Não iniciado');$('dExec').value=c.exec||'';$('dMin').value=fmtMin(c.min);$('dExe').innerHTML=exeOpts(exeOf(c)||(c.and==='Concluído'?'':uid));$('dLanc').checked=!!c.lanc;$('dDl').value=c.dlanc||'';$('dObs').value=c.obs||'';$('dDlBox').classList.toggle('hide',!c.lanc);
   $('dPor').textContent=c.em?`Última alteração: ${c.por||'alguém'} em ${br(c.em.slice(0,10))}`:'';$('dSave').disabled=!canWrite;$('drawer').classList.add('on')}
 const closeD=()=>{$('drawer').classList.remove('on');cur=null};
 $('dX').onclick=closeD;$('dCancel').onclick=closeD;$('drawer').onclick=e=>{if(e.target.id==='drawer')closeD()};
-addEventListener('keydown',e=>{if(e.key==='Escape'){closeD();closeC();closePm();closeFz();closePr()}if(e.key==='Enter'&&e.target.matches('[data-pm]'))openPm([e.target.dataset.pm])});
+addEventListener('keydown',e=>{if(e.key==='Escape'){closeD();closeC();closePm();closeFz();closePr();closeSb()}if(e.key==='Enter'&&e.target.matches('[data-pm]'))openPm([e.target.dataset.pm])});
 $('dLanc').onchange=()=>{$('dDlBox').classList.toggle('hide',!$('dLanc').checked);if($('dLanc').checked&&!$('dDl').value)$('dDl').value=today()};
 $('dSave').onclick=()=>{const os=cur,lanc=$('dLanc').checked,mn=parseTempo($('dMin').value);if(isNaN(mn)){toast('Tempo inválido. Use ex.: 30min, 1h, 1h30');return}closeD();apply([[os,{and:lanc?'Concluído':dAnd,exec:$('dExec').value,min:mn||0,exe:$('dExe').value,lanc,dlanc:lanc?($('dDl').value||today()):'',obs:$('dObs').value.trim()}]],`OS ${os} salva`)};
 
@@ -629,7 +681,7 @@ const CFG=window.TEC_CONFIG||{};let sb=null,perfil=null;
 function rebuild(){}
 async function loadAll(){const {data:m}=await sb.from('rel_meta').select('data').eq('id',1).maybeSingle();META=m?m.data:null;
   let rows=[],from=0;for(;;){const {data,error}=await sb.from('os_rel').select('os,data').range(from,from+999);if(error)throw error;rows=rows.concat(data);if(data.length<1000)break;from+=1000}
-  REL=rows.map(r=>r.data);RELMAP=new Map(REL.map(r=>[r.os,r]));
+  REL=rows.map(r=>r.data);RELMAP=new Map(REL.map(r=>[r.os,r]));buildSib();
   let cr=[];from=0;for(;;){const {data,error}=await sb.from('os_ctl').select('os,data').range(from,from+999);if(error)throw error;cr=cr.concat(data);if(data.length<1000)break;from+=1000}
   const mp=new Map(cr.map(r=>[r.os,r.data]));for(const [os,n] of LOCAL){n?mp.set(os,n):mp.delete(os)}CTL=mp;render()}
 async function loadNames(){}

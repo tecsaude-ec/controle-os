@@ -55,6 +55,44 @@ ${cab}<div class="grid">${secs.map(tab).join('')}</div>
 <div class="nota"><span>${esc(nota)}</span><span></span></div></section>`;
   };
 
+  // ---------- Etiquetas (modelo TECSAÚDE) ----------
+  // Periodicidade em meses até a próxima. Segurança elétrica Classe II tem prazo maior.
+  window.PERIODO = { cal: 12, prev: 12, se: 12, se2: 24 };
+  const TIT = { cal: 'CALIBRAÇÃO', prev: 'PREVENTIVA', se: 'SEGURANÇA<br>ELÉTRICA' };
+  const FUNDO = { cal: '#ffffff', prev: '#dde9f6', se: '#f7f1cf' };
+  window.ETIQ_CSS = `
+.etqs{width:190mm;margin:0 auto;display:grid;grid-template-columns:repeat(2,78mm);grid-auto-rows:37mm;gap:4mm 10mm;justify-content:center;page-break-after:always;break-after:page}
+.etqs:last-child{page-break-after:auto;break-after:auto}
+.etq{border:0.3mm dashed #999;border-radius:3mm;padding:2mm 2.6mm 1.4mm;display:flex;flex-direction:column;font-family:Arial,Helvetica,sans-serif;color:#0d2e4a;-webkit-print-color-adjust:exact;print-color-adjust:exact;overflow:hidden}
+.etq .top{display:flex;justify-content:space-between;align-items:center;height:9.5mm}
+.etq .lg img{height:6.2mm;display:block}.etq .lg small{display:block;font-size:6.4pt;color:#1f4f6b;margin-top:.3mm;padding-left:7.4mm}
+.etq .ti{font:800 12pt/1 Arial Narrow,Arial,sans-serif;text-align:right;letter-spacing:.2px}.etq .ti.se{font-size:9.4pt}
+.etq .bx{border:0.45mm solid #0d2e4a;border-radius:.6mm;padding:.5mm 1.2mm;position:relative}
+.etq .bx i{font-style:normal;font:700 5.6pt Arial,sans-serif;display:block}
+.etq .bx b{display:block;font:700 11pt/1.05 Arial,sans-serif;text-align:center;color:#111}
+.etq .cert{height:9.5mm;margin-top:1mm}.etq .cert b{font-size:12.5pt}
+.etq .row{display:grid;grid-template-columns:1fr 1fr;gap:1.6mm;margin-top:1.2mm}.etq .row .bx{height:8.4mm}
+.etq .fone{text-align:center;font:700 5.8pt Arial,sans-serif;margin-top:auto}
+`;
+  const mesAno = iso => iso ? iso.slice(5, 7) + '/' + iso.slice(0, 4) : '';
+  window.proximaData = function (iso, tipo, classe) {
+    if (!iso) return '';
+    const m = tipo === 'se' && classe === 'II' ? PERIODO.se2 : (PERIODO[tipo] || 12);
+    const [y, mo] = iso.split('-').map(Number); const d = new Date(y, mo - 1 + m, 1);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-01';
+  };
+  // e: {tipo:'cal'|'prev'|'se', os, exec(yyyy-mm-dd), classe}
+  window.etiquetaHTML = function (e, logo) {
+    const t = e.tipo || 'cal', prox = proximaData(e.exec, t, e.classe);
+    return `<div class="etq" style="background:${FUNDO[t]}"><div class="top"><div class="lg"><img src="${logo || 'logo-etq.png'}" alt="TECSAÚDE"><small>Engenharia Hospitalar</small></div><div class="ti${t === 'se' ? ' se' : ''}">${TIT[t]}</div></div>
+<div class="bx cert"><i>Certificado</i><b>${e.os ? 'UV1-' + esc(e.os) : ''}</b></div>
+<div class="row"><div class="bx"><i>Execução (MM/AAAA)</i><b>${esc(mesAno(e.exec))}</b></div><div class="bx"><i>Próxima (MM/AAAA)</i><b>${esc(mesAno(prox))}</b></div></div>
+<div class="fone">Fone (81) 3127.9150</div></div>`;
+  };
+  window.etiquetasHTML = function (lista, logo) {
+    let h = ''; for (let i = 0; i < lista.length; i += 14) h += `<div class="etqs">${lista.slice(i, i + 14).map(e => etiquetaHTML(e, logo)).join('')}</div>`; return h;
+  };
+
   window.procPara = function (equip) {
     const e = String(equip || '').toUpperCase();
     return (window.PROCEDIMENTOS || []).find(p => p.tipo === 'cal' && p.match.some(m => e.includes(m))) || null;
