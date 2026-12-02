@@ -176,6 +176,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
     <a href="#registrar" data-v="registrar">Registrar</a>
     <a href="#geral" data-v="geral">Visão geral</a>
     <a href="#horas" data-v="horas">Minhas horas</a>
+    <a href="#ocorr" data-v="ocorr">Ocorrências</a>
     <a href="#procs" data-v="procs">Procedimentos</a>
     <a href="#importar" data-v="importar">Importar relatório</a>
   </nav>
@@ -229,6 +230,12 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
     <div id="hLista"></div>
   </section>
 
+  <section id="v-ocorr" class="hide">
+    <p class="note">Histórico de equipamentos <b>não localizados</b> ou <b>não liberados pelo setor</b>. Gere o termo por setor, colha a assinatura do responsável e marque como assinado. Serve de respaldo da Engenharia Clínica.</p>
+    <div class="bar"><div class="seg" id="oSt"></div><select id="oSetor"></select></div>
+    <div id="oLista"></div>
+  </section>
+
   <section id="v-procs" class="hide">
     <p class="note">Check-lists padrão para impressão. Na OS, use 🖨 para imprimir já preenchido com TAG, série, setor e nº da OS. Aqui você imprime a folha em branco.</p>
     <div id="pLista"></div>
@@ -253,6 +260,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
   <button class="b-lanc" data-bulk="lancada">Lançadas no Neovero</button>
   <button style="background:#5b2d91;border-color:#5b2d91;color:#fff" data-bulk="pm">Motivo da pendência</button>
   <button style="background:#fff;color:#111;border-color:#fff" data-bulk="print">🖨 Imprimir</button>
+  <button style="background:#5b2d91;border-color:#5b2d91;color:#fff" data-bulk="oc">📋 Ocorrência</button>
   <button class="x" data-bulk="limpar">Limpar</button>
 </div>
 
@@ -260,7 +268,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
   <div class="dh"><h2 id="dT" style="margin:0"></h2><button class="ghost" id="dX">Fechar</button></div>
   <dl id="dInfo"></dl>
   <button class="ghost" id="dPrint" style="margin-bottom:12px">🖨 Imprimir check-list desta OS</button>
-  <div id="dSib"></div><div id="dCorr"></div><div id="dPm"></div>
+  <div id="dSib"></div><div id="dOc"></div><div id="dCorr"></div><div id="dPm"></div>
   <div class="f"><label>Andamento</label><div class="pick" id="dAnd"></div></div>
   <div class="f"><label for="dExec">Data em que foi feita</label><input type="date" id="dExec"></div>
   <div class="f"><label for="dMin">Tempo gasto</label><input id="dMin" placeholder="ex.: 30min, 1h, 1h30"></div>
@@ -326,6 +334,20 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
   <div id="sbL"></div>
   <div class="acts" style="justify-content:flex-start;margin-top:12px"><button id="sbAll" style="background:#e8590c;border-color:#e8590c">Iniciar marcadas</button><button class="ghost" id="sbOne">Só esta OS</button></div>
 </div></div>
+<div class="modal" id="oc"><div style="border-top-color:#5b2d91;max-width:480px">
+  <h2 id="ocT">Registrar ocorrência</h2><p class="note" id="ocS" style="margin-top:0"></p>
+  <div class="f"><label>O que aconteceu?</label><div class="tchips" id="ocMot"></div></div>
+  <div class="f"><label for="ocCont">Quem do setor informou (nome / cargo)</label><input id="ocCont" placeholder="Ex.: Enf. Maria — coordenação"></div>
+  <div class="f"><label for="ocObs">Observação</label><input id="ocObs" placeholder="Ex.: procurado em todos os leitos e no expurgo"></div>
+  <div class="f"><label for="ocQd">Data e hora</label><input type="datetime-local" id="ocQd" style="max-width:240px"></div>
+  <div class="acts" style="justify-content:flex-start"><button id="ocOk" style="background:#5b2d91;border-color:#5b2d91">Registrar</button><button class="ghost" id="ocX">Cancelar</button></div>
+</div></div>
+<div class="modal" id="ta"><div style="border-top-color:var(--green);max-width:420px">
+  <h2>Termo assinado</h2><p class="note" id="taS" style="margin-top:0"></p>
+  <div class="f"><label for="taNome">Quem assinou pelo setor</label><input id="taNome" placeholder="Nome e cargo"></div>
+  <div class="f"><label for="taData">Data da assinatura</label><input type="date" id="taData" style="max-width:200px"></div>
+  <div class="acts" style="justify-content:flex-start"><button id="taOk" class="b-lanc">✓ Salvar</button><button class="ghost" id="taX">Cancelar</button></div>
+</div></div>
 <div class="modal" id="quem"><div style="border-top-color:var(--brand2);max-width:440px">
   <h2>Quem está usando?</h2><p class="note">Toque no seu nome. Tudo o que você registrar sai com o seu nome.</p>
   <div class="pmopts" id="qLista"></div>
@@ -376,7 +398,7 @@ const atrasada=os=>{const c=ctl(os);return stage(os)==='feita'&&today()>sextaDe(
 let tT;function toast(t,undo){$('toastT').textContent=t;const u=$('toastU');u.classList.toggle('hide',!undo);u.onclick=()=>{$('toast').classList.remove('on');undo()};$('toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('toast').classList.remove('on'),undo?12000:3500)}
 
 /* ---------- rotas ---------- */
-const VIEWS=['registrar','geral','horas','procs','importar'];
+const VIEWS=['registrar','geral','horas','ocorr','procs','importar'];
 const fmtMin=m=>{m=+m||0;if(!m)return'';const h=Math.floor(m/60),r=m%60;return h?(h+'h'+(r?String(r).padStart(2,'0'):'')):r+'min'};
 function parseTempo(t){t=String(t||'').trim().toLowerCase().replace(',','.');if(!t)return 0;let m;
   if(m=/^(\d+):(\d{1,2})$/.exec(t))return +m[1]*60+ +m[2];
@@ -428,6 +450,7 @@ function rowHTML(r){const s=stage(r.os),c=ctl(r.os),on=sel.has(r.os);let tags=(e
   if((s==='feita'||s==='lancada')&&(c.min||exeOf(c)))tags+=`<span class="tg tm">⏱ ${c.min?esc(fmtMin(c.min)):'sem tempo'}${exeOf(c)?' · '+esc(exeOf(c).split(' ')[0]):''}</span>`;
   if(s==='lancada')tags+=`<span class="tg g">Lançada ${esc(br(c.dlanc).slice(0,5))}</span>`;
   if(r.sit==='Pendente'&&stage(r.os)!=='lancada'){const pm=pmOf(r.os);tags+=pm?`<span class="tg pm" data-pm="${esc(r.os)}" role="button" tabindex="0">⏸ ${esc(PML[pm])}</span>`:`<span class="tg pm0" data-pm="${esc(r.os)}" role="button" tabindex="0">+ motivo da pendência</span>`}
+  if(c.tent&&c.tent.length)tags+=`<span class="tg pm" data-open="${esc(r.os)}">📋 ${c.tent.length} ocorrência${c.tent.length>1?'s':''}${c.termo?' · termo '+(c.termo.status==='assinado'?'assinado':'gerado'):''}</span>`;
   if(c.corr)tags+=c.corr.osn?`<span class="tg co">Corretiva OS ${esc(c.corr.osn)}</span>`:'<span class="tg cr">⚠ Corretiva: abrir OS</span>';
   let b='';if(canWrite){if(s==='afazer')b=`<button class="b-go" data-act="andamento" data-os="${esc(r.os)}">Iniciar</button><button class="b-done" data-act="feita" data-os="${esc(r.os)}">✓ Feita</button>`;
     else if(s==='andamento')b=`<button class="b-done" data-act="feita" data-os="${esc(r.os)}">✓ Feita</button>`;
@@ -479,7 +502,7 @@ function renderImport(){$('impBox').classList.toggle('hide',!canImp);$('impNo').
   const H=(META&&META.hist)||[];$('tHist').innerHTML=H.length?'<thead><tr><th>Data</th><th>Tipo</th><th>Arquivo</th><th class="n">OS</th><th class="n">Novas</th><th class="n">Saíram</th><th>Por</th></tr></thead><tbody>'+H.slice().reverse().map(h=>`<tr><td>${esc(br(h.em))}</td><td>${esc(h.tipo?TIPOS[h.tipo].l:'Calibração')}</td><td>${esc(h.arquivo)}</td><td class="n">${h.total}</td><td class="n">${h.novas}</td><td class="n">${h.sairam}</td><td>${esc(h.por||'')}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td>Nenhuma importação ainda.</td></tr></tbody>'}
 
 function render(){const k=counts();renderStatus(k);const v=location.hash.slice(1)||'registrar';
-  if(v==='geral')renderGeral();else if(v==='importar')renderImport();else if(v==='horas')renderHoras();else if(v==='procs')renderProcs();else renderRegistrar(k);
+  if(v==='geral')renderGeral();else if(v==='importar')renderImport();else if(v==='horas')renderHoras();else if(v==='procs')renderProcs();else if(v==='ocorr')renderOcorr();else renderRegistrar(k);
   if(v!=='registrar')$('lote').classList.remove('on');
   $('sub').textContent=META?`Atualizado em ${br(META.em)} · ${RELALL.filter(r=>!extDe(r)).length} OS da equipe${RELALL.some(extDe)?' + '+RELALL.filter(extDe).length+' de fornecedor externo':''} · lançamento no Neovero toda sexta`:(db?'Nenhum relatório importado ainda':'Conectando…')}
 
@@ -506,7 +529,11 @@ document.addEventListener('click',e=>{const t=e.target;
   const tp=t.closest('[data-tipo]');if(tp){fTipo=tp.dataset.tipo;render();return}
   const si=t.closest('[data-sit]');if(si){fSit=si.dataset.sit;if(fSit!=='Pendente')fPm='';render();return}
   const ac=t.closest('[data-act]');if(ac){const os=ac.dataset.os,a=ac.dataset.act;if(a==='feita'){openFz([os]);return}if(a==='andamento'&&sibs(os).length){openSb(os);return}apply([[os,patchFor(a)]],`OS ${os} marcada como ${LBL[a]}`);return}
-  const bk=t.closest('[data-bulk]');if(bk){const a=bk.dataset.bulk,L=[...sel];if(a==='limpar'){sel.clear();render();return}if(a==='pm'){openPm([...sel]);return}if(a==='feita'){openFz([...sel]);return}if(a==='print'){openPr([...sel]);return}sel.clear();apply(L.map(os=>[os,patchFor(a)]),`${L.length} OS marcada${L.length>1?'s':''} como ${LBL[a]}`);return}
+  const bk=t.closest('[data-bulk]');if(bk){const a=bk.dataset.bulk,L=[...sel];if(a==='limpar'){sel.clear();render();return}if(a==='pm'){openPm([...sel]);return}if(a==='feita'){openFz([...sel]);return}if(a==='print'){openPr([...sel]);return}if(a==='oc'){openOc([...sel]);return}sel.clear();apply(L.map(os=>[os,patchFor(a)]),`${L.length} OS marcada${L.length>1?'s':''} como ${LBL[a]}`);return}
+  const oc=t.closest('[data-oc]');if(oc){openOc([oc.dataset.oc]);return}
+  const og=t.closest('[data-ogen]');if(og){gerarTermo(og.dataset.ogen);return}
+  const oa=t.closest('[data-oass]');if(oa){openTa(oa.dataset.oass);return}
+  const ost=t.closest('[data-ost]');if(ost){oSt=ost.dataset.ost;renderOcorr();return}
   const pr=t.closest('[data-print]');if(pr){openPr([pr.dataset.print]);return}
   const pb=t.closest('[data-pblank]');if(pb){printBlank(pb.dataset.pblank);return}
   const pmb=t.closest('[data-pm]');if(pmb){openPm([pmb.dataset.pm]);return}
@@ -529,7 +556,7 @@ function openPm(list){pmTarget=list.filter(os=>RELMAP.has(os));if(!pmTarget.leng
   $('pmT').textContent=one?`Por que está pendente? — ${r.tag||'OS '+r.os}`:`Motivo da pendência — ${pmTarget.length} OS`;$('pmS').textContent=one?`${r.equip} · ${r.setor} · OS ${r.os}${r.pend?' · Neovero: '+r.pend:''}`:'O motivo escolhido vale para todas as OS selecionadas.';
   $('pmO').innerHTML=PM.map(([k,l,d])=>`<button type="button" data-pmset="${k}" class="${cur===k?'on':''}"${canWrite?'':' disabled'}>${esc(l)}<small>${esc(d)}</small></button>`).join('');$('pmM').classList.add('on')}
 const closePm=()=>$('pmM').classList.remove('on');$('pmX').onclick=closePm;$('pmM').onclick=e=>{if(e.target.id==='pmM')closePm()};
-$('pmO').onclick=e=>{const b=e.target.closest('[data-pmset]');if(!b)return;const k=b.dataset.pmset,L=pmTarget;closePm();sel.clear();apply(L.map(os=>[os,{pmot:k}]),`${L.length>1?L.length+' OS':'OS'} → ${PML[k]}`);if(k==='corretiva'&&L.length===1&&!ctl(L[0]).corr)setTimeout(()=>openC(L[0]),300)};
+$('pmO').onclick=e=>{const b=e.target.closest('[data-pmset]');if(!b)return;const k=b.dataset.pmset,L=pmTarget;closePm();sel.clear();apply(L.map(os=>[os,{pmot:k}]),`${L.length>1?L.length+' OS':'OS'} → ${PML[k]}`);if(k==='corretiva'&&L.length===1&&!ctl(L[0]).corr)setTimeout(()=>openC(L[0]),300);if(k==='naoloc'||k==='setor')setTimeout(()=>openOc(L,k==='naoloc'?'naoloc':'setor'),300)};
 $('pmClr').onclick=()=>{const L=pmTarget;closePm();apply(L.map(os=>[os,{pmot:''}]),'Motivo removido')};
 $('fExt').onclick=()=>{fExt=!fExt;applyExt();sel.clear();fStage=fExt?'todas':'fazer';render()};
 $('fMulti').onclick=()=>{fMulti=!fMulti;render()};
@@ -622,6 +649,40 @@ function renderProcs(){const cnt=p=>REL.filter(r=>procPara(r.equip)===p).length;
    +`<div class="prc"><div><h3>Etiquetas em branco</h3><p>Modelo TECSAÚDE (14 por folha A4) para preencher à mão.</p></div><div class="acts"><button class="ghost" data-pblank="ETQ:cal">🖨 Calibração</button><button class="ghost" data-pblank="ETQ:prev">🖨 Preventiva</button><button class="ghost" data-pblank="ETQ:se">🖨 Seg. elétrica</button></div></div>`
    +(SE?`<div class="prc"><div><h3>${esc(SE.codigo)} — ${esc(SE.nome)} <small style="color:var(--mute);font-weight:500">${esc(SE.versao)}</small></h3><p>Segurança elétrica · Classe I completo. Classe II: sem resistência ao terra, fuga pelo terra e condições de falha no terra.</p></div><div class="acts"><button class="ghost" data-pblank="PTSE001:I">🖨 Classe I</button><button class="ghost" data-pblank="PTSE001:II">🖨 Classe II</button></div></div>`:'')}
 
+/* ---------- ocorrências e termo ---------- */
+const OCM={naoloc:'Não localizado no setor',setor:'Setor não liberou',uso:'Em uso no paciente',outro:'Outro motivo'};
+const OC2PM={naoloc:'naoloc',setor:'setor',uso:'setor',outro:'outro'};
+const brDT=s=>s?br(s.slice(0,10))+(s.length>11?' '+s.slice(11,16):''):'';
+const agoraLocal=()=>{const d=new Date();return iso(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())};
+let ocList=[],ocMot='naoloc',oSt='pend';
+function openOc(list,mot){closeD();if(!uid){openQuem();toast('Escolha quem está usando');return}ocList=list.filter(os=>RELMAP.has(os)||CTL.has(os));if(!ocList.length)return;ocMot=mot||'naoloc';const one=ocList.length===1,r=RELMAP.get(ocList[0])||ctl(ocList[0]);
+  $('ocT').textContent=one?`Registrar ocorrência — ${r.tag||'OS '+ocList[0]}`:`Registrar ocorrência — ${ocList.length} OS`;$('ocS').textContent=one?`${r.equip||''} · ${r.setor||''} · OS ${ocList[0]}`:'Vale para todas as OS selecionadas.';
+  $('ocCont').value='';$('ocObs').value='';$('ocQd').value=agoraLocal();renderOcMot();$('oc').classList.add('on')}
+function renderOcMot(){$('ocMot').innerHTML=Object.entries(OCM).map(([k,l])=>`<button type="button" data-ocm="${k}" class="${ocMot===k?'on':''}">${l}</button>`).join('')}
+$('ocMot').onclick=e=>{const b=e.target.closest('[data-ocm]');if(b){ocMot=b.dataset.ocm;renderOcMot()}};
+const closeOc=()=>$('oc').classList.remove('on');$('ocX').onclick=closeOc;$('oc').onclick=e=>{if(e.target.id==='oc')closeOc()};
+$('ocOk').onclick=()=>{const a={em:$('ocQd').value||agoraLocal(),mot:ocMot,contato:$('ocCont').value.trim(),obs:$('ocObs').value.trim(),quem:uid};const L=ocList;closeOc();sel.clear();
+  apply(L.map(os=>[os,{tent:[...(ctl(os).tent||[]),a],pmot:OC2PM[ocMot]}]),`Ocorrência registrada${L.length>1?' em '+L.length+' OS':''}`)};
+function ocItens(){const out=[];for(const [os,c] of CTL){if(!c.tent||!c.tent.length)continue;const r=RELMAP.get(os)||{},res=['feita','lancada'].includes(stage(os))||(!RELMAP.has(os));
+    out.push({os,c,r,setor:r.setor||c.setor||'(sem setor)',res,st:c.termo?.status==='assinado'?'ass':c.termo?'ger':'sem'})}return out}
+function renderOcorr(){const all=ocItens(),se=$('oSetor').value;
+  const n={pend:all.filter(x=>!x.res&&x.st!=='ass').length,sem:all.filter(x=>x.st==='sem'&&!x.res).length,ger:all.filter(x=>x.st==='ger').length,ass:all.filter(x=>x.st==='ass').length,todas:all.length};
+  $('oSt').innerHTML=[['pend','Em aberto'],['sem','Sem termo'],['ger','Aguardando assinatura'],['ass','Assinados'],['todas','Todas']].map(([v,l])=>`<button data-ost="${v}" class="${oSt===v?'on':''}">${l}<b>${n[v]}</b></button>`).join('');
+  const sets=[...new Set(all.map(x=>x.setor))].sort((a,b)=>a.localeCompare(b,'pt'));$('oSetor').innerHTML='<option value="">Todos os setores</option>'+sets.map(x=>`<option${x===se?' selected':''}>${esc(x)}</option>`).join('');
+  const L=all.filter(x=>(!se||x.setor===se)&&(oSt==='todas'||oSt==='pend'&&!x.res&&x.st!=='ass'||oSt==='sem'&&x.st==='sem'&&!x.res||oSt===x.st));
+  if(!L.length){$('oLista').innerHTML=`<div class="empty">${all.length?'Nada nesse filtro.':'Nenhuma ocorrência registrada. Use 📋 na OS (ou em lote) quando um equipamento não for localizado ou o setor não liberar.'}</div>`;return}
+  const G=new Map();for(const x of L)(G.get(x.setor)||G.set(x.setor,[]).get(x.setor)).push(x);
+  $('oLista').innerHTML=[...G].map(([g,xs])=>{const semT=xs.filter(x=>x.st==='sem'&&!x.res),ger=xs.filter(x=>x.st==='ger');return`<div class="grp open"><div class="gh" style="cursor:default;grid-template-columns:1fr auto"><div><h3>${esc(g)}</h3><div class="meta">${xs.length} equipamento${xs.length>1?'s':''} · ${semT.length} sem termo · ${ger.length} aguardando assinatura</div></div><div class="acts">${semT.length?`<button data-ogen="${esc(g)}" style="background:#5b2d91;border-color:#5b2d91">🖨 Gerar termo (${semT.length})</button>`:''}${ger.length?`<button class="b-lanc" data-oass="${esc(g)}">✓ Termo assinado</button>`:''}</div></div><div class="rows">${xs.map(({os,c,r,res,st})=>`<div class="os" style="--c:${res?'var(--green)':st==='ass'?'var(--green)':'#5b2d91'}"><span></span><div class="t" data-open="${esc(os)}"><span class="tagid">${esc(r.tag||c.tag||'—')}</span><b>${esc(r.equip||c.equip||'')}</b><span class="tags">${RELMAP.has(os)?tipoTag(r):''}${res?'<span class="tg g">Resolvido</span>':''}${st==='ger'?`<span class="tg a">Termo ${esc(c.termo.n)} — aguardando assinatura</span>`:st==='ass'?`<span class="tg g">Termo ${esc(c.termo.n)} assinado</span>`:''}</span><div class="l2">OS ${esc(os)}</div>${c.tent.map(a=>`<div class="obs">📋 ${esc(brDT(a.em))} · ${esc(OCM[a.mot]||a.mot)}${a.contato?' · informado por '+esc(a.contato):''}${a.obs?' · '+esc(a.obs):''} · ${esc(a.quem||'')}</div>`).join('')}</div><div class="acts">${!res?`<button class="b-go" data-oc="${esc(os)}">+ Tentativa</button>`:''}</div></div>`).join('')}</div></div>`}).join('')}
+$('oSetor').onchange=renderOcorr;
+function gerarTermo(setor){const xs=ocItens().filter(x=>x.setor===setor&&x.st==='sem'&&!x.res);if(!xs.length)return;const d=new Date(),num=`TO-${iso(d).replace(/-/g,'')}-${pad(d.getHours())}${pad(d.getMinutes())}`;
+  const itens=xs.map(({os,c,r})=>({os,tipo:RELMAP.has(os)?TIPOS[tipoK(r)].l:'',tag:r.tag||c.tag,equip:r.equip||c.equip,modelo:[r.modelo,r.fab].filter(Boolean).join(' · '),serie:r.serie,pat:r.pat,motivo:[...new Set(c.tent.map(a=>OCM[a.mot]||a.mot))].join(' / '),tentativas:c.tent}));
+  $('print').innerHTML='<style>'+TERMO_CSS+'</style>'+termoHTML({numero:num,setor,data:today(),tecnico:uid,itens});setTimeout(()=>{try{window.print()}catch(e){}},120);
+  apply(xs.map(({os})=>[os,{termo:{n:num,em:today(),status:'gerado'}}]),`Termo ${num} gerado — ${xs.length} equipamento${xs.length>1?'s':''}`)}
+let taSetor='';function openTa(setor){taSetor=setor;$('taS').textContent=`${setor} — termos aguardando assinatura`;$('taNome').value='';$('taData').value=today();$('ta').classList.add('on')}
+$('taX').onclick=()=>$('ta').classList.remove('on');
+$('taOk').onclick=()=>{const nome=$('taNome').value.trim();if(!nome){toast('Informe quem assinou');return}const xs=ocItens().filter(x=>x.setor===taSetor&&x.st==='ger');$('ta').classList.remove('on');
+  apply(xs.map(({os,c})=>[os,{termo:{...c.termo,status:'assinado',assin:{nome,data:$('taData').value||today()}}}]),'Termo marcado como assinado')};
+
 /* ---------- minhas horas ---------- */
 let hPer='semana';
 function perRange(){const d=new Date(),h=today();if(hPer==='semana')return[segunda(),h];
@@ -654,6 +715,7 @@ function openD(os){cur=os;const r=RELMAP.get(os)||{},c=ctl(os);$('dT').textConte
   const I=[['Equipamento',r.equip||c.equip],['Modelo',[r.modelo,r.fab].filter(Boolean).join(' · ')],['TAG',r.tag||c.tag],['Nº de série',r.serie],['Patrimônio',r.pat],['Setor',r.setor||c.setor],['Plano',r.plano],['Situação Neovero',r.sit||'Saiu do relatório'],['Abertura',r.abert],['Responsável',r.resp],['Pendências',r.pend],['Incluída em',br(r.inc)]].filter(x=>x[1]);
   $('dInfo').innerHTML=I.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
   $('dPrint').dataset.print=os;
+  {const T=c.tent||[];$('dOc').innerHTML=`<div class="f"><label>Ocorrências (não localizado / não liberado)</label>${T.map(a=>`<div class="sub" style="font-size:13px;margin:3px 0">📋 ${esc(brDT(a.em))} · <b>${esc(OCM[a.mot]||a.mot)}</b>${a.contato?' · informado por '+esc(a.contato):''}${a.obs?' · '+esc(a.obs):''} · ${esc(a.quem||'')}</div>`).join('')}${c.termo?`<div class="sub" style="font-size:13px">Termo ${esc(c.termo.n)} — ${c.termo.status==='assinado'?'assinado por '+esc(c.termo.assin?.nome||'')+' em '+esc(br(c.termo.assin?.data)):'gerado em '+esc(br(c.termo.em))+', aguardando assinatura'}</div>`:''}<button class="ghost" data-oc="${esc(os)}" style="width:100%;justify-content:flex-start;margin-top:4px">📋 Registrar ocorrência</button></div>`}
   {const sb=sibs(os,true);$('dSib').innerHTML=sb.length?`<div class="sibbox"><b>🔗 Mesmo equipamento (${esc(r.tag||'')}):</b>${sb.map(x=>{const rr=RELMAP.get(x);return`<div style="margin-top:6px"><span class="tg tp ${tipoK(rr)}">${TIPOS[tipoK(rr)].sh}</span> ${esc(TIPOS[tipoK(rr)].l)} · OS ${esc(x)} · ${esc(ST[stage(x)].l)} <button class="ghost" data-open="${esc(x)}" style="min-height:26px;font-size:12px;padding:0 8px">abrir</button></div>`}).join('')}</div>`:''}
   $('dCorr').innerHTML=c.corr?`<div class="dcorr"><b>⚠ Corretiva${c.corr.osn?' — OS '+esc(c.corr.osn):' — falta abrir OS no Neovero'}</b><br>${esc(c.corr.motivo)}<br><button class="ghost" style="margin-top:8px;min-height:30px" data-corr="${esc(os)}">Editar corretiva / copiar texto</button></div>`:`<button class="b-corr" style="margin-bottom:14px" data-corr="${esc(os)}">⚠ Precisa de corretiva</button>`;
   $('dPm').innerHTML=r.sit==='Pendente'?`<div class="f"><label>Motivo da pendência</label><button class="ghost" data-pm="${esc(os)}" style="width:100%;justify-content:flex-start">${pmOf(os)?'⏸ '+esc(PML[pmOf(os)]):'+ Informar motivo da pendência'}</button></div>`:'';
@@ -661,7 +723,7 @@ function openD(os){cur=os;const r=RELMAP.get(os)||{},c=ctl(os);$('dT').textConte
   $('dPor').textContent=c.em?`Última alteração: ${c.por||'alguém'} em ${br(c.em.slice(0,10))}`:'';$('dSave').disabled=!canWrite;$('drawer').classList.add('on')}
 const closeD=()=>{$('drawer').classList.remove('on');cur=null};
 $('dX').onclick=closeD;$('dCancel').onclick=closeD;$('drawer').onclick=e=>{if(e.target.id==='drawer')closeD()};
-addEventListener('keydown',e=>{if(e.key==='Escape'){closeD();closeC();closePm();closeFz();closePr();closeSb()}if(e.key==='Enter'&&e.target.matches('[data-pm]'))openPm([e.target.dataset.pm])});
+addEventListener('keydown',e=>{if(e.key==='Escape'){closeD();closeC();closePm();closeFz();closePr();closeSb();closeOc();$('ta').classList.remove('on')}if(e.key==='Enter'&&e.target.matches('[data-pm]'))openPm([e.target.dataset.pm])});
 $('dLanc').onchange=()=>{$('dDlBox').classList.toggle('hide',!$('dLanc').checked);if($('dLanc').checked&&!$('dDl').value)$('dDl').value=today()};
 $('dSave').onclick=()=>{const os=cur,lanc=$('dLanc').checked,mn=parseTempo($('dMin').value);if(isNaN(mn)){toast('Tempo inválido. Use ex.: 30min, 1h, 1h30');return}closeD();apply([[os,{and:lanc?'Concluído':dAnd,exec:$('dExec').value,min:mn||0,exe:$('dExe').value,lanc,dlanc:lanc?($('dDl').value||today()):'',obs:$('dObs').value.trim()}]],`OS ${os} salva`)};
 

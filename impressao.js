@@ -94,6 +94,40 @@ ${cab}<div class="grid">${secs.map(tab).join('')}</div>
     let h = ''; for (let i = 0; i < lista.length; i += 14) h += `<div class="etqs">${lista.slice(i, i + 14).map(e => etiquetaHTML(e, logo)).join('')}</div>`; return h;
   };
 
+  // ---------- Termo de ocorrência (equipamento não localizado / não liberado) ----------
+  window.TERMO_CSS = `
+.termo{width:190mm;min-height:270mm;margin:0 auto;font:9.5pt/1.35 Arial,Helvetica,sans-serif;color:#111;background:#fff;page-break-after:always;break-after:page;display:flex;flex-direction:column}
+.termo:last-child{page-break-after:auto;break-after:auto}
+.termo .hd{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #1f3a5a;padding-bottom:2mm;margin-bottom:3mm}
+.termo .hd img{height:9mm}.termo .hd div{text-align:right;font-size:8.5pt;color:#333}
+.termo h1{font:700 13pt Arial,sans-serif;text-align:center;margin:1mm 0 .5mm}.termo .sub{text-align:center;font-size:9pt;margin-bottom:3mm}
+.termo table{border-collapse:collapse;width:100%}
+.termo .cab td{border:1px solid #9aa3ab;padding:1.5mm 2mm;font-size:8.8pt}
+.termo .it{margin-top:3mm}.termo .it th{background:#1f3a5a;color:#fff;font:700 7.4pt Arial,sans-serif;padding:1.4mm 1.2mm;border:1px solid #1f3a5a;text-align:left}
+.termo .it td{border:1px solid #b9c2ca;padding:1.3mm 1.2mm;font-size:8pt;vertical-align:top}
+.termo .it td.c{white-space:nowrap}
+.termo .dec{margin-top:4mm;text-align:justify;font-size:9.2pt}
+.termo .ass{display:grid;grid-template-columns:1fr 1fr;gap:14mm;margin-top:16mm;font-size:8.8pt}
+.termo .ass .l{border-top:1px solid #333;padding-top:1.2mm;text-align:center}
+.termo .ass p{margin:2.4mm 0 0}
+.termo .rod{margin-top:auto;padding-top:4mm;font-size:7.4pt;color:#555;display:flex;justify-content:space-between}
+`;
+  const brD = s => s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : '';
+  const hm = s => s && s.length > 11 ? s.slice(11, 16) : '';
+  // t: {numero, setor, data(yyyy-mm-dd), tecnico, itens:[{os,tipo,tag,equip,modelo,serie,pat,motivo,tentativas:[{em,contato,obs,quem}]}]}
+  window.termoHTML = function (t, logo) {
+    const linhas = t.itens.map((x, i) => `<tr><td class="c">${i + 1}</td><td class="c">${esc(x.os)}<br><small>${esc(x.tipo || '')}</small></td><td class="c"><b>${esc(x.tag || '—')}</b></td><td>${esc(x.equip || '')}${x.modelo ? '<br><small>' + esc(x.modelo) + '</small>' : ''}</td><td class="c">${esc(x.serie || '—')}${x.pat ? '<br><small>Pat. ' + esc(x.pat) + '</small>' : ''}</td><td>${esc(x.motivo || '')}</td><td>${(x.tentativas || []).map(a => `${esc(brD(a.em))} ${esc(hm(a.em))}${a.contato ? ' — informado por ' + esc(a.contato) : ''}${a.obs ? ' (' + esc(a.obs) + ')' : ''}`).join('<br>')}</td></tr>`).join('');
+    return `<section class="termo"><div class="hd"><img src="${logo || 'logo.png'}" alt="TECSAÚDE"><div><b>Termo nº ${esc(t.numero)}</b><br>Emitido em ${esc(brD(t.data))}</div></div>
+<h1>TERMO DE OCORRÊNCIA — MANUTENÇÃO PLANEJADA NÃO REALIZADA</h1>
+<div class="sub">UNIMED VITÓRIA · Engenharia Clínica (TECSAÚDE)</div>
+<table class="cab"><tr><td style="width:55%"><b>Setor:</b> ${esc(t.setor)}</td><td><b>Técnico responsável:</b> ${esc(t.tecnico || '')}</td></tr></table>
+<table class="it"><tr><th style="width:5%">#</th><th style="width:12%">OS / Tipo</th><th style="width:10%">TAG</th><th>Equipamento / Modelo</th><th style="width:13%">Nº série / Patrimônio</th><th style="width:15%">Motivo</th><th style="width:24%">Tentativas registradas</th></tr>${linhas}</table>
+<div class="dec">Declaro estar ciente de que a equipe de Engenharia Clínica compareceu ao setor acima nas datas registradas para executar a manutenção planejada (calibração, preventiva e/ou segurança elétrica) dos equipamentos listados, e que ela <b>não pôde ser realizada</b> pelos motivos indicados. Os equipamentos permanecem com a manutenção pendente. O setor se compromete a disponibilizá-los ou a informar sua localização à Engenharia Clínica assim que possível, para a regularização.</div>
+<div class="ass"><div><div class="l">Responsável pelo setor (assinatura)</div><p>Nome: ________________________________</p><p>Cargo / matrícula: _______________________</p><p>Data: ____/____/______ &nbsp; Hora: ____:____</p></div>
+<div><div class="l">Engenharia Clínica (assinatura)</div><p>Nome: ${t.tecnico ? esc(t.tecnico) : '________________________________'}</p><p>&nbsp;</p><p>Data: ____/____/______ &nbsp; Hora: ____:____</p></div></div>
+<div class="rod"><span>Via 1: Engenharia Clínica · Via 2: Setor</span><span>${t.itens.length} equipamento${t.itens.length > 1 ? 's' : ''}</span></div></section>`;
+  };
+
   window.procPara = function (equip) {
     const e = String(equip || '').toUpperCase();
     return (window.PROCEDIMENTOS || []).find(p => p.tipo === 'cal' && p.match.some(m => e.includes(m))) || null;
