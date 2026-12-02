@@ -155,6 +155,11 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
 @media(max-width:700px){.steps{grid-template-columns:1fr 1fr}.os{grid-template-columns:auto minmax(0,1fr)}.os .acts{grid-column:2;justify-content:flex-start}.bar select{flex:1 1 45%}.seg{width:100%}.seg button{flex:1;padding:0 6px}}
 @media(max-width:600px){table{font-size:11px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);white-space:normal}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:no-preference){.os.flash{animation:fl .8s ease-out}}
+.prc{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center}
+.prc h3{font-size:15px}.prc p{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.ckl{display:grid;gap:4px;margin-top:6px}.ckl label{display:flex;gap:8px;align-items:center;font-size:13px}
+#print{display:none}
+@media print{@page{size:A4;margin:10mm}body{background:#fff;padding:0}body>*:not(#print){display:none!important}#print{display:block!important}}
 @keyframes fl{from{background:light-dark(#fff6c8,#4a4214)}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -166,6 +171,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
     <a href="#registrar" data-v="registrar">Registrar</a>
     <a href="#geral" data-v="geral">Visão geral</a>
     <a href="#horas" data-v="horas">Minhas horas</a>
+    <a href="#procs" data-v="procs">Procedimentos</a>
     <a href="#importar" data-v="importar">Importar relatório</a>
   </nav>
   <div id="acct" class="acct hide"><button class="ghost hide" id="bInst" title="Instalar como aplicativo">📲 Instalar app</button><button class="ghost" id="bPerfil" title="Trocar quem está usando">👤 <span id="who"></span> · trocar</button><button class="ghost" id="bSair">Sair</button></div>
@@ -213,6 +219,11 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
     <div id="hLista"></div>
   </section>
 
+  <section id="v-procs" class="hide">
+    <p class="note">Check-lists padrão para impressão. Na OS, use 🖨 para imprimir já preenchido com TAG, série, setor e nº da OS. Aqui você imprime a folha em branco.</p>
+    <div id="pLista"></div>
+  </section>
+
   <section id="v-importar" class="hide">
     <div class="card">
       <h2>Importar o relatório do Neovero</h2>
@@ -231,12 +242,14 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
   <button class="b-done" data-bulk="feita">✓ Feitas</button>
   <button class="b-lanc" data-bulk="lancada">Lançadas no Neovero</button>
   <button style="background:#5b2d91;border-color:#5b2d91;color:#fff" data-bulk="pm">Motivo da pendência</button>
+  <button style="background:#fff;color:#111;border-color:#fff" data-bulk="print">🖨 Imprimir</button>
   <button class="x" data-bulk="limpar">Limpar</button>
 </div>
 
 <div class="drawer" id="drawer"><div>
   <div class="dh"><h2 id="dT" style="margin:0"></h2><button class="ghost" id="dX">Fechar</button></div>
   <dl id="dInfo"></dl>
+  <button class="ghost" id="dPrint" style="margin-bottom:12px">🖨 Imprimir check-list desta OS</button>
   <div id="dCorr"></div><div id="dPm"></div>
   <div class="f"><label>Andamento</label><div class="pick" id="dAnd"></div></div>
   <div class="f"><label for="dExec">Data em que foi feita</label><input type="date" id="dExec"></div>
@@ -288,17 +301,27 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
   <p class="note">O ícone “Controle OS” aparece na tela do celular e abre como aplicativo.</p>
   <div class="acts" style="justify-content:flex-start"><button id="iosX">Entendi</button></div>
 </div></div>
+<div class="modal" id="pr"><div style="border-top-color:var(--brand);max-width:520px">
+  <h2 id="prT">Imprimir check-list</h2><p class="note" id="prS" style="margin-top:0"></p>
+  <div class="f" id="prProcBox"><label for="prProc">Procedimento de calibração</label><select id="prProc"></select><div class="ckl" id="prSecs"></div></div>
+  <div class="f"><label class="chk" style="min-height:30px"><input type="checkbox" class="ck" id="prSE"> Incluir folha de segurança elétrica (PTSE001)</label>
+    <div id="prSEbox" class="hide"><div class="tchips" id="prClasse"></div><div class="ckl" id="prSEsecs"></div></div></div>
+  <div class="acts" style="justify-content:flex-start"><button id="prOk">🖨 Imprimir</button><button class="ghost" id="prX">Cancelar</button></div>
+</div></div>
 <div class="modal" id="quem"><div style="border-top-color:var(--brand2);max-width:440px">
   <h2>Quem está usando?</h2><p class="note">Toque no seu nome. Tudo o que você registrar sai com o seu nome.</p>
   <div class="pmopts" id="qLista"></div>
   <div class="f" style="margin-top:14px"><label for="qNovo">Técnico novo no setor? Adicione o nome</label><div class="acts" style="justify-content:flex-start;flex-wrap:nowrap"><input id="qNovo" placeholder="Ex.: João Silva"><button id="qAdd">Adicionar</button></div></div>
   <p class="note"><button type="button" class="ghost" id="qGer" style="min-height:30px;font-size:12px">Editar lista da equipe</button></p>
 </div></div>
+<div id="print"></div>
 <div class="toast" id="toast"><span id="toastT"></span><button id="toastU" class="hide">Desfazer</button></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
+<script src="procedimentos.js"></script>
+<script src="impressao.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -330,7 +353,7 @@ const atrasada=os=>{const c=ctl(os);return stage(os)==='feita'&&today()>sextaDe(
 let tT;function toast(t,undo){$('toastT').textContent=t;const u=$('toastU');u.classList.toggle('hide',!undo);u.onclick=()=>{$('toast').classList.remove('on');undo()};$('toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('toast').classList.remove('on'),undo?12000:3500)}
 
 /* ---------- rotas ---------- */
-const VIEWS=['registrar','geral','horas','importar'];
+const VIEWS=['registrar','geral','horas','procs','importar'];
 const fmtMin=m=>{m=+m||0;if(!m)return'';const h=Math.floor(m/60),r=m%60;return h?(h+'h'+(r?String(r).padStart(2,'0'):'')):r+'min'};
 function parseTempo(t){t=String(t||'').trim().toLowerCase().replace(',','.');if(!t)return 0;let m;
   if(m=/^(\d+):(\d{1,2})$/.exec(t))return +m[1]*60+ +m[2];
@@ -377,6 +400,7 @@ function rowHTML(r){const s=stage(r.os),c=ctl(r.os),on=sel.has(r.os);let tags=`<
     else if(s==='andamento')b=`<button class="b-done" data-act="feita" data-os="${esc(r.os)}">✓ Feita</button>`;
     else if(s==='feita')b=`<button class="b-lanc" data-act="lancada" data-os="${esc(r.os)}">Lancei no Neovero</button>`;}
   if(canWrite)b+=`<button class="b-corr" data-corr="${esc(r.os)}" title="Precisa de corretiva" aria-label="Enviar para corretiva">⚠${c.corr?'':' Corretiva'}</button>`;
+  b+=`<button class="b-go" data-print="${esc(r.os)}" title="Imprimir check-list" aria-label="Imprimir check-list">🖨</button>`;
   b+=`<button class="b-go" data-open="${esc(r.os)}" aria-label="Detalhes e observação">${c.obs?'📝':'⋯'}</button>`;
   return`<div class="os${on?' sel':''}${flash.has(r.os)?' flash':''}" style="--c:${ST[s].c}"><input type="checkbox" class="ck" data-sel="${esc(r.os)}"${on?' checked':''} aria-label="Selecionar OS ${esc(r.os)}"><div class="t" data-open="${esc(r.os)}"><span class="tagid">${esc(r.tag||'sem TAG')}</span><b>${esc(r.equip)}</b><span class="tags">${tags}</span><div class="l2">OS ${esc(r.os)} · ${esc([r.modelo,r.fab].filter(Boolean).join(' '))}${r.serie?' · série '+esc(r.serie):''}${r.pat?' · pat. '+esc(r.pat):''} · aberta ${esc((r.abert||'').slice(0,10))}${(()=>{const d=dias(r.abert);return d!=null&&d>30?` <b style="color:${d>180?'var(--red)':'var(--amber)'}">(há ${d} dias)</b>`:''})()}</div>${c.corr?`<div class="corr">⚠ ${esc(c.corr.motivo)}</div>`:''}${c.obs?`<div class="obs">📝 ${esc(c.obs)}</div>`:''}</div><div class="acts">${b}</div></div>`}
 function renderRegistrar(k){renderPipe(k);opts('fEquip','equip','Todos os equipamentos');opts('fSetor','setor','Todos os setores');
@@ -415,7 +439,7 @@ function renderImport(){$('impBox').classList.toggle('hide',!canImp);$('impNo').
   const H=(META&&META.hist)||[];$('tHist').innerHTML=H.length?'<thead><tr><th>Data</th><th>Arquivo</th><th class="n">OS</th><th class="n">Novas</th><th class="n">Saíram</th><th>Por</th></tr></thead><tbody>'+H.slice().reverse().map(h=>`<tr><td>${esc(br(h.em))}</td><td>${esc(h.arquivo)}</td><td class="n">${h.total}</td><td class="n">${h.novas}</td><td class="n">${h.sairam}</td><td>${esc(h.por||'')}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td>Nenhuma importação ainda.</td></tr></tbody>'}
 
 function render(){const k=counts();renderStatus(k);const v=location.hash.slice(1)||'registrar';
-  if(v==='geral')renderGeral();else if(v==='importar')renderImport();else if(v==='horas')renderHoras();else renderRegistrar(k);
+  if(v==='geral')renderGeral();else if(v==='importar')renderImport();else if(v==='horas')renderHoras();else if(v==='procs')renderProcs();else renderRegistrar(k);
   if(v!=='registrar')$('lote').classList.remove('on');
   $('sub').textContent=META?`Relatório de ${br(META.em)} · ${REL.length} OS · lançamento no Neovero toda sexta`:(db?'Nenhum relatório importado ainda':'Conectando…')}
 
@@ -441,7 +465,9 @@ document.addEventListener('click',e=>{const t=e.target;
   const st=t.closest('[data-stage]');if(st){const s=st.dataset.stage;fStage=fStage===s?'fazer':s;sel.clear();render();return}
   const si=t.closest('[data-sit]');if(si){fSit=si.dataset.sit;if(fSit!=='Pendente')fPm='';render();return}
   const ac=t.closest('[data-act]');if(ac){const os=ac.dataset.os,a=ac.dataset.act;if(a==='feita'){openFz([os]);return}apply([[os,patchFor(a)]],`OS ${os} marcada como ${LBL[a]}`);return}
-  const bk=t.closest('[data-bulk]');if(bk){const a=bk.dataset.bulk,L=[...sel];if(a==='limpar'){sel.clear();render();return}if(a==='pm'){openPm([...sel]);return}if(a==='feita'){openFz([...sel]);return}sel.clear();apply(L.map(os=>[os,patchFor(a)]),`${L.length} OS marcada${L.length>1?'s':''} como ${LBL[a]}`);return}
+  const bk=t.closest('[data-bulk]');if(bk){const a=bk.dataset.bulk,L=[...sel];if(a==='limpar'){sel.clear();render();return}if(a==='pm'){openPm([...sel]);return}if(a==='feita'){openFz([...sel]);return}if(a==='print'){openPr([...sel]);return}sel.clear();apply(L.map(os=>[os,patchFor(a)]),`${L.length} OS marcada${L.length>1?'s':''} como ${LBL[a]}`);return}
+  const pr=t.closest('[data-print]');if(pr){openPr([pr.dataset.print]);return}
+  const pb=t.closest('[data-pblank]');if(pb){printBlank(pb.dataset.pblank);return}
   const pmb=t.closest('[data-pm]');if(pmb){openPm([pmb.dataset.pm]);return}
   const fp=t.closest('[data-fpm]');if(fp){fPm=fp.dataset.fpm;render();return}
   const gp=t.closest('[data-gpm]');if(gp){fSit='Pendente';fPm=gp.dataset.gpm;fStage='todas';$('fEquip').value='';$('fSetor').value='';location.hash='registrar';return}
@@ -501,6 +527,38 @@ function doFz(semTempo){let mn=0;if(!semTempo){mn=$('fzOutro').value.trim()?pars
   closeFz();sel.clear();apply(L.map(os=>[os,{and:'Concluído',lanc:false,dlanc:'',exec:d,min:mn||0,exe}]),`${L.length>1?L.length+' OS feitas':'OS feita'}${mn?' · '+fmtMin(mn)+(L.length>1?' cada':''):''}`)}
 $('fzOk').onclick=()=>doFz(false);$('fzSem').onclick=()=>doFz(true);
 
+/* ---------- impressão de check-lists ---------- */
+const PROCS=window.PROCEDIMENTOS||[],CALS=PROCS.filter(p=>p.tipo==='cal'),SE=PROCS.find(p=>p.tipo==='se');
+let prList=[],prClasse='I';
+const secChecks=(p,id)=>p?p.secoes.map((s,i)=>`<label><input type="checkbox" class="ck" data-${id}="${i}" checked> ${String(i+1).padStart(2,'0')} ${esc(s.titulo)}</label>`).join(''):'';
+function renderPrSecs(){const p=CALS.find(x=>x.id===$('prProc').value);$('prSecs').innerHTML=prList.length===1&&p?secChecks(p,'psec'):''}
+function renderPrSE(){$('prSEbox').classList.toggle('hide',!$('prSE').checked);$('prClasse').innerHTML=[['I','Classe I'],['II','Classe II']].map(([v,l])=>`<button type="button" data-cls="${v}" class="${prClasse===v?'on':''}">${l}</button>`).join('');
+  $('prSEsecs').innerHTML=SE?SE.secoes.map((s,i)=>prClasse==='II'&&s.terra?'':`<label><input type="checkbox" class="ck" data-sesec="${i}" checked> ${esc(s.titulo)}</label>`).join(''):''}
+function openPr(list){closeD();prList=list.filter(os=>RELMAP.has(os)||CTL.has(os));if(!prList.length)return;const one=prList.length===1,r=RELMAP.get(prList[0])||ctl(prList[0]);
+  $('prT').textContent=one?`Imprimir — ${r.tag||'OS '+prList[0]}`:`Imprimir ${prList.length} check-lists`;
+  const auto=prList.map(os=>procPara((RELMAP.get(os)||ctl(os)).equip)),sem=auto.filter(x=>!x).length;
+  $('prS').textContent=one?`${r.equip||''} · ${r.setor||''} · OS ${prList[0]}`:`O procedimento é escolhido pelo tipo de cada equipamento.${sem?` ${sem} OS ainda sem procedimento na biblioteca (sai só a segurança elétrica, se marcada).`:''}`;
+  $('prProcBox').classList.toggle('hide',!one);
+  $('prProc').innerHTML='<option value="">— Nenhum (só segurança elétrica) —</option>'+CALS.map(p=>`<option value="${p.id}"${auto[0]===p?' selected':''}>${esc(p.codigo+' - '+p.nome+' '+p.versao)}</option>`).join('');
+  $('prSE').checked=!auto[0]&&one;prClasse='I';renderPrSecs();renderPrSE();$('pr').classList.add('on')}
+$('prProc').onchange=renderPrSecs;$('prSE').onchange=renderPrSE;
+$('prClasse').onclick=e=>{const b=e.target.closest('[data-cls]');if(b){prClasse=b.dataset.cls;renderPrSE()}};
+const closePr=()=>$('pr').classList.remove('on');$('prX').onclick=closePr;$('pr').onclick=e=>{if(e.target.id==='pr')closePr()};
+$('dPrint').onclick=()=>openPr([$('dPrint').dataset.print]);
+function doPrint(html){$('print').innerHTML='<style>'+FOLHA_CSS+'</style>'+html;setTimeout(()=>{try{window.print()}catch(e){toast('Não consegui abrir a impressão neste aparelho')}},120)}
+addEventListener('afterprint',()=>{$('print').innerHTML=''});
+$('prOk').onclick=()=>{const one=prList.length===1,withSE=$('prSE').checked&&SE;let html='',n=0;
+  const seSecs=withSE?[...document.querySelectorAll('[data-sesec]:checked')].map(x=>+x.dataset.sesec):null;
+  for(const os of prList){const r={...(RELMAP.get(os)||ctl(os)),os};const p=one?CALS.find(x=>x.id===$('prProc').value):procPara(r.equip);
+    if(p){const secs=one?[...document.querySelectorAll('[data-psec]:checked')].map(x=>+x.dataset.psec):null;html+=folhaHTML(p,r,{tecnico:uid,secoes:secs});n++}
+    if(withSE){html+=folhaHTML(SE,r,{tecnico:uid,classe:prClasse,secoes:seSecs});n++}}
+  if(!n){toast('Nenhuma folha para imprimir: escolha um procedimento ou marque a segurança elétrica');return}
+  closePr();sel.clear();render();doPrint(html)};
+function printBlank(id){const [base,cls]=id.split(':');const p=PROCS.find(x=>x.id===base);if(!p)return;doPrint(folhaHTML(p,{},{classe:cls||'I'}))}
+function renderProcs(){const cnt=p=>REL.filter(r=>procPara(r.equip)===p).length;
+  $('pLista').innerHTML=CALS.map(p=>`<div class="prc"><div><h3>${esc(p.codigo)} — ${esc(p.nome)} <small style="color:var(--mute);font-weight:500">${esc(p.versao)}</small></h3><p>Calibração · ${esc(p.equipamento)} · ${p.secoes.length} itens · ${cnt(p)} OS no relatório atual</p></div><button class="ghost" data-pblank="${p.id}">🖨 Em branco</button></div>`).join('')
+   +(SE?`<div class="prc"><div><h3>${esc(SE.codigo)} — ${esc(SE.nome)} <small style="color:var(--mute);font-weight:500">${esc(SE.versao)}</small></h3><p>Segurança elétrica · Classe I completo. Classe II: sem resistência ao terra, fuga pelo terra e condições de falha no terra.</p></div><div class="acts"><button class="ghost" data-pblank="PTSE001:I">🖨 Classe I</button><button class="ghost" data-pblank="PTSE001:II">🖨 Classe II</button></div></div>`:'')}
+
 /* ---------- minhas horas ---------- */
 let hPer='semana';
 function perRange(){const d=new Date(),h=today();if(hPer==='semana')return[segunda(),h];
@@ -532,13 +590,14 @@ $('dAnd').onclick=e=>{const b=e.target.closest('[data-and]');if(!b)return;pickAn
 function openD(os){cur=os;const r=RELMAP.get(os)||{},c=ctl(os);$('dT').textContent=(r.tag||c.tag?((r.tag||c.tag)+' · '):'')+'OS '+os;
   const I=[['Equipamento',r.equip||c.equip],['Modelo',[r.modelo,r.fab].filter(Boolean).join(' · ')],['TAG',r.tag||c.tag],['Nº de série',r.serie],['Patrimônio',r.pat],['Setor',r.setor||c.setor],['Plano',r.plano],['Situação Neovero',r.sit||'Saiu do relatório'],['Abertura',r.abert],['Responsável',r.resp],['Pendências',r.pend],['Incluída em',br(r.inc)]].filter(x=>x[1]);
   $('dInfo').innerHTML=I.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
+  $('dPrint').dataset.print=os;
   $('dCorr').innerHTML=c.corr?`<div class="dcorr"><b>⚠ Corretiva${c.corr.osn?' — OS '+esc(c.corr.osn):' — falta abrir OS no Neovero'}</b><br>${esc(c.corr.motivo)}<br><button class="ghost" style="margin-top:8px;min-height:30px" data-corr="${esc(os)}">Editar corretiva / copiar texto</button></div>`:`<button class="b-corr" style="margin-bottom:14px" data-corr="${esc(os)}">⚠ Precisa de corretiva</button>`;
   $('dPm').innerHTML=r.sit==='Pendente'?`<div class="f"><label>Motivo da pendência</label><button class="ghost" data-pm="${esc(os)}" style="width:100%;justify-content:flex-start">${pmOf(os)?'⏸ '+esc(PML[pmOf(os)]):'+ Informar motivo da pendência'}</button></div>`:'';
   pickAnd(c.and||'Não iniciado');$('dExec').value=c.exec||'';$('dMin').value=fmtMin(c.min);$('dExe').innerHTML=exeOpts(exeOf(c)||(c.and==='Concluído'?'':uid));$('dLanc').checked=!!c.lanc;$('dDl').value=c.dlanc||'';$('dObs').value=c.obs||'';$('dDlBox').classList.toggle('hide',!c.lanc);
   $('dPor').textContent=c.em?`Última alteração: ${c.por||'alguém'} em ${br(c.em.slice(0,10))}`:'';$('dSave').disabled=!canWrite;$('drawer').classList.add('on')}
 const closeD=()=>{$('drawer').classList.remove('on');cur=null};
 $('dX').onclick=closeD;$('dCancel').onclick=closeD;$('drawer').onclick=e=>{if(e.target.id==='drawer')closeD()};
-addEventListener('keydown',e=>{if(e.key==='Escape'){closeD();closeC();closePm();closeFz()}if(e.key==='Enter'&&e.target.matches('[data-pm]'))openPm([e.target.dataset.pm])});
+addEventListener('keydown',e=>{if(e.key==='Escape'){closeD();closeC();closePm();closeFz();closePr()}if(e.key==='Enter'&&e.target.matches('[data-pm]'))openPm([e.target.dataset.pm])});
 $('dLanc').onchange=()=>{$('dDlBox').classList.toggle('hide',!$('dLanc').checked);if($('dLanc').checked&&!$('dDl').value)$('dDl').value=today()};
 $('dSave').onclick=()=>{const os=cur,lanc=$('dLanc').checked,mn=parseTempo($('dMin').value);if(isNaN(mn)){toast('Tempo inválido. Use ex.: 30min, 1h, 1h30');return}closeD();apply([[os,{and:lanc?'Concluído':dAnd,exec:$('dExec').value,min:mn||0,exe:$('dExe').value,lanc,dlanc:lanc?($('dDl').value||today()):'',obs:$('dObs').value.trim()}]],`OS ${os} salva`)};
 

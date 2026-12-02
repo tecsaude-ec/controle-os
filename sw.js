@@ -1,7 +1,7 @@
 // Controle de OS · TECSAÚDE — service worker
 // Guarda a "casca" do app para abrir rápido. Os dados (Supabase) sempre vêm da internet.
-const CACHE = 'controle-os-v1';
-const SHELL = ['./', './index.html', './config.js', './logo.png', './icon-192.png', './manifest.webmanifest'];
+const CACHE = 'controle-os-v2';
+const SHELL = ['./', './index.html', './config.js', './logo.png', './icon-192.png', './manifest.webmanifest', './procedimentos.js', './impressao.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
