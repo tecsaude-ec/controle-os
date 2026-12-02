@@ -123,9 +123,13 @@ ${cab}<div class="grid">${secs.map(tab).join('')}</div>
 <table class="cab"><tr><td style="width:55%"><b>Setor:</b> ${esc(t.setor)}</td><td><b>Técnico responsável:</b> ${esc(t.tecnico || '')}</td></tr></table>
 <table class="it"><tr><th style="width:5%">#</th><th style="width:12%">OS / Tipo</th><th style="width:10%">TAG</th><th>Equipamento / Modelo</th><th style="width:13%">Nº série / Patrimônio</th><th style="width:15%">Motivo</th><th style="width:24%">Tentativas registradas</th></tr>${linhas}</table>
 <div class="dec">Declaro estar ciente de que a equipe de Engenharia Clínica compareceu ao setor acima nas datas registradas para executar a manutenção planejada (calibração, preventiva e/ou segurança elétrica) dos equipamentos listados, e que ela <b>não pôde ser realizada</b> pelos motivos indicados. Os equipamentos permanecem com a manutenção pendente. O setor se compromete a disponibilizá-los ou a informar sua localização à Engenharia Clínica assim que possível, para a regularização.</div>
-<div class="ass"><div><div class="l">Responsável pelo setor (assinatura)</div><p>Nome: ________________________________</p><p>Cargo / matrícula: _______________________</p><p>Data: ____/____/______ &nbsp; Hora: ____:____</p></div>
-<div><div class="l">Engenharia Clínica (assinatura)</div><p>Nome: ${t.tecnico ? esc(t.tecnico) : '________________________________'}</p><p>&nbsp;</p><p>Data: ____/____/______ &nbsp; Hora: ____:____</p></div></div>
-<div class="rod"><span>Via 1: Engenharia Clínica · Via 2: Setor</span><span>${t.itens.length} equipamento${t.itens.length > 1 ? 's' : ''}</span></div></section>`;
+${(() => {
+  const A = t.ass || {}, st = A.setor, tc = A.tec;
+  const blk = (a, titulo, vazio) => a && a.img ? `<div><img src="${a.img}" style="height:20mm;max-width:100%;display:block;margin:0 auto -1mm"><div class="l">${titulo}</div><p><b>${esc(a.nome || '')}</b>${a.cargo ? ' — ' + esc(a.cargo) : ''}</p><p>Assinado digitalmente em ${esc(brD(a.em))} ${esc(hm(a.em))}</p></div>` : vazio;
+  return `<div class="ass">${blk(st, 'Responsável pelo setor', `<div><div class="l">Responsável pelo setor (assinatura)</div><p>Nome: ________________________________</p><p>Cargo / matrícula: _______________________</p><p>Data: ____/____/______ &nbsp; Hora: ____:____</p></div>`)}
+${blk(tc, 'Técnico da Engenharia Clínica', `<div><div class="l">Técnico da Engenharia Clínica (assinatura)</div><p>Nome: ${t.tecnico ? esc(t.tecnico) : '________________________________'}</p><p>&nbsp;</p><p>Data: ____/____/______ &nbsp; Hora: ____:____</p></div>`)}</div>`;
+})()}
+<div class="rod"><span>${t.ass && t.ass.setor && t.ass.setor.img ? "Documento assinado eletronicamente no sistema de controle interno da Engenharia Clínica" : "Via 1: Engenharia Clínica · Via 2: Setor"}</span><span>${t.itens.length} equipamento${t.itens.length > 1 ? 's' : ''}</span></div></section>`;
   };
 
   window.procPara = function (equip) {
