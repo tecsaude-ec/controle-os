@@ -199,6 +199,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
     <div class="bar">
       <div class="seg" id="segTipo"></div>
       <button class="fcorr" id="fMulti" style="color:#c2410c">🔗 Mesmo equipamento</button>
+      <button class="fcorr" id="fExt" style="color:#475569">🏭 Fornecedor externo</button>
     </div>
     <div class="pmbar hide" id="pmBar"></div>
     <p class="note" id="sInfo" aria-live="polite"></p>
@@ -348,6 +349,11 @@ const MAP={'os':'os','tipo de manutenção':'tipo','situação da os':'sit','pla
 const CHUNK=150;
 const ST={afazer:{l:'A fazer',c:'var(--gray)'},andamento:{l:'Em andamento',c:'var(--amber)'},feita:{l:'Feita, falta lançar',c:'var(--blue)'},lancada:{l:'Lançada no Neovero',c:'var(--green)'}};
 let db=null,user=null,uid=null,canImp=false,canWrite=true;
+let RELALL=[],fExt=false;
+// Equipamentos atendidos por fornecedor externo (calibração e preventiva não são da equipe)
+const EXTERNOS=[{nome:'Bombas volumétricas B. Braun',teste:r=>/BOMBA DE INFUS/.test(r.equip||'')&&/VOLUM/.test(r.equip||'')&&/BRAUN/.test(r.fab||'')}];
+const extDe=r=>EXTERNOS.find(e=>e.teste(r));
+function applyExt(){REL=RELALL.filter(r=>!!extDe(r)===fExt)}
 let META=null,CH={},REL=[],RELMAP=new Map(),CTL=new Map(),names={},cur=null,pending=null,dAnd='Não iniciado';
 const LOCAL=new Map();let fCorr=false,cmOs=null,fPm='',pmTarget=[];
 const PM=[['corretiva','Aguardando corretiva','Equipamento em manutenção corretiva (MC) ou com defeito'],['externa','Assistência externa / terceiro','Na fabricante, terceirizada ou aguardando retorno'],['setor','Setor não liberou','Em uso no paciente ou setor não disponibilizou'],['naoloc','Não localizado','Equipamento não encontrado no setor'],['padrao','Aguardando padrão/analisador','Falta simulador, analisador ou acessório para calibrar'],['baixa','Desativado / baixa','Fora de uso, em processo de baixa ou devolvido'],['outro','Outro','Explique na observação']];
@@ -380,7 +386,7 @@ const TIPOS={cal:{l:'Calibração',sh:'CAL'},prev:{l:'Preventiva',sh:'PREV'},se:
 const tipoK=r=>{const t=String((r&&r.tipo)||'').toUpperCase();return /PREVENT/.test(t)?'prev':/SEGURAN|EL[EÉ]TRIC/.test(t)?'se':'cal'};
 const eqKey=r=>{const n=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return n(r.tag)?'T:'+n(r.tag):n(r.serie)?'S:'+n(r.serie)+'|'+n(r.equip):n(r.pat)?'P:'+n(r.pat):'O:'+r.os};
 let SIB=new Map(),fTipo='',fMulti=false;
-function buildSib(){SIB=new Map();for(const r of REL){const k=eqKey(r);(SIB.get(k)||SIB.set(k,[]).get(k)).push(r.os)}}
+function buildSib(){SIB=new Map();for(const r of RELALL){const k=eqKey(r);(SIB.get(k)||SIB.set(k,[]).get(k)).push(r.os)}}
 const pendente=os=>!['feita','lancada'].includes(stage(os));
 function sibs(os,all){const r=RELMAP.get(os);if(!r)return[];return(SIB.get(eqKey(r))||[]).filter(x=>x!==os&&(all||pendente(x)))}
 const tipoTag=r=>{const k=tipoK(r);return`<span class="tg tp ${k}">${TIPOS[k].sh}</span>`};
@@ -393,7 +399,7 @@ function counts(){const k={afazer:0,andamento:0,feita:0,lancada:0,atr:0,aguard:0
   for(const r of REL){const s=stage(r.os);k[s]++;if(atrasada(r.os))k.atr++;if(ctl(r.os).and==='Aguardando peça/terceiro'&&s==='andamento')k.aguard++;const cr=ctl(r.os).corr;if(cr){k.corr++;if(!cr.osn)k.corrSem++}}
   for(const c of CTL.values())if(c.lanc&&c.dlanc>=seg)k.sem++;return k}
 
-function renderStatus(k){const s=$('status'),sex=new Date().getDay()===5;$('stB').classList.toggle('hide',!k.feita);const fc=$('fCorr');fc.textContent=`⚠ Corretivas ${k.corr}${k.corrSem?' ('+k.corrSem+' sem OS)':''}`;fc.classList.toggle('on',fCorr);
+function renderStatus(k){if(fExt){const s=$('status');s.className='status';s.style.background='#475569';$('stT').textContent='🏭 Fornecedor externo';$('stP').textContent=EXTERNOS.map(e=>e.nome).join(', ')+' — calibração e preventiva feitas pelo fornecedor. Só acompanhamento: fora dos alertas e contadores da equipe.';$('stB').classList.add('hide');return}$('status').style.background='';const s=$('status'),sex=new Date().getDay()===5;$('stB').classList.toggle('hide',!k.feita);const fc=$('fCorr');fc.textContent=`⚠ Corretivas ${k.corr}${k.corrSem?' ('+k.corrSem+' sem OS)':''}`;fc.classList.toggle('on',fCorr);
   if(k.atr){s.className='status alarm';$('stT').textContent=`${k.atr} OS feita${k.atr>1?'s':''} e NÃO lançada${k.atr>1?'s':''} — a sexta já passou`;$('stP').textContent='Lance no Neovero hoje e marque aqui.'}
   else if(k.feita){s.className='status warn';$('stT').textContent=sex?`Hoje é sexta: ${k.feita} OS para lançar no Neovero`:`${k.feita} OS feita${k.feita>1?'s':''} para lançar até sexta (${br(sextaDe(today()))})`;$('stP').textContent='Lançamento no Neovero obrigatório toda sexta-feira.'}
   else{s.className='status';$('stT').textContent='Tudo em dia com o Neovero';$('stP').textContent=`Próxima sexta de lançamento: ${br(sextaDe(today()))}`}
@@ -415,7 +421,7 @@ function baseFilter(r,noSit){const T=terms(),eq=$('fEquip').value,se=$('fSetor')
   if(!noSit&&fSit&&r.sit!==fSit)return false;if(eq&&r.equip!==eq)return false;if(se&&r.setor!==se)return false;
   if(fTipo&&tipoK(r)!==fTipo)return false;if(fMulti&&(SIB.get(eqKey(r))||[]).length<2)return false;
   if(fCorr&&!ctl(r.os).corr)return false;if(fPm&&r.sit==='Pendente'?((fPm==='sem'?'':fPm)!==pmOf(r.os)):fPm&&r.sit!=='Pendente')return false;if(T.length&&!hit(r,T))return false;return true}
-function rowHTML(r){const s=stage(r.os),c=ctl(r.os),on=sel.has(r.os);let tags=tipoTag(r)+`<span class="tg ${r.sit==='Pendente'?'pe':'ab'}">${esc(r.sit||'?')}</span>`;
+function rowHTML(r){const s=stage(r.os),c=ctl(r.os),on=sel.has(r.os);let tags=(extDe(r)?'<span class="tg" style="background:#475569;color:#fff">🏭 Externo</span>':'')+tipoTag(r)+`<span class="tg ${r.sit==='Pendente'?'pe':'ab'}">${esc(r.sit||'?')}</span>`;
   {const sb=sibs(r.os);if(sb.length)tags+=`<span class="tg sib" data-open="${esc(r.os)}" title="Mais OS pendentes neste equipamento">🔗 +${sb.length}: ${sb.map(x=>TIPOS[tipoK(RELMAP.get(x))].sh).join(', ')}</span>`}
   if(c.and==='Aguardando peça/terceiro'&&s==='andamento')tags+='<span class="tg w">Aguardando peça</span>';else if(s==='andamento')tags+='<span class="tg a">Em andamento</span>';
   if(s==='feita')tags+=atrasada(r.os)?'<span class="tg r">ATRASADA</span>':`<span class="tg" style="background:var(--blue);color:#fff">Feita ${esc(br(c.exec).slice(0,5))}</span>`;
@@ -434,12 +440,13 @@ function renderRegistrar(k){renderPipe(k);opts('fEquip','equip','Todos os equipa
   const want0=searching()||fCorr||fMulti?STG.todas:STG[fStage],ns=REL.filter(r=>baseFilter(r,true)&&want0.includes(stage(r.os))),nA=ns.filter(r=>r.sit==='Aberta').length,nP=ns.filter(r=>r.sit==='Pendente').length,base=REL.filter(r=>baseFilter(r));
   {const nt={'':0,cal:0,prev:0,se:0};for(const r of REL.filter(r=>{const k=fTipo;fTipo='';const ok=baseFilter(r);fTipo=k;return ok})){nt['']++;nt[tipoK(r)]++}
    $('segTipo').innerHTML=[['','Todos os tipos'],['cal','Calibração'],['prev','Preventiva'],['se','Seg. elétrica']].map(([v,l])=>`<button data-tipo="${v}" class="${fTipo===v?'on':''}">${l}<b>${nt[v]}</b></button>`).join('');
+   {const ne=RELALL.filter(r=>extDe(r)).length,fe=$('fExt');fe.textContent=fExt?`← Voltar para a equipe (${RELALL.length-ne})`:`🏭 Fornecedor externo (${ne})`;fe.classList.toggle('hide',!ne);fe.style.background=fExt?'#475569':'';fe.style.color=fExt?'#fff':'#475569'}
    let nm=0;for(const v of SIB.values())if(v.length>1)nm++;const fm=$('fMulti');fm.textContent=`🔗 Mesmo equipamento (${nm})`;fm.classList.toggle('on',fMulti);if(fMulti){fm.style.background='#e8590c';fm.style.color='#fff'}else{fm.style.background='';fm.style.color='#c2410c'}}
   $('segSit').innerHTML=[['','Todas',ns.length],['Aberta','Abertas',nA],['Pendente','Pendentes',nP]].map(([v,l,n])=>`<button data-sit="${v}" class="${fSit===v?'on':''}">${l}<b>${n}</b></button>`).join('');
   const want=searching()||fCorr||fMulti?STG.todas:STG[fStage],L=base.filter(r=>want.includes(stage(r.os))).sort((a,b)=>abKey(a.abert).localeCompare(abKey(b.abert)));
   const pb=$('pmBar');pb.classList.toggle('hide',fSit!=='Pendente');if(fSit==='Pendente'){const cnt={};const P2=REL.filter(r=>{if(r.sit!=='Pendente')return false;const T=terms(),eq=$('fEquip').value,se=$('fSetor').value;if(eq&&r.equip!==eq)return false;if(se&&r.setor!==se)return false;if(fCorr&&!ctl(r.os).corr)return false;if(T.length&&!hit(r,T))return false;return true});for(const r of P2){const k=pmOf(r.os)||'sem';cnt[k]=(cnt[k]||0)+1}
     pb.innerHTML=[['','Todos os motivos',P2.length],['sem','Sem motivo',cnt.sem||0],...PM.map(([k,l])=>[k,l,cnt[k]||0]).filter(x=>x[2])].map(([k,l,n])=>`<button data-fpm="${k}" class="${fPm===k?'on':''}">${esc(l)}<b>${n}</b></button>`).join('')}
-  const T=terms();$('sInfo').textContent=T.length?`${L.length} OS encontrada${L.length===1?'':'s'} para ${T.length>1?T.length+' TAGs/termos':'“'+$('fBusca').value.trim()+'”'} — buscando em todas as etapas`+(T.length>1?` · não encontrados: ${T.filter(t=>!REL.some(r=>norm(r.tag)===t||norm(r.os)===t||norm(r.serie)===t||norm(r.pat)===t)).join(', ')||'nenhum'}`:''):'';
+  const T=terms();$('sInfo').textContent=T.length?`${L.length} OS encontrada${L.length===1?'':'s'} para ${T.length>1?T.length+' TAGs/termos':'“'+$('fBusca').value.trim()+'”'} — buscando em todas as etapas`+(()=>{const o=RELALL.filter(r=>!!extDe(r)!==fExt&&hit(r,T)).length;return o?` · ${o} em ${fExt?'equipamentos da equipe':'🏭 Fornecedor externo'}`:''})()+(T.length>1?` · não encontrados: ${T.filter(t=>!REL.some(r=>norm(r.tag)===t||norm(r.os)===t||norm(r.serie)===t||norm(r.pat)===t)).join(', ')||'nenhum'}`:''):'';
   for(const os of [...sel])if(!L.some(r=>r.os===os))sel.delete(os);
   if(!REL.length){$('lista').innerHTML='<div class="empty">Nenhum relatório importado ainda. Vá em “Importar relatório”.</div>';renderLote();return}
   if(!L.length){$('lista').innerHTML=`<div class="empty">${fStage==='feita'?'Nada para lançar no Neovero. 👍':'Nenhuma OS com esses filtros.'}</div>`;renderLote();return}
@@ -467,14 +474,14 @@ function renderGeral(){const grp=f=>{const m=new Map();for(const r of REL){const
 
 const IMPC={cal:'#1f3a5a',prev:'#5b8fc9',se:'#c9a92b'};
 function renderImport(){$('impBox').classList.toggle('hide',!canImp);$('impNo').classList.toggle('hide',canImp);
-  const T=(META&&META.tipos)||{};const cnt={cal:0,prev:0,se:0};for(const r of REL)cnt[tipoK(r)]++;
+  const T=(META&&META.tipos)||{};const cnt={cal:0,prev:0,se:0};for(const r of RELALL)cnt[tipoK(r)]++;
   $('impBox').innerHTML=['cal','prev','se'].map(k=>{const t=T[k]||(k==='cal'&&META&&!META.tipos?{em:META.em,arquivo:META.arquivo}:null);return`<div class="imp" style="--c:${IMPC[k]}"><h3>${TIPOS[k].l==='Seg. elétrica'?'Segurança elétrica':TIPOS[k].l}</h3><p>${cnt[k]} OS no sistema${t?` · última importação ${esc(br(t.em))}`:' · nunca importado'}</p><label class="drop"><input type="file" class="hide" data-imp="${k}" accept=".xlsx,.xls,.csv" multiple><b>Importar ${k==='cal'?'calibrações':k==='prev'?'preventivas':'segurança elétrica'}</b></label></div>`}).join('');
   const H=(META&&META.hist)||[];$('tHist').innerHTML=H.length?'<thead><tr><th>Data</th><th>Tipo</th><th>Arquivo</th><th class="n">OS</th><th class="n">Novas</th><th class="n">Saíram</th><th>Por</th></tr></thead><tbody>'+H.slice().reverse().map(h=>`<tr><td>${esc(br(h.em))}</td><td>${esc(h.tipo?TIPOS[h.tipo].l:'Calibração')}</td><td>${esc(h.arquivo)}</td><td class="n">${h.total}</td><td class="n">${h.novas}</td><td class="n">${h.sairam}</td><td>${esc(h.por||'')}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td>Nenhuma importação ainda.</td></tr></tbody>'}
 
 function render(){const k=counts();renderStatus(k);const v=location.hash.slice(1)||'registrar';
   if(v==='geral')renderGeral();else if(v==='importar')renderImport();else if(v==='horas')renderHoras();else if(v==='procs')renderProcs();else renderRegistrar(k);
   if(v!=='registrar')$('lote').classList.remove('on');
-  $('sub').textContent=META?`Atualizado em ${br(META.em)} · ${REL.length} OS · lançamento no Neovero toda sexta`:(db?'Nenhum relatório importado ainda':'Conectando…')}
+  $('sub').textContent=META?`Atualizado em ${br(META.em)} · ${RELALL.filter(r=>!extDe(r)).length} OS da equipe${RELALL.some(extDe)?' + '+RELALL.filter(extDe).length+' de fornecedor externo':''} · lançamento no Neovero toda sexta`:(db?'Nenhum relatório importado ainda':'Conectando…')}
 
 
 /* ---------- gravação ---------- */
@@ -524,6 +531,7 @@ function openPm(list){pmTarget=list.filter(os=>RELMAP.has(os));if(!pmTarget.leng
 const closePm=()=>$('pmM').classList.remove('on');$('pmX').onclick=closePm;$('pmM').onclick=e=>{if(e.target.id==='pmM')closePm()};
 $('pmO').onclick=e=>{const b=e.target.closest('[data-pmset]');if(!b)return;const k=b.dataset.pmset,L=pmTarget;closePm();sel.clear();apply(L.map(os=>[os,{pmot:k}]),`${L.length>1?L.length+' OS':'OS'} → ${PML[k]}`);if(k==='corretiva'&&L.length===1&&!ctl(L[0]).corr)setTimeout(()=>openC(L[0]),300)};
 $('pmClr').onclick=()=>{const L=pmTarget;closePm();apply(L.map(os=>[os,{pmot:''}]),'Motivo removido')};
+$('fExt').onclick=()=>{fExt=!fExt;applyExt();sel.clear();fStage=fExt?'todas':'fazer';render()};
 $('fMulti').onclick=()=>{fMulti=!fMulti;render()};
 $('fCorr').onclick=()=>{fCorr=!fCorr;render()};
 const MOTS=['Fora da tolerância','Não liga','Bateria com defeito','Sensor/cabo danificado','Alarme não funciona','Dano físico/carcaça','Display com falha','Vazamento','Ruído anormal'];
@@ -667,7 +675,7 @@ async function readFile(f){const wb=XLSX.read(await f.arrayBuffer(),{type:'array
 let impTipo='cal';
 function preview(items,arquivo,k){const doTipo=items.filter(r=>tipoK(r)===k),outros=items.length-doTipo.length;
   if(!doTipo.length){$('impPrev').classList.remove('hide');$('impPrev').innerHTML=`<p style="color:var(--red)"><b>${esc(arquivo)}</b>: nenhuma OS de <b>${esc(TIPOS[k].l)}</b> nesse arquivo. Confira se exportou o relatório certo no Neovero ou se escolheu o botão de importação certo.</p>`;return}
-  const atual=REL.filter(r=>tipoK(r)===k),ids=new Set(doTipo.map(r=>r.os)),novas=doTipo.filter(r=>!RELMAP.has(r.os)).length,sairam=atual.filter(r=>!ids.has(r.os)).length;
+  const atual=RELALL.filter(r=>tipoK(r)===k),ids=new Set(doTipo.map(r=>r.os)),novas=doTipo.filter(r=>!RELMAP.has(r.os)).length,sairam=atual.filter(r=>!ids.has(r.os)).length;
   pending={items:doTipo,arquivo,novas,sairam,tipo:k};
   $('impPrev').classList.remove('hide');$('impPrev').innerHTML=`<div class="sibbox" style="border-color:${IMPC[k]};background:var(--panel)"><p style="margin:0"><b>${esc(TIPOS[k].l)}</b> — ${esc(arquivo)}</p><p style="margin:6px 0">${doTipo.length} OS · <b>${novas}</b> novas · <b>${sairam}</b> saíram do relatório · ${doTipo.length-novas} continuam (registros mantidos).${outros?`<br><span style="color:var(--red)">${outros} OS de outros tipos no arquivo serão ignoradas (importe-as no botão do tipo delas).</span>`:''}<br><span class="note">As OS de outros tipos já no sistema não serão alteradas.</span></p><div class="acts" style="justify-content:flex-start"><button id="bImp">Confirmar importação</button><button class="ghost" id="bImpX">Cancelar</button></div></div>`;
   $('bImp').onclick=()=>doImport();$('bImpX').onclick=()=>{pending=null;$('impPrev').classList.add('hide')}}
@@ -679,11 +687,11 @@ document.addEventListener('change',async e=>{const inp=e.target.closest('[data-i
 async function doImport(){if(!pending||!sb)return;const{items,arquivo,novas,sairam}=pending,k=pending.tipo||'cal';const b=$('bImp');if(b){b.disabled=true;b.textContent='Importando…'}
   const hoje=today();for(const r of items)r.inc=r.inc||RELMAP.get(r.os)?.inc||hoje;
   try{for(let i=0;i<items.length;i+=400){const {error}=await sb.from('os_rel').upsert(items.slice(i,i+400).map(r=>({os:r.os,data:r})));if(error)throw error}
-    const ids=new Set(items.map(r=>r.os)),out=REL.filter(r=>tipoK(r)===k&&!ids.has(r.os)).map(r=>r.os);
+    const ids=new Set(items.map(r=>r.os)),out=RELALL.filter(r=>tipoK(r)===k&&!ids.has(r.os)).map(r=>r.os);
     for(let i=0;i<out.length;i+=200){const {error}=await sb.from('os_rel').delete().in('os',out.slice(i,i+200));if(error)throw error}
     const hist=[...(META?.hist||[]),{em:hoje,tipo:k,arquivo,total:items.length,novas,sairam,por:uid||''}].slice(-60);
     const tipos={...((META&&META.tipos)||(META&&META.em?{cal:{em:META.em,arquivo:META.arquivo,total:META.total}}:{})),[k]:{em:hoje,arquivo,total:items.length}};
-    const {error}=await sb.from('rel_meta').upsert({id:1,data:{em:hoje,arquivo,total:REL.filter(r=>tipoK(r)!==k).length+items.length,tipos,hist}});if(error)throw error;
+    const {error}=await sb.from('rel_meta').upsert({id:1,data:{em:hoje,arquivo,total:RELALL.filter(r=>tipoK(r)!==k).length+items.length,tipos,hist}});if(error)throw error;
     pending=null;$('impPrev').innerHTML=`<p><b>Importação de ${esc(TIPOS[k].l)} concluída:</b> ${items.length} OS, ${novas} novas, ${sairam} saíram.</p>`;toast('Relatório importado');await loadAll()}
   catch(e){console.warn(e);if(b){b.disabled=false;b.textContent='Tentar de novo'}toast(/security|42501/.test((e&&e.message||'')+(e&&e.code||''))?'Só administradores podem importar.':'Falhou no meio da importação. Tente de novo: nada se perde.')}}
 
@@ -692,7 +700,7 @@ const CFG=window.TEC_CONFIG||{};let sb=null,perfil=null;
 function rebuild(){}
 async function loadAll(){const {data:m}=await sb.from('rel_meta').select('data').eq('id',1).maybeSingle();META=m?m.data:null;
   let rows=[],from=0;for(;;){const {data,error}=await sb.from('os_rel').select('os,data').range(from,from+999);if(error)throw error;rows=rows.concat(data);if(data.length<1000)break;from+=1000}
-  REL=rows.map(r=>r.data);RELMAP=new Map(REL.map(r=>[r.os,r]));buildSib();
+  RELALL=rows.map(r=>r.data);RELMAP=new Map(RELALL.map(r=>[r.os,r]));REL=RELALL;buildSib();applyExt();
   let cr=[];from=0;for(;;){const {data,error}=await sb.from('os_ctl').select('os,data').range(from,from+999);if(error)throw error;cr=cr.concat(data);if(data.length<1000)break;from+=1000}
   const mp=new Map(cr.map(r=>[r.os,r.data]));for(const [os,n] of LOCAL){n?mp.set(os,n):mp.delete(os)}CTL=mp;render()}
 async function loadNames(){}
