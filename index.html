@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Controle de OS · TECSAÚDE</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#00394b">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Controle OS">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -160,7 +168,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
     <a href="#horas" data-v="horas">Minhas horas</a>
     <a href="#importar" data-v="importar">Importar relatório</a>
   </nav>
-  <div id="acct" class="acct hide"><button class="ghost" id="bPerfil" title="Trocar quem está usando">👤 <span id="who"></span> · trocar</button><button class="ghost" id="bSair">Sair</button></div>
+  <div id="acct" class="acct hide"><button class="ghost hide" id="bInst" title="Instalar como aplicativo">📲 Instalar app</button><button class="ghost" id="bPerfil" title="Trocar quem está usando">👤 <span id="who"></span> · trocar</button><button class="ghost" id="bSair">Sair</button></div>
 </div></header>
 <section class="status" id="status"><div class="wrap"><div><b id="stT">Conectando…</b><p id="stP"></p></div><button id="stB" class="hide">Ver o que falta lançar</button></div></section>
 
@@ -272,6 +280,13 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
   <div class="f hide" id="fzModoBox"><label>Para várias OS</label><div class="tchips" id="fzModo"></div></div>
   <div class="f"><label for="fzExe">Feita por</label><select id="fzExe"></select></div>
   <div class="acts" style="justify-content:flex-start"><button id="fzOk" class="b-done">✓ Concluir</button><button class="ghost" id="fzSem">Concluir sem tempo</button><button class="ghost" id="fzX">Cancelar</button></div>
+</div></div>
+<div class="modal" id="ios"><div style="border-top-color:var(--brand2);max-width:420px">
+  <h2>Instalar no iPhone</h2>
+  <p>1. Toque no botão <b>Compartilhar</b> do Safari (quadrado com a seta para cima).</p>
+  <p>2. Escolha <b>Adicionar à Tela de Início</b> e toque em <b>Adicionar</b>.</p>
+  <p class="note">O ícone “Controle OS” aparece na tela do celular e abre como aplicativo.</p>
+  <div class="acts" style="justify-content:flex-start"><button id="iosX">Entendi</button></div>
 </div></div>
 <div class="modal" id="quem"><div style="border-top-color:var(--brand2);max-width:440px">
   <h2>Quem está usando?</h2><p class="note">Toque no seu nome. Tudo o que você registrar sai com o seu nome.</p>
@@ -594,6 +609,15 @@ async function init(){route();
   sb.auth.onAuthStateChange((ev,session)=>{if(ev==='PASSWORD_RECOVERY')$('ns').classList.add('on');if(session)start(session)});
   $('nsOk').onclick=async()=>{const p=$('nsP').value;if(p.length<8){toast('Use pelo menos 8 caracteres');return}const {error}=await sb.auth.updateUser({password:p});if(error){toast('Não consegui trocar a senha.');return}$('ns').classList.remove('on');toast('Senha da equipe atualizada')};
   const {data:{session}}=await sb.auth.getSession();if(session)start(session);else showLogin()}
+/* ---------- app instalável ---------- */
+let instEv=null;const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(!standalone)$('bInst').classList.remove('hide')});
+if(isIOS&&!standalone)$('bInst').classList.remove('hide');
+$('bInst').onclick=async()=>{if(instEv){instEv.prompt();const r=await instEv.userChoice;if(r.outcome==='accepted'){$('bInst').classList.add('hide');toast('App instalado!')}instEv=null}else if(isIOS)$('ios').classList.add('on');else toast('Use o menu do navegador → “Instalar app”')};
+addEventListener('appinstalled',()=>$('bInst').classList.add('hide'));
+$('iosX').onclick=()=>$('ios').classList.remove('on');
 init();
 }
 </script>
