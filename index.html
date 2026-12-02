@@ -236,7 +236,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
     <div class="card">
       <h2>Importar o relatório do Neovero</h2>
       <p class="note">Exporte no Neovero o “Relatório de OS sintético” em Excel (.xlsx) e envie aqui. As OS novas entram, as que já existiam são atualizadas e <b>tudo o que a equipe registrou é mantido</b>.</p>
-      <div id="impBox"><label class="drop"><input type="file" id="fFile" accept=".xlsx,.xls,.csv" class="hide"><b>Escolher arquivo do Neovero</b><br><span class="note">.xlsx — o mesmo formato do RelOsSintetico</span></label></div>
+      <div id="impBox"><label class="drop"><input type="file" id="fFile" accept=".xlsx,.xls,.csv" class="hide" multiple><b>Escolher arquivo(s) do Neovero</b><br><span class="note">.xlsx (RelOsSintetico). Se calibração, preventiva e segurança elétrica vierem em arquivos separados, selecione todos juntos.</span></label></div>
       <div id="impPrev" class="hide" style="margin-top:14px"></div>
       <p class="note hide" id="impNo">Só administradores podem importar. Peça ao responsável.</p>
     </div>
@@ -661,11 +661,14 @@ function parseRows(rows){let h=-1;for(let i=0;i<Math.min(rows.length,30);i++){co
 async function readFile(f){const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});
   for(const n of wb.SheetNames){const it=parseRows(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''}));if(it&&it.length)return it}return null}
 function preview(items,arquivo){const novas=items.filter(r=>!RELMAP.has(r.os)).length,ids=new Set(items.map(r=>r.os)),sairam=REL.filter(r=>!ids.has(r.os)).length;pending={items,arquivo,novas,sairam};
-  $('impPrev').classList.remove('hide');$('impPrev').innerHTML=`<p><b>${esc(arquivo)}</b>: ${items.length} OS · <b>${novas}</b> novas · <b>${sairam}</b> saíram do relatório · ${items.length-novas} continuam (registros mantidos).</p><div class="acts" style="justify-content:flex-start"><button id="bImp">Confirmar importação</button><button class="ghost" id="bImpX">Cancelar</button></div>`;
+  const nt={cal:0,prev:0,se:0};for(const r of items)nt[tipoK(r)]++;let mult=0;{const m=new Map();for(const r of items){const k=eqKey(r);m.set(k,(m.get(k)||0)+1)}for(const v of m.values())if(v>1)mult++}
+  $('impPrev').classList.remove('hide');$('impPrev').innerHTML=`<p><b>${esc(arquivo)}</b>: ${items.length} OS (${nt.cal} calibração · ${nt.prev} preventiva · ${nt.se} segurança elétrica) · ${mult} equipamentos com mais de 1 OS · <b>${novas}</b> novas · <b>${sairam}</b> saíram do relatório · ${items.length-novas} continuam (registros mantidos).</p><div class="acts" style="justify-content:flex-start"><button id="bImp">Confirmar importação</button><button class="ghost" id="bImpX">Cancelar</button></div>`;
   $('bImp').onclick=()=>doImport();$('bImpX').onclick=()=>{pending=null;$('impPrev').classList.add('hide')}}
-$('fFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+$('fFile').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;
   if(typeof XLSX==='undefined'){toast('O leitor de Excel não carregou. Recarregue a página.');return}
-  try{const it=await readFile(f);if(!it){toast('Não encontrei a tabela de OS (colunas “OS” e “Equipamento”) nesse arquivo.');return}preview(it,f.name)}catch(err){toast('Não consegui ler esse arquivo. Envie o .xlsx exportado do Neovero.')}};
+  const all=new Map(),nomes=[];
+  for(const f of fs){try{const it=await readFile(f);if(!it){toast(`“${f.name}”: não encontrei a tabela de OS (colunas “OS” e “Equipamento”).`);return}for(const r of it)all.set(r.os,r);nomes.push(f.name)}catch(err){toast(`Não consegui ler “${f.name}”. Envie o .xlsx exportado do Neovero.`);return}}
+  preview([...all.values()],nomes.join(' + '))};
 async function doImport(){if(!pending||!sb)return;const{items,arquivo,novas,sairam}=pending;const b=$('bImp');if(b){b.disabled=true;b.textContent='Importando…'}
   const hoje=today();for(const r of items)r.inc=r.inc||RELMAP.get(r.os)?.inc||hoje;
   try{for(let i=0;i<items.length;i+=400){const {error}=await sb.from('os_rel').upsert(items.slice(i,i+400).map(r=>({os:r.os,data:r})));if(error)throw error}
