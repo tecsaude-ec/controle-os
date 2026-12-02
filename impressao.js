@@ -56,8 +56,8 @@ ${cab}<div class="grid">${secs.map(tab).join('')}</div>
   };
 
   // ---------- Etiquetas (modelo TECSAÚDE) ----------
-  // Periodicidade em meses até a próxima. Segurança elétrica Classe II tem prazo maior.
-  window.PERIODO = { cal: 12, prev: 12, se: 12, se2: 24 };
+  // Periodicidade em meses até a próxima. Segurança elétrica Classe II (geralmente 5 anos): campo fica em branco para preencher à mão.
+  window.PERIODO = { cal: 12, prev: 12, se: 12, se2: null };
   const TIT = { cal: 'CALIBRAÇÃO', prev: 'PREVENTIVA', se: 'SEGURANÇA<br>ELÉTRICA' };
   const FUNDO = { cal: '#ffffff', prev: '#dde9f6', se: '#f7f1cf' };
   window.ETIQ_CSS = `
@@ -78,6 +78,7 @@ ${cab}<div class="grid">${secs.map(tab).join('')}</div>
   window.proximaData = function (iso, tipo, classe) {
     if (!iso) return '';
     const m = tipo === 'se' && classe === 'II' ? PERIODO.se2 : (PERIODO[tipo] || 12);
+    if (!m) return '';
     const [y, mo] = iso.split('-').map(Number); const d = new Date(y, mo - 1 + m, 1);
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-01';
   };
