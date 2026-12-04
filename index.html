@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: sala de controle da engenharia clínica — direto, rápido, sem burocracia
-   IDEA: um quadro de plantão: a esteira A fazer → Em andamento → Falta lançar → Lançada
+   IDEA: um quadro de plantão: a esteira A fazer → Falta lançar → Lançada
    PICTURE: a esteira de 4 etapas com a barra proporcional, e a fila por setor com botões de um toque
    COLOUR and TYPE: painel aço, tinta preta, branco, vermelho alarme, âmbar e verde de status; Inter Tight + Inter
    LAYOUT: cabeçalho escuro, faixa de status, esteira, filtros, fila agrupada; barra de lote fixa embaixo */
@@ -47,7 +47,7 @@ main{padding:20px 0 40px}
 .pipe{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--brand2);border-radius:10px;padding:16px;margin-bottom:16px}
 .pipe .track{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--soft);margin:0 0 14px}
 .pipe .track i{display:block;height:100%;transition:width .4s}
-.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .step{position:relative;text-align:left;background:var(--soft);border:2px solid transparent;border-radius:8px;padding:7px 10px;cursor:pointer;color:var(--ink);font:inherit;min-height:auto}
 .step:hover{border-color:var(--line)}.step.on{border-color:var(--brand);background:var(--panel);box-shadow:0 2px 8px light-dark(#00506822,#0006)}
 .step span{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mute);font-weight:600}
@@ -173,6 +173,7 @@ input,select,textarea{font-size:16px!important}
 .bar{gap:6px}.bar>button{flex:1 1 auto;white-space:normal;line-height:1.2}.par{grid-template-columns:1fr 1fr}.par input:first-child{grid-column:1/-1}.pag{grid-template-columns:1fr}
 .modal>div{max-height:88vh}
 }
+#dOc button,.drawer button.ghost{white-space:normal;text-align:left;line-height:1.25;height:auto;padding-block:8px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px}
 table{width:100%;border-collapse:collapse;font-size:12px}
@@ -197,7 +198,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
 .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:10px;display:none;align-items:center;gap:12px;z-index:10;max-width:92vw;box-shadow:0 10px 30px #0005}
 .toast.on{display:flex}.toast button{min-height:30px;background:var(--bg);color:var(--ink);font-size:12px}
 .hide{display:none!important}.scroll{overflow-x:auto}
-@media(max-width:700px){.steps{grid-template-columns:1fr 1fr}.os{grid-template-columns:auto minmax(0,1fr)}.os .acts{grid-column:2;justify-content:flex-start}.bar select{flex:1 1 45%}.seg{width:100%}.seg button{flex:1;padding:0 6px}}
+@media(max-width:700px){.steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.step em{display:none}.step span{white-space:normal;align-items:flex-start;line-height:1.2;font-size:10.5px}.step span::before{flex:none;margin-top:2px}.os{grid-template-columns:auto minmax(0,1fr)}.os .acts{grid-column:2;justify-content:flex-start}.bar select{flex:1 1 45%}.seg{width:100%}.seg button{flex:1;padding:0 6px}}
 @media(max-width:600px){table{font-size:11px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);white-space:normal}.stack td:empty{display:none}.stack tr{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}.stack td{padding-inline-start:6.4em}.stack td::before{width:6em;margin-inline-start:-6.4em}.stack td:first-child{grid-column:1/-1;padding-inline-start:0;font-weight:700;font-size:12.5px}.stack td:first-child::before{display:none}}
 @media(prefers-reduced-motion:no-preference){.os.flash{animation:fl .8s ease-out}}
 .imp{background:var(--soft);border-radius:10px;padding:12px;border-top:5px solid var(--c)}.imp h3{font-size:16px}.imp p{margin:4px 0 8px;font-size:13px;color:var(--mute)}.imp .drop{padding:14px}
@@ -340,7 +341,6 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
 <footer><img src="logo.png" alt="">TECSAÚDE · Engenharia Clínica do Hospital Unimed Vitória · controle interno</footer>
 
 <div class="lote" id="lote"><b id="lN"></b>
-  <button class="b-go" style="color:#fff;border-color:#fff6" data-bulk="andamento">Em andamento</button>
   <button class="b-done" data-bulk="feita">✓ Feitas</button>
   <button class="b-lanc" data-bulk="lancada">Lançadas no Neovero</button>
   <button style="background:#5b2d91;border-color:#5b2d91;color:#fff" data-bulk="pm">Motivo da pendência</button>
@@ -354,7 +354,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
   <dl id="dInfo"></dl>
   <button class="ghost" id="dPrint" style="margin-bottom:12px">🖨 Imprimir check-list desta OS</button>
   <div id="dSib"></div><div id="dOc"></div><div id="dCorr"></div><div id="dPm"></div>
-  <div class="f"><label>Andamento</label><div class="pick" id="dAnd"></div></div>
+  <div class="f"><label>Situação</label><div class="pick" id="dAnd"></div></div>
   <div class="f"><label for="dExec">Data em que foi feita</label><input type="date" id="dExec"></div>
   <div class="f"><label for="dMin">Tempo gasto</label><input id="dMin" placeholder="ex.: 30min, 1h, 1h30"></div>
   <div class="f"><label for="dExe">Feita por</label><select id="dExe"></select></div>
@@ -448,10 +448,10 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const AND=['Não iniciado','Em andamento','Aguardando peça/terceiro','Concluído'];
+const AND=['Não iniciado','Concluído'];const ANDL={'Não iniciado':'A fazer','Concluído':'✓ Feita'};
 const MAP={'os':'os','tipo de manutenção':'tipo','situação da os':'sit','plano de manutenção':'plano','tag':'tag','patrimônio':'pat','nº de série':'serie','equipamento':'equip','modelo':'modelo','fabricante':'fab','setor':'setor','abertura':'abert','responsável':'resp','ocorrência':'ocor','causa':'causa','assistência':'assist','pendências abertas':'pend','custo':'custo','centro custo':'cc','nº chamado':'cham'};
 const CHUNK=150;
-const ST={afazer:{l:'A fazer',c:'var(--gray)'},andamento:{l:'Em andamento',c:'var(--amber)'},feita:{l:'Feita, falta lançar',c:'var(--blue)'},lancada:{l:'Lançada no Neovero',c:'var(--green)'}};
+const ST={afazer:{l:'A fazer',c:'var(--gray)'},feita:{l:'Feita, falta lançar',c:'var(--blue)'},lancada:{l:'Lançada no Neovero',c:'var(--green)'}};
 let db=null,user=null,uid=null,canImp=false,canWrite=true;
 let RELALL=[],fMan='int';
 // Equipamentos atendidos por fornecedor externo (calibração e preventiva não são da equipe)
@@ -478,7 +478,7 @@ const sextaDe=s=>{const d=parseISO(s);d.setDate(d.getDate()+((5-d.getDay()+7)%7)
 const segunda=()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)};
 const abKey=s=>{const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/.exec(s||'');return m?m[3]+pad(m[2])+pad(m[1])+pad(m[4]||0)+(m[5]||'00'):'9'};
 const ctl=os=>CTL.get(os)||{};
-function stage(os){const c=ctl(os);if(c.lanc)return'lancada';if(c.and==='Concluído')return'feita';if(c.and==='Em andamento'||c.and==='Aguardando peça/terceiro')return'andamento';return'afazer'}
+function stage(os){const c=ctl(os);if(c.lanc)return'lancada';if(c.and==='Concluído')return'feita';return'afazer'}
 const atrasada=os=>{const c=ctl(os);return stage(os)==='feita'&&today()>sextaDe(c.exec||today())};
 let tT;function toast(t,undo){$('toastT').textContent=t;const u=$('toastU');u.classList.toggle('hide',!undo);u.onclick=()=>{$('toast').classList.remove('on');undo()};$('toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('toast').classList.remove('on'),undo?12000:3500)}
 
@@ -503,8 +503,8 @@ function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.sl
   let al=false;try{al=fechAlerta()}catch(e){}document.querySelectorAll('[data-v=fech]').forEach(a=>a.classList.toggle('alert',al));$('mais').classList.remove('on');render()}
 addEventListener('hashchange',route);
 
-function counts(){const k={afazer:0,andamento:0,feita:0,lancada:0,atr:0,aguard:0,sem:0,corr:0,corrSem:0};const seg=segunda();
-  for(const r of REL){const s=stage(r.os);k[s]++;if(atrasada(r.os))k.atr++;if(ctl(r.os).and==='Aguardando peça/terceiro'&&s==='andamento')k.aguard++;const cr=ctl(r.os).corr;if(cr){k.corr++;if(!cr.osn)k.corrSem++}}
+function counts(){const k={afazer:0,feita:0,lancada:0,atr:0,aguard:0,sem:0,corr:0,corrSem:0};const seg=segunda();
+  for(const r of REL){const s=stage(r.os);k[s]++;if(atrasada(r.os))k.atr++;const cr=ctl(r.os).corr;if(cr){k.corr++;if(!cr.osn)k.corrSem++}}
   for(const c of CTL.values())if(c.lanc&&c.dlanc>=seg)k.sem++;return k}
 
 function renderStatus(k){if(fExt){const fn=[...new Set(REL.map(r=>r.assist).filter(Boolean))];const s=$('status');s.className='status';s.style.background='#475569';$('stT').textContent=`🏭 Manutenções externas (${REL.length} OS)`;$('stP').textContent=(fn.length?fn.slice(0,4).join(' · ')+(fn.length>4?' e outros':''):'Fornecedores / laboratórios')+' — calibração e preventiva feitas pelo fornecedor. Só acompanhamento: fora dos alertas e contadores da equipe.';$('stB').classList.add('hide');return}$('status').style.background='';const s=$('status'),sex=new Date().getDay()===5;$('stB').classList.toggle('hide',!k.feita);const fc=$('fCorr');fc.textContent=`⚠ Corretivas ${k.corr}${k.corrSem?' ('+k.corrSem+' sem OS)':''}`;fc.classList.toggle('on',fCorr);
@@ -514,12 +514,12 @@ function renderStatus(k){if(fExt){const fn=[...new Set(REL.map(r=>r.assist).filt
   if(k.corrSem)$('stP').textContent+=` · ${k.corrSem} corretiva${k.corrSem>1?'s':''} sem OS aberta no Neovero.`}
 
 /* ---------- registrar ---------- */
-const STG={fazer:['afazer','andamento'],afazer:['afazer'],andamento:['andamento'],feita:['feita'],lancada:['lancada'],todas:['afazer','andamento','feita','lancada']};
+const STG={fazer:['afazer'],afazer:['afazer'],feita:['feita'],lancada:['lancada'],todas:['afazer','feita','lancada']};
 function renderPipe(k){const tot=REL.length||1;
-  $('track').innerHTML=['lancada','feita','andamento','afazer'].map(s=>`<i style="width:${k[s]/tot*100}%;background:${ST[s].c}" title="${ST[s].l}: ${k[s]}"></i>`).join('');
+  $('track').innerHTML=['lancada','feita','afazer'].map(s=>`<i style="width:${k[s]/tot*100}%;background:${ST[s].c}" title="${ST[s].l}: ${k[s]}"></i>`).join('');
   const pct=Math.round(k.lancada/tot*100);
-  $('steps').innerHTML=[['afazer','A fazer',`${Math.round(k.afazer/tot*100)}% do relatório`],['andamento','Em andamento',k.aguard?`${k.aguard} aguardando peça/terceiro`:'iniciadas'],['feita','Feitas, falta lançar',k.atr?`${k.atr} atrasada${k.atr>1?'s':''}!`:'lançar até sexta'],['lancada','Lançadas no Neovero',`${pct}% concluído · ${k.sem} esta semana`]]
-    .map(([s,l,e])=>`<button class="step s-${s}${(fStage===s||(fStage==='fazer'&&(s==='afazer'||s==='andamento')))?' on':''}${s==='feita'&&k.atr?' alarm':''}" data-stage="${s}"><span>${l}</span><strong>${k[s]}</strong><em>${esc(e)}</em></button>`).join('')}
+  $('steps').innerHTML=[['afazer','A fazer',`${Math.round(k.afazer/tot*100)}% do relatório`],['feita','Feitas, falta lançar',k.atr?`${k.atr} atrasada${k.atr>1?'s':''}!`:'lançar até sexta'],['lancada','Lançadas no Neovero',`${pct}% concluído · ${k.sem} esta semana`]]
+    .map(([s,l,e])=>`<button class="step s-${s}${(fStage===s||(fStage==='fazer'&&s==='afazer'))?' on':''}${s==='feita'&&k.atr?' alarm':''}" data-stage="${s}"><span>${l}</span><strong>${k[s]}</strong><em>${esc(e)}</em></button>`).join('')}
 function opts(id,f,label){const s=$(id),v=s.value,vals=[...new Set(REL.map(r=>r[f]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));s.innerHTML=`<option value="">${label}</option>`+vals.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}
 const norm=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const terms=()=>$('fBusca').value.split(/[,;\n\t]+/).flatMap(ch=>{const ps=ch.trim().split(/\s+/).map(norm).filter(Boolean);return ps.length>1&&ps.every(x=>/^[A-Z_]*[A-Z][A-Z_]*[0-9]+$|^[0-9]{6,}$/.test(x))?ps:[ps.join('')]}).filter(Boolean);
@@ -531,15 +531,14 @@ function baseFilter(r,noSit){const T=terms(),eq=$('fEquip').value,se=$('fSetor')
   if(fCorr&&!ctl(r.os).corr)return false;if(fTent&&!tentMes(r.os,mesAtual()).some(a=>a.st!=='OK'))return false;if(fPm&&r.sit==='Pendente'?((fPm==='sem'?'':fPm)!==pmOf(r.os)):fPm&&r.sit!=='Pendente')return false;if(T.length&&!hit(r,T))return false;return true}
 function rowHTML(r){const s=stage(r.os),c=ctl(r.os),on=sel.has(r.os);let tags=(extDe(r)?`<span class="tg" style="background:#475569;color:#fff" title="${esc(r.assist||'')}">🏭 Externa${r.assist?' · '+esc(String(r.assist).split(/[-–]/)[0].trim().slice(0,28)):''}</span>`:'')+tipoTag(r)+`<span class="tg ${r.sit==='Pendente'?'pe':'ab'}">${esc(r.sit||'?')}</span>`;
   {const sb=sibs(r.os);if(sb.length)tags+=`<span class="tg sib" data-open="${esc(r.os)}" title="Mais OS pendentes neste equipamento">🔗 +${sb.length}: ${sb.map(x=>TIPOS[tipoK(RELMAP.get(x))].sh).join(', ')}</span>`}
-  if(c.and==='Aguardando peça/terceiro'&&s==='andamento')tags+='<span class="tg w">Aguardando peça</span>';else if(s==='andamento')tags+='<span class="tg a">Em andamento</span>';
+
   if(s==='feita')tags+=atrasada(r.os)?'<span class="tg r">ATRASADA</span>':`<span class="tg" style="background:var(--blue);color:#fff">Feita ${esc(br(c.exec).slice(0,5))}</span>`;
   if((s==='feita'||s==='lancada')&&(c.min||exeOf(c)))tags+=`<span class="tg tm">⏱ ${c.min?esc(fmtMin(c.min)):'sem tempo'}${exeOf(c)?' · '+esc(exeOf(c).split(' ')[0]):''}</span>`;
   if(s==='lancada')tags+=`<span class="tg g">Lançada ${esc(br(c.dlanc).slice(0,5))}</span>`;
   if(r.sit==='Pendente'&&stage(r.os)!=='lancada'){const pm=pmOf(r.os);tags+=pm?`<span class="tg pm" data-pm="${esc(r.os)}" role="button" tabindex="0">⏸ ${esc(PML[pm])}</span>`:`<span class="tg pm0" data-pm="${esc(r.os)}" role="button" tabindex="0">+ motivo da pendência</span>`}
   {const t=tentMes(r.os,mesAtual());if(t.length){const l=t[t.length-1];tags+=`<span class="tg ${l.st==='OK'?'g':t.filter(a=>a.st!=='OK').length>=3?'r':'pm'}" data-open="${esc(r.os)}">📋 ${tn(t.length)} · ${l.st} ${esc(br(l.em.slice(0,10)).slice(0,5))}</span>`}}
   if(c.corr)tags+=c.corr.osn?`<span class="tg co">Corretiva OS ${esc(c.corr.osn)}</span>`:'<span class="tg cr">⚠ Corretiva: abrir OS</span>';
-  let b='';if(canWrite){if(s==='afazer')b=`<button class="b-go" data-act="andamento" data-os="${esc(r.os)}">Iniciar</button><button class="b-done" data-act="feita" data-os="${esc(r.os)}">✓ Feita</button>`;
-    else if(s==='andamento')b=`<button class="b-done" data-act="feita" data-os="${esc(r.os)}">✓ Feita</button>`;
+  let b='';if(canWrite){if(s==='afazer')b=`<button class="b-done" data-act="feita" data-os="${esc(r.os)}">✓ Feita</button>`;
     else if(s==='feita')b=`<button class="b-lanc" data-act="lancada" data-os="${esc(r.os)}">Lancei no Neovero</button>`;}
   if(canWrite)b+=`<button class="b-corr" data-corr="${esc(r.os)}" title="Precisa de corretiva" aria-label="Enviar para corretiva">⚠${c.corr?'':' Corretiva'}</button>`;
   b+=`<button class="b-go" data-print="${esc(r.os)}" title="Imprimir check-list" aria-label="Imprimir check-list">🖨</button>`;
@@ -564,13 +563,13 @@ function renderRegistrar(k){renderPipe(k);opts('fEquip','equip','Todos os equipa
   const auto=L.length<=40||$('fBusca').value.trim()!=='';
   const allBySetor=new Map();for(const r of REL){const g=r.setor||'(sem setor)';const o=allBySetor.get(g)||{t:0,afazer:0,andamento:0,feita:0,lancada:0,atr:0};o.t++;o[stage(r.os)]++;if(atrasada(r.os))o.atr++;allBySetor.set(g,o)}
   $('lista').innerHTML=[...G].sort((a,b)=>b[1].length-a[1].length).map(([g,rs])=>{const o=allBySetor.get(g),isOpen=auto||open.has(g),allSel=rs.every(r=>sel.has(r.os));
-    return`<div class="grp${isOpen?' open':''}"><div class="gh" data-grp="${esc(g)}"><input type="checkbox" class="ck" data-gsel="${esc(g)}"${allSel?' checked':''} aria-label="Selecionar todas de ${esc(g)}"><div><h3>${esc(g)}</h3><div class="meta">${rs.length} OS aqui · ${o.lancada+o.feita} de ${o.t} feitas no setor</div><div class="prog">${['lancada','feita','andamento'].map(s=>`<i style="width:${o[s]/o.t*100}%;background:${ST[s].c}"></i>`).join('')}</div></div>${o.atr?`<span class="pend r">${o.atr} atrasada${o.atr>1?'s':''}</span>`:o.feita?`<span class="pend">${o.feita} a lançar</span>`:'<span></span>'}<span class="chev">▶</span></div>${isOpen?`<div class="rows">${rs.map(rowHTML).join('')}</div>`:''}</div>`}).join('');
+    return`<div class="grp${isOpen?' open':''}"><div class="gh" data-grp="${esc(g)}"><input type="checkbox" class="ck" data-gsel="${esc(g)}"${allSel?' checked':''} aria-label="Selecionar todas de ${esc(g)}"><div><h3>${esc(g)}</h3><div class="meta">${rs.length} OS aqui · ${o.lancada+o.feita} de ${o.t} feitas no setor</div><div class="prog">${['lancada','feita'].map(s=>`<i style="width:${o[s]/o.t*100}%;background:${ST[s].c}"></i>`).join('')}</div></div>${o.atr?`<span class="pend r">${o.atr} atrasada${o.atr>1?'s':''}</span>`:o.feita?`<span class="pend">${o.feita} a lançar</span>`:'<span></span>'}<span class="chev">▶</span></div>${isOpen?`<div class="rows">${rs.map(rowHTML).join('')}</div>`:''}</div>`}).join('');
   flash.clear();renderLote()}
 function renderLote(){$('lote').classList.toggle('on',sel.size>0&&canWrite);$('lN').textContent=`${sel.size} selecionada${sel.size>1?'s':''}`}
 
 /* ---------- visão geral ---------- */
 function renderGeral(){const grp=f=>{const m=new Map();for(const r of REL){const g=r[f]||'(sem)';const o=m.get(g)||{t:0,afazer:0,andamento:0,feita:0,lancada:0,atr:0};o.t++;o[stage(r.os)]++;if(atrasada(r.os))o.atr++;m.set(g,o)}return[...m].sort((a,b)=>b[1].t-a[1].t)};
-  const tb=(rows,f)=>`<thead><tr><th>${f==='setor'?'Setor':'Equipamento'}</th><th class="n">OS</th><th class="n">Andamento</th><th class="n">A lançar</th><th class="n">Lançadas</th></tr></thead><tbody>`+rows.map(([g,o])=>`<tr class="click" data-f="${f}" data-g="${esc(g)}"><td>${esc(g)}<div class="mini">${['lancada','feita','andamento'].map(s=>`<i style="width:${o[s]/o.t*100}%;background:${ST[s].c}"></i>`).join('')}</div></td><td class="n">${o.t}</td><td class="n">${o.andamento||''}</td><td class="n"${o.atr?' style="color:var(--red);font-weight:700"':''}>${o.feita||''}</td><td class="n">${o.lancada||''}</td></tr>`).join('')+'</tbody>';
+  const tb=(rows,f)=>`<thead><tr><th>${f==='setor'?'Setor':'Equipamento'}</th><th class="n">OS</th><th class="n">A fazer</th><th class="n">A lançar</th><th class="n">Lançadas</th></tr></thead><tbody>`+rows.map(([g,o])=>`<tr class="click" data-f="${f}" data-g="${esc(g)}"><td>${esc(g)}<div class="mini">${['lancada','feita'].map(s=>`<i style="width:${o[s]/o.t*100}%;background:${ST[s].c}"></i>`).join('')}</div></td><td class="n">${o.t}</td><td class="n">${o.afazer||''}</td><td class="n"${o.atr?' style="color:var(--red);font-weight:700"':''}>${o.feita||''}</td><td class="n">${o.lancada||''}</td></tr>`).join('')+'</tbody>';
   $('tSetor').innerHTML=tb(grp('setor'),'setor');$('tEquip').innerHTML=tb(grp('equip'),'equip');
   const seg=segunda(),W=[...CTL].filter(([,c])=>c.lanc&&c.dlanc>=seg);
   $('tSemana').innerHTML=W.length?'<thead><tr><th>OS</th><th>Equipamento</th><th>Setor</th><th>Lançada em</th><th>Por</th></tr></thead><tbody>'+W.map(([os,c])=>{const r=RELMAP.get(os)||c;return`<tr class="click" data-open="${esc(os)}"><td>${esc(os)}</td><td>${esc(r.equip)}</td><td>${esc(r.setor)}</td><td>${esc(br(c.dlanc))}</td><td>${esc(c.por||'')}</td></tr>`}).join('')+'</tbody>':'<tbody><tr><td>Nenhuma lançada desde segunda-feira.</td></tr></tbody>';
@@ -832,7 +831,7 @@ function renderPainel(){const ms=mesesDisp(),pm=$('pMes'),m=ms.includes(pm.value
   const B=pBase(),S=pStats(B,m),T=S.reduce((a,s)=>{for(const k of['t','afazer','andamento','feita','lancada','nl','nd','ok','tres','done','falta','tNL','tND'])a[k]=(a[k]||0)+s[k];return a},{});
   const K=[['Total de OS',T.t||0,'no filtro atual','var(--brand)'],['Concluídas',T.done||0,pct(T.done,T.t)+'% do total','var(--green)'],['Faltam fazer',T.falta||0,pct(T.falta,T.t)+'% do total','var(--gray)'],['Feitas, falta lançar',T.feita||0,'lançar na sexta','var(--blue)'],['Não localizados',T.nl||0,'equip. em '+mesLabel(m),PCOL.NL],['Não disponibilizados',T.nd||0,'equip. em '+mesLabel(m),PCOL.ND],['3/3 sem sucesso',T.tres||0,'respaldo completo','var(--red)']];
   $('pKpi').innerHTML=K.map(([l,v,s,c])=>`<div class="kp" style="--c:${c}"><small>${esc(l)}</small><b>${v}</b><span>${esc(s)}</span></div>`).join('');
-  $('pAnd').innerHTML=donut(['afazer','andamento','feita','lancada'].map(k=>({l:ST[k].l,v:T[k]||0,c:ST[k].c})),pct(T.done,T.t)+'%','concluídas');
+  $('pAnd').innerHTML=donut(['afazer','feita','lancada'].map(k=>({l:ST[k].l,v:T[k]||0,c:ST[k].c})),pct(T.done,T.t)+'%','concluídas');
   const A=B.map(r=>tentMes(r.os,m)).filter(t=>t.length),last=t=>t[t.length-1].st;
   $('pTent').innerHTML=A.length?donut([['NL','Ainda não localizado'],['ND','Ainda não disponibilizado'],['OK','Disponibilizado']].map(([k,l])=>({l,v:A.filter(t=>last(t)===k).length,c:PCOL[k]})),A.length,'equipamentos'):`<div class="empty" style="padding:18px">Nenhuma tentativa registrada em ${esc(mesLabel(m))}.</div>`;
   const F=B.filter(r=>pendente(r.os)),cm={};for(const r of F){const k=pmOf(r.os)||'sem';cm[k]=(cm[k]||0)+1}
@@ -865,11 +864,11 @@ function exportRel(){if(typeof XLSX==='undefined'){toast('O gerador de Excel nã
   const m=$('pMes').value||mesAtual(),B=pBase(),S=pStats(B,m).sort((a,b)=>b.falta-a.falta),done=B.filter(r=>!pendente(r.os)),F=B.filter(r=>pendente(r.os));
   const tl=pTipo?TIPOS[pTipo].l:'Todos os tipos',ml={int:'Internas',ext:'Externas',todas:'Internas e externas'}[pMan],pmL=Object.fromEntries(PM.map(p=>[p[0],p[1]]));
   const tot=B.length,cnt=k=>B.filter(r=>stage(r.os)===k).length,eqM=fn=>B.filter(r=>{const t=tentMes(r.os,m);return t.length&&fn(t)}).length;
-  const res=[['Relatório de OS · TECSAÚDE · Engenharia Clínica · Unimed Vitória'],[],['Gerado em',agoraLocal().replace('T',' '),'por',uid||''],['Tipo',tl],['Manutenção',ml],['Mês das tentativas',mesLabel(m)],[],['Indicador','Quantidade','% do total'],['Total de OS',tot,1],['Concluídas (feitas + lançadas)',done.length,tot?done.length/tot:0],['Lançadas no Neovero',cnt('lancada'),tot?cnt('lancada')/tot:0],['Feitas, falta lançar',cnt('feita'),tot?cnt('feita')/tot:0],['Em andamento',cnt('andamento'),tot?cnt('andamento')/tot:0],['A fazer',cnt('afazer'),tot?cnt('afazer')/tot:0],[],['Tentativas de recolhimento em '+mesLabel(m),'Equipamentos'],['Com tentativa registrada',eqM(()=>true)],['Não localizado (NL) ao menos uma vez',eqM(t=>t.some(a=>a.st==='NL'))],['Não disponibilizado (ND) ao menos uma vez',eqM(t=>t.some(a=>a.st==='ND'))],['Disponibilizados (OK)',eqM(t=>t[t.length-1].st==='OK')],['3/3 sem sucesso (respaldo completo)',eqM(t=>t[t.length-1].st!=='OK'&&t.filter(a=>a.st!=='OK').length>=3)],[],['Pendências por motivo','OS']];
+  const res=[['Relatório de OS · TECSAÚDE · Engenharia Clínica · Unimed Vitória'],[],['Gerado em',agoraLocal().replace('T',' '),'por',uid||''],['Tipo',tl],['Manutenção',ml],['Mês das tentativas',mesLabel(m)],[],['Indicador','Quantidade','% do total'],['Total de OS',tot,1],['Concluídas (feitas + lançadas)',done.length,tot?done.length/tot:0],['Lançadas no Neovero',cnt('lancada'),tot?cnt('lancada')/tot:0],['Feitas, falta lançar',cnt('feita'),tot?cnt('feita')/tot:0],['A fazer',cnt('afazer'),tot?cnt('afazer')/tot:0],[],['Tentativas de recolhimento em '+mesLabel(m),'Equipamentos'],['Com tentativa registrada',eqM(()=>true)],['Não localizado (NL) ao menos uma vez',eqM(t=>t.some(a=>a.st==='NL'))],['Não disponibilizado (ND) ao menos uma vez',eqM(t=>t.some(a=>a.st==='ND'))],['Disponibilizados (OK)',eqM(t=>t[t.length-1].st==='OK')],['3/3 sem sucesso (respaldo completo)',eqM(t=>t[t.length-1].st!=='OK'&&t.filter(a=>a.st!=='OK').length>=3)],[],['Pendências por motivo','OS']];
   const cm={};for(const r of F){const k=pmOf(r.os)||'sem';cm[k]=(cm[k]||0)+1}for(const [k,v] of Object.entries(cm).sort((a,b)=>b[1]-a[1]))res.push([k==='sem'?'Sem motivo informado':pmL[k]||k,v]);
   const ws0=XLSX.utils.aoa_to_sheet(res);ws0['!cols']=[{wch:44},{wch:14},{wch:12},{wch:14}];for(let i=8;i<=14;i++){const c=ws0[XLSX.utils.encode_cell({r:i,c:2})];if(c){c.t='n';c.z='0%'}}
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws0,'Resumo');
-  XLSX.utils.book_append_sheet(wb,xSheet(S,[['Setor',s=>s.setor,28],['Total de OS',s=>s.t,11],['Concluídas',s=>s.done,11],['Lançadas',s=>s.lancada,10],['Feitas, falta lançar',s=>s.feita,18],['Em andamento',s=>s.andamento,13],['A fazer',s=>s.afazer,9],['Faltam',s=>s.falta,9],['% concluído',s=>s.pc/100,11],['NL no mês (equip.)',s=>s.nl,17],['ND no mês (equip.)',s=>s.nd,17],['3/3 sem sucesso',s=>s.tres,15]]),'Por setor');
+  XLSX.utils.book_append_sheet(wb,xSheet(S,[['Setor',s=>s.setor,28],['Total de OS',s=>s.t,11],['Concluídas',s=>s.done,11],['Lançadas',s=>s.lancada,10],['Feitas, falta lançar',s=>s.feita,18],['A fazer',s=>s.afazer,9],['Faltam',s=>s.falta,9],['% concluído',s=>s.pc/100,11],['NL no mês (equip.)',s=>s.nl,17],['ND no mês (equip.)',s=>s.nd,17],['3/3 sem sucesso',s=>s.tres,15]]),'Por setor');
   {const ws=wb.Sheets['Por setor'];for(let i=1;i<=S.length;i++){const c=ws[XLSX.utils.encode_cell({r:i,c:8})];if(c)c.z='0%'}}
   const base=[['OS',r=>r.os,12],['Tipo',r=>TIPOS[tipoK(r)].l,12],['IDEC / TAG',r=>r.tag,13],['Equipamento',r=>r.equip,28],['Modelo',r=>r.modelo,20],['Fabricante',r=>r.fab,16],['Nº série',r=>r.serie,16],['Patrimônio',r=>r.pat,11],['Setor',r=>r.setor,24],['Manutenção',r=>manK(r)==='ext'?'Externa':'Interna',10]];
   XLSX.utils.book_append_sheet(wb,xSheet(done,[...base,['Etapa',r=>ST[stage(r.os)].l,18],['Data da execução',r=>br(ctl(r.os).exec),14],['Técnico',r=>exeOf(ctl(r.os)),14],['Tempo gasto',r=>fmtMin(ctl(r.os).min),10],['Lançada em',r=>br(ctl(r.os).dlanc),12],['Corretiva encaminhada',r=>ctl(r.os).corr?(ctl(r.os).corr.motivo||'Sim'):'',30],['Observação',r=>ctl(r.os).obs,40]]),'Feitos');
@@ -997,7 +996,7 @@ $('hCopy').onclick=async()=>{const {L,a,b,tec}=horasData();if(!L.length){toast('
   t+=`\nTotal: ${fmtMin(L.reduce((s,x)=>s+(+x.c.min||0),0))}`;try{await navigator.clipboard.writeText(t);toast('Copiado — cole onde precisar')}catch(e){toast('Não deu para copiar aqui')}};
 
 /* ---------- gaveta ---------- */
-function pickAnd(v){dAnd=v;$('dAnd').innerHTML=AND.map(a=>`<button type="button" data-and="${esc(a)}" class="${a===v?'on':''}">${esc(a)}</button>`).join('')}
+function pickAnd(v){dAnd=AND.includes(v)?v:'Não iniciado';$('dAnd').innerHTML=AND.map(a=>`<button type="button" data-and="${esc(a)}" class="${a===dAnd?'on':''}">${esc(ANDL[a])}</button>`).join('')}
 $('dAnd').onclick=e=>{const b=e.target.closest('[data-and]');if(!b)return;pickAnd(b.dataset.and);if(dAnd==='Concluído'&&!$('dExec').value)$('dExec').value=today()};
 function openD(os){cur=os;const r=RELMAP.get(os)||{},c=ctl(os);$('dT').textContent=(r.tag||c.tag?((r.tag||c.tag)+' · '):'')+'OS '+os;
   const I=[['Equipamento',r.equip||c.equip],['Modelo',[r.modelo,r.fab].filter(Boolean).join(' · ')],['TAG',r.tag||c.tag],['Nº de série',r.serie],['Patrimônio',r.pat],['Setor',r.setor||c.setor],['Plano',r.plano],['Situação Neovero',r.sit||'Saiu do relatório'],['Abertura',r.abert],['Responsável',r.resp],['Pendências',r.pend],['Incluída em',br(r.inc)]].filter(x=>x[1]);
