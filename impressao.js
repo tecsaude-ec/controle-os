@@ -132,6 +132,77 @@ ${blk(tc, 'Técnico da Engenharia Clínica', `<div><div class="l">Técnico da En
 <div class="rod"><span>${t.ass && t.ass.setor && t.ass.setor.img ? "Documento assinado eletronicamente no sistema de controle interno da Engenharia Clínica" : "Via 1: Engenharia Clínica · Via 2: Setor"}</span><span>${t.itens.length} equipamento${t.itens.length > 1 ? 's' : ''}</span></div></section>`;
   };
 
+  // ---------- Planilha de recolhimento (3 tentativas no mês) ----------
+  window.PLAN_CSS = `
+.pl{width:277mm;height:190mm;margin:0 auto;font:8pt/1.2 Arial,Helvetica,sans-serif;color:#111;background:#fff;display:flex;flex-direction:column;page-break-after:always;break-after:page;overflow:hidden}
+.pl:last-child{page-break-after:auto;break-after:auto}
+.pl .hd{display:grid;grid-template-columns:52mm 1fr 52mm;border:1px solid #333;align-items:stretch}
+.pl .hd>div{padding:1.5mm 2mm;border-right:1px solid #333;display:flex;align-items:center}.pl .hd>div:last-child{border-right:0}
+.pl .hd>div.lgd{display:block;font-size:7.5pt;line-height:1.55}.pl .hd img{height:10mm}.pl .hd .tt{justify-content:center;text-align:center;font:700 10pt Arial,sans-serif}
+.pl .hd .lg{flex-direction:column;align-items:flex-start;justify-content:center;font-size:7.5pt;gap:.5mm}
+.pl .meta{display:grid;grid-template-columns:52mm 1fr 52mm;border:1px solid #333;border-top:0}
+.pl .meta>div{padding:1mm 2mm;border-right:1px solid #333}.pl .meta>div:last-child{border-right:0}.pl .meta small{display:block;font-size:6.5pt;color:#444}.pl .meta b{font-size:9.5pt}
+.pl .ins{font-size:7.5pt;margin:1.5mm 0}
+.pl table{border-collapse:collapse;width:100%;table-layout:fixed}
+.pl th{border:1px solid #333;background:#e9edf1;font:700 6.8pt Arial,sans-serif;padding:1mm;text-align:center}
+.pl td{border:1px solid #333;padding:.8mm 1mm;vertical-align:middle;font-size:7.3pt;height:16.5mm;overflow:hidden}
+.pl td.tag{font-weight:700;text-align:center}.pl td.c{text-align:center}
+.pl .st{font-size:6.8pt}.pl .st .dt{margin-bottom:.8mm}.pl .st .bx{display:inline-flex;gap:.8mm}
+.pl .st .bx span{display:inline-block;border:1px solid #333;width:5.6mm;text-align:center;font:700 6pt Arial,sans-serif;line-height:3.6mm}
+.pl .st .bx span.x{background:#111;color:#fff}
+.pl .sg{text-align:center;font-size:6pt;line-height:1.15}.pl .sg img{height:8.5mm;max-width:100%;display:block;margin:0 auto}
+.pl .rod{margin-top:auto;padding-top:1.5mm;display:flex;justify-content:space-between;font-size:6.6pt;color:#333;border-top:1px solid #999}
+.pl.aud td{height:auto;font-size:6.8pt;padding:.9mm 1mm}.pl.aud h2{font:700 10pt Arial,sans-serif;margin:2mm 0 1mm}.pl.aud p{font-size:7.2pt;margin:.8mm 0}
+.pl .bad{color:#c00;font-weight:700}
+`;
+  const mesLabel = m => { const n = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez']; return m ? n[+m.slice(5, 7) - 1] + '/' + m.slice(2, 4) : ''; };
+  window.mesLabel = mesLabel;
+  const dCurta = s => s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(2, 4) : '';
+  const cabPlan = (o, logo) => `<div class="hd"><div class="lg"><img src="${logo || 'logo.png'}" alt="TECSAÚDE"><span>Engenharia Clínica</span></div><div class="tt">PLANILHA DE RECOLHIMENTO DE EQUIPAMENTOS PARA<br>REALIZAÇÃO DE MANUTENÇÃO PREVENTIVA/CALIBRAÇÃO</div><div class="lgd"><b>NL:</b>&nbsp;NÃO LOCALIZADO<br><b>ND:</b>&nbsp;NÃO DISPONÍVEL<br><b>OK:</b>&nbsp;DISPONIBILIZADO</div></div>
+<div class="meta"><div><small>Unidade</small><b>UNIMED VITÓRIA</b></div><div><small>Setor</small><b>${esc(o.setor)}</b></div><div><small>Mês/Ano</small><b>${esc(mesLabel(o.mes))}</b></div></div>`;
+  const rodPlan = (o, p, t) => `<div class="rod"><span>Documento ${esc(o.docId)} · Código de verificação <b>${esc(o.codigo)}</b></span><span>Gerado em ${esc(o.geradoEm)} por ${esc(o.geradoPor || '')}</span><span>Página ${p} de ${t}</span></div>`;
+  // o: {setor, mes, docId, codigo, geradoEm, geradoPor, linhas:[{tag,pat,serie,desc,os,tent:[{n,st,em,nome,reg,tec,img}]}]}
+  window.planilhaPaginas = function (o, logo, pIni, pTot) {
+    const POR = 7, pags = [];
+    for (let i = 0; i < Math.max(1, o.linhas.length); i += POR) {
+      const ls = o.linhas.slice(i, i + POR);
+      const cel = a => {
+        if (!a) return `<td class="st"><div class="dt">Data: ___/___/___</div><div class="bx"><span>NL</span><span>ND</span><span>OK</span></div></td><td></td>`;
+        return `<td class="st"><div class="dt">Data: <b>${esc(dCurta(a.em))}</b> ${esc(a.em.slice(11, 16))}</div><div class="bx">${['NL', 'ND', 'OK'].map(k => `<span class="${a.st === k ? 'x' : ''}">${k}</span>`).join('')}</div></td><td class="sg">${a.img ? `<img src="${a.img}">` : '<i>sem assinatura</i>'}<b>${esc(a.nome || '')}</b>${a.reg ? '<br>' + esc(a.reg) : ''}${a.tec ? '<br>Téc.: ' + esc(a.tec) : ''}</td>`;
+      };
+      const rows = ls.map(l => { const t = [1, 2, 3].map(n => (l.tent || []).find(a => a.n === n)); return `<tr><td class="tag">${esc(l.tag || '—')}<br><small style="font-weight:400">OS ${esc(l.os)}</small></td><td class="c">${esc(l.pat || '')}</td><td class="c">${esc(l.serie || '')}</td><td>${esc(l.desc || '')}</td>${cel(t[0])}${cel(t[1])}${cel(t[2])}</tr>`; }).join('');
+      pags.push(`<section class="pl">${cabPlan(o, logo)}<div class="ins">Durante a utilização da planilha, caso o equipamento seja disponibilizado, o técnico/executor deve preencher "OK" no campo STATUS e assinar no campo ASSINATURA. Em NL/ND, assina o responsável do setor.</div>
+<table><colgroup><col style="width:18mm"><col style="width:16mm"><col style="width:23mm"><col style="width:37mm"><col style="width:22mm"><col><col style="width:22mm"><col><col style="width:22mm"><col></colgroup>
+<tr><th>IDEC</th><th>Patrimônio</th><th>Nº de série</th><th>Descrição do equipamento</th><th>STATUS 1</th><th>ASSINATURA</th><th>STATUS 2</th><th>ASSINATURA</th><th>STATUS 3</th><th>ASSINATURA</th></tr>${rows}</table>
+${rodPlan(o, (pIni || 1) + pags.length, pTot || '?')}</section>`);
+    }
+    return pags;
+  };
+  // registro de auditoria: a = [{tag,os,n,st,em,nome,reg,tec,hash,ok,ua}]
+  window.auditoriaPaginas = function (o, regs, logo, pIni, pTot) {
+    const POR = 20, pags = [];
+    for (let i = 0; i < Math.max(1, regs.length); i += POR) {
+      const ls = regs.slice(i, i + POR);
+      pags.push(`<section class="pl aud">${cabPlan(o, logo)}<h2>REGISTRO DE AUDITORIA DAS ASSINATURAS</h2>
+${i === 0 ? `<p>Cada assinatura foi colhida na tela do dispositivo no momento da tentativa e gravada com data/hora, nome e registro do assinante, técnico responsável e uma impressão digital criptográfica (SHA-256) dos dados + imagem da assinatura. Na geração deste documento as impressões foram recalculadas: <b>${regs.every(r => r.ok) ? 'todas conferem (nenhuma alteração após a assinatura)' : '<span class="bad">há registros que NÃO conferem — ver coluna Integridade</span>'}</b>. O código de verificação abaixo identifica esta versão do documento no sistema.</p>` : ''}
+<table><colgroup><col style="width:17mm"><col style="width:19mm"><col style="width:9mm"><col style="width:9mm"><col style="width:24mm"><col><col style="width:30mm"><col style="width:30mm"><col style="width:36mm"><col style="width:17mm"></colgroup>
+<tr><th>IDEC</th><th>OS</th><th>Tent.</th><th>Status</th><th>Data / hora</th><th>Assinante (nome · registro)</th><th>Técnico</th><th>Dispositivo</th><th>Impressão SHA-256</th><th>Integridade</th></tr>
+${ls.map(r => `<tr><td>${esc(r.tag || '')}</td><td>${esc(r.os)}</td><td class="c">${r.n}/3</td><td class="c">${esc(r.st)}</td><td>${esc(dCurta(r.em))} ${esc(r.em.slice(11, 16))}</td><td>${esc(r.nome || '')}${r.reg ? ' · ' + esc(r.reg) : ''}</td><td>${esc(r.tec || '')}</td><td style="font-size:6pt">${esc(r.ua || '—')}</td><td style="font:6pt monospace;word-break:break-all">${esc((r.hash || 'sem registro').slice(0, 32))}</td><td class="c ${r.ok ? '' : 'bad'}">${r.ok ? 'Confere' : (r.hash ? 'NÃO CONFERE' : 'Sem assinatura')}</td></tr>`).join('')}</table>
+${rodPlan(o, (pIni || 1) + pags.length, pTot || '?')}</section>`);
+    }
+    return pags;
+  };
+  // capa / resumo para a Qualidade
+  window.resumoPagina = function (o, setores, logo, pTot) {
+    const tot = k => setores.reduce((s, x) => s + x[k], 0);
+    const tres = setores.flatMap(x => x.tres.map(t => ({ ...t, setor: x.setor })));
+    return `<section class="pl aud">${cabPlan({ ...o, setor: 'TODOS OS SETORES' }, logo)}<h2>RELATÓRIO MENSAL — EQUIPAMENTOS NÃO DISPONIBILIZADOS PARA MANUTENÇÃO PLANEJADA</h2>
+<p>Mês de referência: <b>${esc(mesLabel(o.mes))}</b>. Equipamentos com tentativas registradas: <b>${tot('eq')}</b> · com 3 tentativas sem disponibilização (NL/ND): <b>${tot('tres')}</b> · disponibilizados após tentativa (OK): <b>${tot('ok')}</b>. As planilhas de cada setor e o registro de auditoria seguem nas próximas páginas.</p>
+<table><tr><th style="text-align:left">Setor</th><th>Equipamentos</th><th>1 tentativa</th><th>2 tentativas</th><th>3 tentativas NL/ND</th><th>Disponibilizados (OK)</th></tr>${setores.map(x => `<tr><td style="height:auto">${esc(x.setor)}</td><td class="c" style="height:auto">${x.eq}</td><td class="c" style="height:auto">${x.t1}</td><td class="c" style="height:auto">${x.t2}</td><td class="c" style="height:auto"><b>${x.tres.length}</b></td><td class="c" style="height:auto">${x.ok}</td></tr>`).join('')}</table>
+${tres.length ? `<h2>Equipamentos com 3 tentativas sem disponibilização</h2><table><tr><th>IDEC</th><th>OS</th><th style="text-align:left">Equipamento</th><th style="text-align:left">Setor</th><th>Tentativas (data · status)</th></tr>${tres.slice(0, 14).map(t => `<tr><td style="height:auto" class="c">${esc(t.tag || '')}</td><td style="height:auto" class="c">${esc(t.os)}</td><td style="height:auto">${esc(t.desc)}</td><td style="height:auto">${esc(t.setor)}</td><td style="height:auto">${t.tent.map(a => esc(dCurta(a.em)) + ' ' + a.st).join(' · ')}</td></tr>`).join('')}</table>${tres.length > 14 ? `<p>+ ${tres.length - 14} equipamentos — ver planilhas por setor.</p>` : ''}` : ''}
+${rodPlan(o, 1, pTot)}</section>`;
+  };
+
   window.procPara = function (equip) {
     const e = String(equip || '').toUpperCase();
     return (window.PROCEDIMENTOS || []).find(p => p.tipo === 'cal' && p.match.some(m => e.includes(m))) || null;

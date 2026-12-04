@@ -201,6 +201,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
       <select id="fEquip"></select>
       <select id="fSetor"></select>
       <button class="fcorr" id="fCorr">⚠ Corretivas</button>
+      <button class="fcorr" id="fTent" style="color:#5b2d91">📋 NL/ND no mês</button>
     </div>
     <div class="bar">
       <div class="seg" id="segTipo"></div>
@@ -236,9 +237,10 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
   </section>
 
   <section id="v-ocorr" class="hide">
-    <p class="note">Histórico de equipamentos <b>não localizados</b> ou <b>não liberados pelo setor</b>. Gere o termo por setor, colha a assinatura do responsável e marque como assinado. Serve de respaldo da Engenharia Clínica.</p>
-    <div class="bar"><div class="seg" id="oSt"></div><select id="oSetor"></select></div>
+    <p class="note">Planilha de recolhimento: até <b>3 tentativas por equipamento no mês</b> (NL não localizado · ND não disponível · OK disponibilizado), cada uma assinada na tela. Gere a planilha do setor ou o dossiê do mês para a Qualidade.</p>
+    <div class="bar"><select id="oMes" style="flex:0 1 130px"></select><div class="seg" id="oSt"></div><select id="oSetor"></select><button id="oDoss" style="background:#5b2d91;border-color:#5b2d91">📄 Dossiê do mês para a Qualidade (PDF)</button></div>
     <div id="oLista"></div>
+    <div class="card" style="margin-top:16px"><h2>Verificar documento</h2><p class="note">Digite o código de verificação impresso no rodapé do PDF para confirmar que ele foi gerado por este sistema.</p><div class="acts" style="justify-content:flex-start;flex-wrap:nowrap"><input id="oCod" placeholder="Ex.: 7F3A-91C2-0B4E" style="max-width:220px"><button class="ghost" id="oVer">Verificar</button></div><p id="oVerR" style="margin:8px 0 0;font-size:14px"></p></div>
   </section>
 
   <section id="v-procs" class="hide">
@@ -265,7 +267,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
   <button class="b-lanc" data-bulk="lancada">Lançadas no Neovero</button>
   <button style="background:#5b2d91;border-color:#5b2d91;color:#fff" data-bulk="pm">Motivo da pendência</button>
   <button style="background:#fff;color:#111;border-color:#fff" data-bulk="print">🖨 Imprimir</button>
-  <button style="background:#5b2d91;border-color:#5b2d91;color:#fff" data-bulk="oc">📋 Ocorrência</button>
+  <button style="background:#5b2d91;border-color:#5b2d91;color:#fff" data-bulk="oc">📋 Tentativa NL/ND</button>
   <button class="x" data-bulk="limpar">Limpar</button>
 </div>
 
@@ -339,23 +341,14 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
   <div id="sbL"></div>
   <div class="acts" style="justify-content:flex-start;margin-top:12px"><button id="sbAll" style="background:#e8590c;border-color:#e8590c">Iniciar marcadas</button><button class="ghost" id="sbOne">Só esta OS</button></div>
 </div></div>
-<div class="modal" id="oc"><div style="border-top-color:#5b2d91;max-width:480px">
-  <h2 id="ocT">Registrar ocorrência</h2><p class="note" id="ocS" style="margin-top:0"></p>
-  <div class="f"><label>O que aconteceu?</label><div class="tchips" id="ocMot"></div></div>
-  <div class="f"><label for="ocCont">Quem do setor informou (nome / cargo)</label><input id="ocCont" placeholder="Ex.: Enf. Maria — coordenação"></div>
-  <div class="f"><label for="ocObs">Observação</label><input id="ocObs" placeholder="Ex.: procurado em todos os leitos e no expurgo"></div>
-  <div class="f"><label for="ocQd">Data e hora</label><input type="datetime-local" id="ocQd" style="max-width:240px"></div>
-  <div class="acts" style="justify-content:flex-start"><button id="ocOk" style="background:#5b2d91;border-color:#5b2d91">Registrar</button><button class="ghost" id="ocX">Cancelar</button></div>
-</div></div>
-<div class="modal" id="tm"><div style="border-top-color:#5b2d91;max-width:620px">
-  <div class="dh"><h2 id="tmT" style="margin:0">Assinar termo</h2><button class="ghost" id="tmX">Fechar</button></div>
-  <p class="note" id="tmS"></p>
-  <button class="ghost" id="tmVer" style="margin-bottom:8px">👁 Ver termo</button><div id="tmPrev" class="hide"></div>
-  <div class="f"><label>Responsável pelo setor</label><div class="acts" style="justify-content:flex-start;flex-wrap:wrap"><input id="tmSN" placeholder="Nome" style="flex:2 1 180px"><input id="tmSC" placeholder="Cargo / matrícula" style="flex:1 1 140px"></div></div>
-  <div class="f sigw"><canvas id="sigS"></canvas><div class="ph">assine aqui com o dedo — responsável pelo setor</div><button type="button" class="lim" data-lim="sigS">Limpar</button></div>
-  <div class="f"><label for="tmTN">Técnico da Engenharia Clínica</label><select id="tmTN"></select></div>
-  <div class="f sigw"><canvas id="sigT"></canvas><div class="ph">assine aqui com o dedo — técnico</div><button type="button" class="lim" data-lim="sigT">Limpar</button></div>
-  <div class="acts" style="justify-content:flex-start"><button id="tmOk" style="background:#5b2d91;border-color:#5b2d91">✓ Concluir e baixar PDF</button><button class="ghost" id="tmPap">🖨 Imprimir para assinar no papel</button></div>
+<div class="modal" id="tt"><div style="border-top-color:#5b2d91;max-width:560px">
+  <div class="dh"><h2 id="ttT" style="margin:0">Tentativa</h2><button class="ghost" id="ttX">Fechar</button></div>
+  <p class="note" id="ttS"></p>
+  <div class="f"><label>Status</label><div class="pmopts" id="ttSt"></div></div>
+  <div class="f"><label id="ttQuem">Responsável do setor que confirma (assina)</label><div class="acts" style="justify-content:flex-start;flex-wrap:wrap"><input id="ttNome" placeholder="Nome" style="flex:2 1 180px"><input id="ttReg" placeholder="COREN / matrícula / cargo" style="flex:1 1 160px"></div></div>
+  <div class="f sigw"><canvas id="ttSig"></canvas><div class="ph">assine aqui com o dedo</div><button type="button" class="lim" id="ttLim">Limpar</button></div>
+  <p class="note">Ao salvar, o sistema grava data/hora, técnico, dispositivo e uma impressão digital (SHA-256) da assinatura. Depois de salva, a tentativa não pode ser alterada.</p>
+  <div class="acts" style="justify-content:flex-start"><button id="ttOk" style="background:#5b2d91;border-color:#5b2d91">✓ Salvar tentativa assinada</button></div>
 </div></div>
 <div class="modal" id="quem"><div style="border-top-color:var(--brand2);max-width:440px">
   <h2>Quem está usando?</h2><p class="note">Toque no seu nome. Tudo o que você registrar sai com o seu nome.</p>
@@ -389,7 +382,7 @@ function manK(r){const p=String(r.plano||'').toUpperCase();if(/\bEXTERNA\b/.test
 const extDe=r=>manK(r)==='ext';
 let fExt=false;function applyExt(){fExt=fMan==='ext';REL=RELALL.filter(r=>fMan==='todas'||manK(r)===fMan)}
 let META=null,CH={},REL=[],RELMAP=new Map(),CTL=new Map(),names={},cur=null,pending=null,dAnd='Não iniciado';
-const LOCAL=new Map();let fCorr=false,cmOs=null,fPm='',pmTarget=[];
+const LOCAL=new Map();let fTent=false,fCorr=false,cmOs=null,fPm='',pmTarget=[];
 const PM=[['corretiva','Aguardando corretiva','Equipamento em manutenção corretiva (MC) ou com defeito'],['externa','Assistência externa / terceiro','Na fabricante, terceirizada ou aguardando retorno'],['setor','Setor não liberou','Em uso no paciente ou setor não disponibilizou'],['naoloc','Não localizado','Equipamento não encontrado no setor'],['padrao','Aguardando padrão/analisador','Falta simulador, analisador ou acessório para calibrar'],['baixa','Desativado / baixa','Fora de uso, em processo de baixa ou devolvido'],['outro','Outro','Explique na observação']];
 const PML=Object.fromEntries(PM.map(x=>[x[0],x[1]]));
 function pmAuto(r){const t=(r.pend||'').toUpperCase();if(!t)return'';if(/\bMC\b|CORRETIV/.test(t))return'corretiva';if(/ASSIST|EXTERN|TERCEIR|FABRIC/.test(t))return'externa';if(/DISPONIBILIZ|ENVIO|LIBERA/.test(t))return'setor';return'outro'}
@@ -454,7 +447,7 @@ function hit(r,T){const f=[r.tag,r.os,r.serie,r.pat,r.modelo,r.equip].map(norm);
 function baseFilter(r,noSit){const T=terms(),eq=$('fEquip').value,se=$('fSetor').value;
   if(!noSit&&fSit&&r.sit!==fSit)return false;if(eq&&r.equip!==eq)return false;if(se&&r.setor!==se)return false;
   if(fTipo&&tipoK(r)!==fTipo)return false;if(fMulti&&(SIB.get(eqKey(r))||[]).length<2)return false;
-  if(fCorr&&!ctl(r.os).corr)return false;if(fPm&&r.sit==='Pendente'?((fPm==='sem'?'':fPm)!==pmOf(r.os)):fPm&&r.sit!=='Pendente')return false;if(T.length&&!hit(r,T))return false;return true}
+  if(fCorr&&!ctl(r.os).corr)return false;if(fTent&&!tentMes(r.os,mesAtual()).some(a=>a.st!=='OK'))return false;if(fPm&&r.sit==='Pendente'?((fPm==='sem'?'':fPm)!==pmOf(r.os)):fPm&&r.sit!=='Pendente')return false;if(T.length&&!hit(r,T))return false;return true}
 function rowHTML(r){const s=stage(r.os),c=ctl(r.os),on=sel.has(r.os);let tags=(extDe(r)?`<span class="tg" style="background:#475569;color:#fff" title="${esc(r.assist||'')}">🏭 Externa${r.assist?' · '+esc(String(r.assist).split(/[-–]/)[0].trim().slice(0,28)):''}</span>`:'')+tipoTag(r)+`<span class="tg ${r.sit==='Pendente'?'pe':'ab'}">${esc(r.sit||'?')}</span>`;
   {const sb=sibs(r.os);if(sb.length)tags+=`<span class="tg sib" data-open="${esc(r.os)}" title="Mais OS pendentes neste equipamento">🔗 +${sb.length}: ${sb.map(x=>TIPOS[tipoK(RELMAP.get(x))].sh).join(', ')}</span>`}
   if(c.and==='Aguardando peça/terceiro'&&s==='andamento')tags+='<span class="tg w">Aguardando peça</span>';else if(s==='andamento')tags+='<span class="tg a">Em andamento</span>';
@@ -462,7 +455,7 @@ function rowHTML(r){const s=stage(r.os),c=ctl(r.os),on=sel.has(r.os);let tags=(e
   if((s==='feita'||s==='lancada')&&(c.min||exeOf(c)))tags+=`<span class="tg tm">⏱ ${c.min?esc(fmtMin(c.min)):'sem tempo'}${exeOf(c)?' · '+esc(exeOf(c).split(' ')[0]):''}</span>`;
   if(s==='lancada')tags+=`<span class="tg g">Lançada ${esc(br(c.dlanc).slice(0,5))}</span>`;
   if(r.sit==='Pendente'&&stage(r.os)!=='lancada'){const pm=pmOf(r.os);tags+=pm?`<span class="tg pm" data-pm="${esc(r.os)}" role="button" tabindex="0">⏸ ${esc(PML[pm])}</span>`:`<span class="tg pm0" data-pm="${esc(r.os)}" role="button" tabindex="0">+ motivo da pendência</span>`}
-  if(c.tent&&c.tent.length)tags+=`<span class="tg pm" data-open="${esc(r.os)}">📋 ${c.tent.length} ocorrência${c.tent.length>1?'s':''}${c.termo?' · termo '+(c.termo.status==='assinado'?'assinado':'gerado'):''}</span>`;
+  {const t=tentMes(r.os,mesAtual());if(t.length){const l=t[t.length-1];tags+=`<span class="tg ${l.st==='OK'?'g':t.filter(a=>a.st!=='OK').length>=3?'r':'pm'}" data-open="${esc(r.os)}">📋 ${t.length}/3 · ${l.st} ${esc(br(l.em.slice(0,10)).slice(0,5))}</span>`}}
   if(c.corr)tags+=c.corr.osn?`<span class="tg co">Corretiva OS ${esc(c.corr.osn)}</span>`:'<span class="tg cr">⚠ Corretiva: abrir OS</span>';
   let b='';if(canWrite){if(s==='afazer')b=`<button class="b-go" data-act="andamento" data-os="${esc(r.os)}">Iniciar</button><button class="b-done" data-act="feita" data-os="${esc(r.os)}">✓ Feita</button>`;
     else if(s==='andamento')b=`<button class="b-done" data-act="feita" data-os="${esc(r.os)}">✓ Feita</button>`;
@@ -472,13 +465,14 @@ function rowHTML(r){const s=stage(r.os),c=ctl(r.os),on=sel.has(r.os);let tags=(e
   b+=`<button class="b-go" data-open="${esc(r.os)}" aria-label="Detalhes e observação">${c.obs?'📝':'⋯'}</button>`;
   return`<div class="os${on?' sel':''}${flash.has(r.os)?' flash':''}" style="--c:${ST[s].c}"><input type="checkbox" class="ck" data-sel="${esc(r.os)}"${on?' checked':''} aria-label="Selecionar OS ${esc(r.os)}"><div class="t" data-open="${esc(r.os)}"><span class="tagid">${esc(r.tag||'sem TAG')}</span><b>${esc(r.equip)}</b><span class="tags">${tags}</span><div class="l2">OS ${esc(r.os)} · ${esc([r.modelo,r.fab].filter(Boolean).join(' '))}${r.serie?' · série '+esc(r.serie):''}${r.pat?' · pat. '+esc(r.pat):''} · aberta ${esc((r.abert||'').slice(0,10))}${(()=>{const d=dias(r.abert);return d!=null&&d>30?` <b style="color:${d>180?'var(--red)':'var(--amber)'}">(há ${d} dias)</b>`:''})()}</div>${c.corr?`<div class="corr">⚠ ${esc(c.corr.motivo)}</div>`:''}${c.obs?`<div class="obs">📝 ${esc(c.obs)}</div>`:''}</div><div class="acts">${b}</div></div>`}
 function renderRegistrar(k){renderPipe(k);opts('fEquip','equip','Todos os equipamentos');opts('fSetor','setor','Todos os setores');
-  const want0=searching()||fCorr||fMulti?STG.todas:STG[fStage],ns=REL.filter(r=>baseFilter(r,true)&&want0.includes(stage(r.os))),nA=ns.filter(r=>r.sit==='Aberta').length,nP=ns.filter(r=>r.sit==='Pendente').length,base=REL.filter(r=>baseFilter(r));
+  const want0=searching()||fCorr||fMulti||fTent?STG.todas:STG[fStage],ns=REL.filter(r=>baseFilter(r,true)&&want0.includes(stage(r.os))),nA=ns.filter(r=>r.sit==='Aberta').length,nP=ns.filter(r=>r.sit==='Pendente').length,base=REL.filter(r=>baseFilter(r));
   {const nt={'':0,cal:0,prev:0,se:0};for(const r of REL.filter(r=>{const k=fTipo;fTipo='';const ok=baseFilter(r);fTipo=k;return ok})){nt['']++;nt[tipoK(r)]++}
    $('segTipo').innerHTML=[['','Todos os tipos'],['cal','Calibração'],['prev','Preventiva'],['se','Seg. elétrica']].map(([v,l])=>`<button data-tipo="${v}" class="${fTipo===v?'on':''}">${l}<b>${nt[v]}</b></button>`).join('');
    {const ne=RELALL.filter(extDe).length;$('segMan').innerHTML=[['int','Internas',RELALL.length-ne],['ext','🏭 Externas',ne],['todas','Todas',RELALL.length]].map(([v,l,n])=>`<button data-man="${v}" class="${fMan===v?'on':''}">${l}<b>${n}</b></button>`).join('')}
+   {const nt=REL.filter(r=>tentMes(r.os,mesAtual()).some(a=>a.st!=='OK')).length,ft=$('fTent');ft.textContent=`📋 NL/ND em ${mesLabel(mesAtual())} (${nt})`;ft.style.background=fTent?'#5b2d91':'';ft.style.color=fTent?'#fff':'#5b2d91'}
    let nm=0;for(const v of SIB.values())if(v.length>1)nm++;const fm=$('fMulti');fm.textContent=`🔗 Mesmo equipamento (${nm})`;fm.classList.toggle('on',fMulti);if(fMulti){fm.style.background='#e8590c';fm.style.color='#fff'}else{fm.style.background='';fm.style.color='#c2410c'}}
   $('segSit').innerHTML=[['','Todas',ns.length],['Aberta','Abertas',nA],['Pendente','Pendentes',nP]].map(([v,l,n])=>`<button data-sit="${v}" class="${fSit===v?'on':''}">${l}<b>${n}</b></button>`).join('');
-  const want=searching()||fCorr||fMulti?STG.todas:STG[fStage],L=base.filter(r=>want.includes(stage(r.os))).sort((a,b)=>abKey(a.abert).localeCompare(abKey(b.abert)));
+  const want=searching()||fCorr||fMulti||fTent?STG.todas:STG[fStage],L=base.filter(r=>want.includes(stage(r.os))).sort((a,b)=>abKey(a.abert).localeCompare(abKey(b.abert)));
   const pb=$('pmBar');pb.classList.toggle('hide',fSit!=='Pendente');if(fSit==='Pendente'){const cnt={};const P2=REL.filter(r=>{if(r.sit!=='Pendente')return false;const T=terms(),eq=$('fEquip').value,se=$('fSetor').value;if(eq&&r.equip!==eq)return false;if(se&&r.setor!==se)return false;if(fCorr&&!ctl(r.os).corr)return false;if(T.length&&!hit(r,T))return false;return true});for(const r of P2){const k=pmOf(r.os)||'sem';cnt[k]=(cnt[k]||0)+1}
     pb.innerHTML=[['','Todos os motivos',P2.length],['sem','Sem motivo',cnt.sem||0],...PM.map(([k,l])=>[k,l,cnt[k]||0]).filter(x=>x[2])].map(([k,l,n])=>`<button data-fpm="${k}" class="${fPm===k?'on':''}">${esc(l)}<b>${n}</b></button>`).join('')}
   const T=terms();$('sInfo').textContent=T.length?`${L.length} OS encontrada${L.length===1?'':'s'} para ${T.length>1?T.length+' TAGs/termos':'“'+$('fBusca').value.trim()+'”'} — buscando em todas as etapas`+(()=>{const o=fMan==='todas'?0:RELALL.filter(r=>manK(r)!==fMan&&hit(r,T)).length;return o?` · ${o} em ${fMan==='ext'?'Internas':'🏭 Externas'} (troque o filtro)`:''})()+(T.length>1?` · não encontrados: ${T.filter(t=>!REL.some(r=>norm(r.tag)===t||norm(r.os)===t||norm(r.serie)===t||norm(r.pat)===t)).join(', ')||'nenhum'}`:''):'';
@@ -542,12 +536,10 @@ document.addEventListener('click',e=>{const t=e.target;
   const tp=t.closest('[data-tipo]');if(tp){fTipo=tp.dataset.tipo;render();return}
   const si=t.closest('[data-sit]');if(si){fSit=si.dataset.sit;if(fSit!=='Pendente')fPm='';render();return}
   const ac=t.closest('[data-act]');if(ac){const os=ac.dataset.os,a=ac.dataset.act;if(a==='feita'){openFz([os]);return}if(a==='andamento'&&sibs(os).length){openSb(os);return}apply([[os,patchFor(a)]],`OS ${os} marcada como ${LBL[a]}`);return}
-  const bk=t.closest('[data-bulk]');if(bk){const a=bk.dataset.bulk,L=[...sel];if(a==='limpar'){sel.clear();render();return}if(a==='pm'){openPm([...sel]);return}if(a==='feita'){openFz([...sel]);return}if(a==='print'){openPr([...sel]);return}if(a==='oc'){openOc([...sel]);return}sel.clear();apply(L.map(os=>[os,patchFor(a)]),`${L.length} OS marcada${L.length>1?'s':''} como ${LBL[a]}`);return}
-  const oc=t.closest('[data-oc]');if(oc){openOc([oc.dataset.oc]);return}
-  const og=t.closest('[data-ogen]');if(og){gerarTermo(og.dataset.ogen);return}
-  const osg=t.closest('[data-osig]');if(osg){openTm(osg.dataset.osig);return}
-  const opd=t.closest('[data-opdf]');if(opd){baixarTermo(opd.dataset.opdf);return}
+  const bk=t.closest('[data-bulk]');if(bk){const a=bk.dataset.bulk,L=[...sel];if(a==='limpar'){sel.clear();render();return}if(a==='pm'){openPm([...sel]);return}if(a==='feita'){openFz([...sel]);return}if(a==='print'){openPr([...sel]);return}if(a==='oc'){openTt([...sel]);return}sel.clear();apply(L.map(os=>[os,patchFor(a)]),`${L.length} OS marcada${L.length>1?'s':''} como ${LBL[a]}`);return}
   const ost=t.closest('[data-ost]');if(ost){oSt=ost.dataset.ost;renderOcorr();return}
+  const ttb=t.closest('[data-tt]');if(ttb){openTt([ttb.dataset.tt]);return}
+  const opl=t.closest('[data-oplan]');if(opl){gerarDoc([opl.dataset.oplan],$('oMes').value||mesAtual(),false);return}
   const pr=t.closest('[data-print]');if(pr){openPr([pr.dataset.print]);return}
   const pb=t.closest('[data-pblank]');if(pb){printBlank(pb.dataset.pblank);return}
   const pmb=t.closest('[data-pm]');if(pmb){openPm([pmb.dataset.pm]);return}
@@ -570,9 +562,10 @@ function openPm(list){pmTarget=list.filter(os=>RELMAP.has(os));if(!pmTarget.leng
   $('pmT').textContent=one?`Por que está pendente? — ${r.tag||'OS '+r.os}`:`Motivo da pendência — ${pmTarget.length} OS`;$('pmS').textContent=one?`${r.equip} · ${r.setor} · OS ${r.os}${r.pend?' · Neovero: '+r.pend:''}`:'O motivo escolhido vale para todas as OS selecionadas.';
   $('pmO').innerHTML=PM.map(([k,l,d])=>`<button type="button" data-pmset="${k}" class="${cur===k?'on':''}"${canWrite?'':' disabled'}>${esc(l)}<small>${esc(d)}</small></button>`).join('');$('pmM').classList.add('on')}
 const closePm=()=>$('pmM').classList.remove('on');$('pmX').onclick=closePm;$('pmM').onclick=e=>{if(e.target.id==='pmM')closePm()};
-$('pmO').onclick=e=>{const b=e.target.closest('[data-pmset]');if(!b)return;const k=b.dataset.pmset,L=pmTarget;closePm();sel.clear();apply(L.map(os=>[os,{pmot:k}]),`${L.length>1?L.length+' OS':'OS'} → ${PML[k]}`);if(k==='corretiva'&&L.length===1&&!ctl(L[0]).corr)setTimeout(()=>openC(L[0]),300);if(k==='naoloc'||k==='setor')setTimeout(()=>openOc(L,k==='naoloc'?'naoloc':'setor'),300)};
+$('pmO').onclick=e=>{const b=e.target.closest('[data-pmset]');if(!b)return;const k=b.dataset.pmset,L=pmTarget;closePm();sel.clear();apply(L.map(os=>[os,{pmot:k}]),`${L.length>1?L.length+' OS':'OS'} → ${PML[k]}`);if(k==='corretiva'&&L.length===1&&!ctl(L[0]).corr)setTimeout(()=>openC(L[0]),300);if(k==='naoloc'||k==='setor')setTimeout(()=>openTt(L,k==='naoloc'?'NL':'ND'),300)};
 $('pmClr').onclick=()=>{const L=pmTarget;closePm();apply(L.map(os=>[os,{pmot:''}]),'Motivo removido')};
 
+$('fTent').onclick=()=>{fTent=!fTent;render()};
 $('fMulti').onclick=()=>{fMulti=!fMulti;render()};
 $('fCorr').onclick=()=>{fCorr=!fCorr;render()};
 const MOTS=['Fora da tolerância','Não liga','Bateria com defeito','Sensor/cabo danificado','Alarme não funciona','Dano físico/carcaça','Display com falha','Vazamento','Ruído anormal'];
@@ -663,37 +656,17 @@ function renderProcs(){const cnt=p=>REL.filter(r=>procPara(r.equip)===p).length;
    +`<div class="prc"><div><h3>Etiquetas em branco</h3><p>Modelo TECSAÚDE (14 por folha A4) para preencher à mão.</p></div><div class="acts"><button class="ghost" data-pblank="ETQ:cal">🖨 Calibração</button><button class="ghost" data-pblank="ETQ:prev">🖨 Preventiva</button><button class="ghost" data-pblank="ETQ:se">🖨 Seg. elétrica</button></div></div>`
    +(SE?`<div class="prc"><div><h3>${esc(SE.codigo)} — ${esc(SE.nome)} <small style="color:var(--mute);font-weight:500">${esc(SE.versao)}</small></h3><p>Segurança elétrica · Classe I completo. Classe II: sem resistência ao terra, fuga pelo terra e condições de falha no terra.</p></div><div class="acts"><button class="ghost" data-pblank="PTSE001:I">🖨 Classe I</button><button class="ghost" data-pblank="PTSE001:II">🖨 Classe II</button></div></div>`:'')}
 
-/* ---------- ocorrências e termo ---------- */
-const OCM={naoloc:'Não localizado no setor',setor:'Setor não liberou',uso:'Em uso no paciente',outro:'Outro motivo'};
-const OC2PM={naoloc:'naoloc',setor:'setor',uso:'setor',outro:'outro'};
+/* ---------- recolhimento: tentativas NL/ND/OK com assinatura (até 3 por mês) ---------- */
+const OCM={NL:'Não localizado',ND:'Não disponível (setor não liberou / em uso)',OK:'Disponibilizado'};
 const brDT=s=>s?br(s.slice(0,10))+(s.length>11?' '+s.slice(11,16):''):'';
 const agoraLocal=()=>{const d=new Date();return iso(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())};
-let ocList=[],ocMot='naoloc',oSt='pend';
-function openOc(list,mot){closeD();if(!uid){openQuem();toast('Escolha quem está usando');return}ocList=list.filter(os=>RELMAP.has(os)||CTL.has(os));if(!ocList.length)return;ocMot=mot||'naoloc';const one=ocList.length===1,r=RELMAP.get(ocList[0])||ctl(ocList[0]);
-  $('ocT').textContent=one?`Registrar ocorrência — ${r.tag||'OS '+ocList[0]}`:`Registrar ocorrência — ${ocList.length} OS`;$('ocS').textContent=one?`${r.equip||''} · ${r.setor||''} · OS ${ocList[0]}`:'Vale para todas as OS selecionadas.';
-  $('ocCont').value='';$('ocObs').value='';$('ocQd').value=agoraLocal();renderOcMot();$('oc').classList.add('on')}
-function renderOcMot(){$('ocMot').innerHTML=Object.entries(OCM).map(([k,l])=>`<button type="button" data-ocm="${k}" class="${ocMot===k?'on':''}">${l}</button>`).join('')}
-$('ocMot').onclick=e=>{const b=e.target.closest('[data-ocm]');if(b){ocMot=b.dataset.ocm;renderOcMot()}};
-const closeOc=()=>$('oc').classList.remove('on');$('ocX').onclick=closeOc;$('oc').onclick=e=>{if(e.target.id==='oc')closeOc()};
-$('ocOk').onclick=()=>{const a={em:$('ocQd').value||agoraLocal(),mot:ocMot,contato:$('ocCont').value.trim(),obs:$('ocObs').value.trim(),quem:uid};const L=ocList;closeOc();sel.clear();
-  apply(L.map(os=>[os,{tent:[...(ctl(os).tent||[]),a],pmot:OC2PM[ocMot]}]),`Ocorrência registrada${L.length>1?' em '+L.length+' OS':''}`)};
-function ocItens(){const out=[];for(const [os,c] of CTL){if(!c.tent||!c.tent.length)continue;const r=RELMAP.get(os)||{},res=['feita','lancada'].includes(stage(os))||(!RELMAP.has(os));
-    out.push({os,c,r,setor:r.setor||c.setor||'(sem setor)',res,st:c.termo?.status==='assinado'?'ass':c.termo?'ger':'sem'})}return out}
-function renderOcorr(){const all=ocItens(),se=$('oSetor').value;
-  const n={pend:all.filter(x=>!x.res&&x.st!=='ass').length,sem:all.filter(x=>x.st==='sem'&&!x.res).length,ger:all.filter(x=>x.st==='ger').length,ass:all.filter(x=>x.st==='ass').length,todas:all.length};
-  $('oSt').innerHTML=[['pend','Em aberto'],['sem','Sem termo'],['ger','Aguardando assinatura'],['ass','Assinados'],['todas','Todas']].map(([v,l])=>`<button data-ost="${v}" class="${oSt===v?'on':''}">${l}<b>${n[v]}</b></button>`).join('');
-  const sets=[...new Set(all.map(x=>x.setor))].sort((a,b)=>a.localeCompare(b,'pt'));$('oSetor').innerHTML='<option value="">Todos os setores</option>'+sets.map(x=>`<option${x===se?' selected':''}>${esc(x)}</option>`).join('');
-  const L=all.filter(x=>(!se||x.setor===se)&&(oSt==='todas'||oSt==='pend'&&!x.res&&x.st!=='ass'||oSt==='sem'&&x.st==='sem'&&!x.res||oSt===x.st));
-  if(!L.length){$('oLista').innerHTML=`<div class="empty">${all.length?'Nada nesse filtro.':'Nenhuma ocorrência registrada. Use 📋 na OS (ou em lote) quando um equipamento não for localizado ou o setor não liberar.'}</div>`;return}
-  const G=new Map();for(const x of L)(G.get(x.setor)||G.set(x.setor,[]).get(x.setor)).push(x);
-  $('oLista').innerHTML=[...G].map(([g,xs])=>{const semT=xs.filter(x=>x.st==='sem'&&!x.res),ger=xs.filter(x=>x.st==='ger');return`<div class="grp open"><div class="gh" style="cursor:default;grid-template-columns:1fr auto"><div><h3>${esc(g)}</h3><div class="meta">${xs.length} equipamento${xs.length>1?'s':''} · ${semT.length} sem termo · ${ger.length} aguardando assinatura</div></div><div class="acts">${semT.length?`<button data-ogen="${esc(g)}" style="background:#5b2d91;border-color:#5b2d91">🖨 Gerar termo (${semT.length})</button>`:''}${[...new Set(ger.map(x=>x.c.termo.n))].map(n=>`<button class="b-lanc" data-osig="${esc(n)}">✍ Assinar ${esc(n)}</button>`).join('')}${termos().filter(t=>t.setor===g&&t.status==='assinado').slice(0,3).map(t=>`<button class="ghost" data-opdf="${esc(t.n)}" title="Baixar PDF assinado">⬇ ${esc(t.n)}</button>`).join('')}</div></div><div class="rows">${xs.map(({os,c,r,res,st})=>`<div class="os" style="--c:${res?'var(--green)':st==='ass'?'var(--green)':'#5b2d91'}"><span></span><div class="t" data-open="${esc(os)}"><span class="tagid">${esc(r.tag||c.tag||'—')}</span><b>${esc(r.equip||c.equip||'')}</b><span class="tags">${RELMAP.has(os)?tipoTag(r):''}${res?'<span class="tg g">Resolvido</span>':''}${st==='ger'?`<span class="tg a">Termo ${esc(c.termo.n)} — aguardando assinatura</span>`:st==='ass'?`<span class="tg g">Termo ${esc(c.termo.n)} assinado</span>`:''}</span><div class="l2">OS ${esc(os)}</div>${c.tent.map(a=>`<div class="obs">📋 ${esc(brDT(a.em))} · ${esc(OCM[a.mot]||a.mot)}${a.contato?' · informado por '+esc(a.contato):''}${a.obs?' · '+esc(a.obs):''} · ${esc(a.quem||'')}</div>`).join('')}</div><div class="acts">${!res?`<button class="b-go" data-oc="${esc(os)}">+ Tentativa</button>`:''}</div></div>`).join('')}</div></div>`}).join('')}
-$('oSetor').onchange=renderOcorr;
-const termos=()=>[...CTL].filter(([k])=>k.startsWith('TERMO:')).map(([k,v])=>v).sort((a,b)=>b.n.localeCompare(a.n));
-function gerarTermo(setor){const xs=ocItens().filter(x=>x.setor===setor&&x.st==='sem'&&!x.res);if(!xs.length)return;const d=new Date(),num=`TO-${iso(d).replace(/-/g,'')}-${pad(d.getHours())}${pad(d.getMinutes())}`;
-  const itens=xs.map(({os,c,r})=>({os,tipo:RELMAP.has(os)?TIPOS[tipoK(r)].l:'',tag:r.tag||c.tag,equip:r.equip||c.equip,modelo:[r.modelo,r.fab].filter(Boolean).join(' · '),serie:r.serie,pat:r.pat,motivo:[...new Set(c.tent.map(a=>OCM[a.mot]||a.mot))].join(' / '),tentativas:c.tent}));
-  const T={n:num,setor,data:today(),tecnico:uid,itens,status:'gerado'};
-  CTL.set('TERMO:'+num,T);writeCtl('TERMO:'+num,T);
-  apply(xs.map(({os})=>[os,{termo:{n:num,em:today(),status:'gerado'}}]),`Termo ${num} gerado — agora colete as assinaturas`);setTimeout(()=>openTm(num),250)}
+const mesAtual=()=>today().slice(0,7);
+const stOf=a=>a.st||(a.mot==='naoloc'?'NL':a.mot==='ok'?'OK':'ND');
+const mesOf=a=>a.mes||String(a.em||'').slice(0,7);
+const tentMes=(os,m)=>(ctl(os).tent||[]).filter(a=>mesOf(a)===m).map((a,i)=>({...a,st:stOf(a),n:a.n||i+1}));
+const devInfo=()=>{const u=navigator.userAgent;return(/Android/.test(u)?'Android':/iPhone|iPad/.test(u)?'iOS':/Windows/.test(u)?'Windows':/Mac/.test(u)?'Mac':'Outro')+' · '+(/Edg\//.test(u)?'Edge':/Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':/Firefox\//.test(u)?'Firefox':'Navegador')};
+async function sha256(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const hashBase=(os,a,img)=>JSON.stringify({os,id:a.id,n:a.n,mes:a.mes,st:a.st,em:a.em,nome:a.nome,reg:a.reg||'',tec:a.tec,ua:a.ua||''})+'|'+img;
 /* assinatura na tela */
 function mkPad(cv){const P={drawn:false};const ctx=cv.getContext('2d');let last=null;
   P.reset=()=>{const r=cv.getBoundingClientRect(),dp=window.devicePixelRatio||1;cv.width=Math.max(300,r.width*dp);cv.height=150*dp;ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);ctx.lineWidth=2.4*dp;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#0b2a4a';P.drawn=false};
@@ -701,30 +674,74 @@ function mkPad(cv){const P={drawn:false};const ctx=cv.getContext('2d');let last=
   cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}last=pt(e)});
   cv.addEventListener('pointermove',e=>{if(!last)return;const p=pt(e);ctx.beginPath();ctx.moveTo(...last);ctx.lineTo(...p);ctx.stroke();last=p;P.drawn=true});
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>cv.addEventListener(ev,()=>{last=null}));
-  P.img=()=>cv.toDataURL('image/png');return P}
-const PADS={};let tmN=null;
-function openTm(n){const T=CTL.get('TERMO:'+n);if(!T)return;tmN=n;$('tmT').textContent=`Assinar termo ${n}`;$('tmS').textContent=`${T.setor} · ${T.itens.length} equipamento${T.itens.length>1?'s':''} · a pessoa do setor e o técnico assinam na tela.`;
-  $('tmSN').value=T.ass?.setor?.nome||'';$('tmSC').value=T.ass?.setor?.cargo||'';$('tmTN').innerHTML=exeOpts(T.ass?.tec?.nome||uid);$('tmPrev').classList.add('hide');$('tm').classList.add('on');
-  setTimeout(()=>{for(const id of ['sigS','sigT']){PADS[id]=PADS[id]||mkPad($(id));PADS[id].reset()}},60)}
-$('tm').addEventListener('click',e=>{const b=e.target.closest('[data-lim]');if(b)PADS[b.dataset.lim].reset()});
-$('tmX').onclick=()=>$('tm').classList.remove('on');
-$('tmVer').onclick=()=>{const T=CTL.get('TERMO:'+tmN),pv=$('tmPrev');pv.classList.toggle('hide');if(!pv.classList.contains('hide')){pv.innerHTML='<style>'+TERMO_CSS+'</style>'+termoHTML(T);const el=pv.querySelector('.termo');const sc=(pv.clientWidth-16)/el.offsetWidth;el.style.transform=`scale(${sc})`;pv.style.height=(el.offsetHeight*sc+16)+'px'}};
-$('tmPap').onclick=()=>{const T=CTL.get('TERMO:'+tmN);$('tm').classList.remove('on');$('print').innerHTML='<style>'+TERMO_CSS+'</style>'+termoHTML({...T,ass:null});setTimeout(()=>{try{window.print()}catch(e){}},120)};
-$('tmOk').onclick=async()=>{const T=CTL.get('TERMO:'+tmN),sn=$('tmSN').value.trim(),tn=$('tmTN').value||uid;
-  if(!sn){toast('Informe o nome do responsável pelo setor');$('tmSN').focus();return}if(!PADS.sigS.drawn){toast('Falta a assinatura do responsável pelo setor');return}if(!PADS.sigT.drawn){toast('Falta a assinatura do técnico');return}
-  const em=agoraLocal(),T2={...T,status:'assinado',ass:{setor:{nome:sn,cargo:$('tmSC').value.trim(),img:PADS.sigS.img(),em},tec:{nome:tn,img:PADS.sigT.img(),em}}};
-  CTL.set('TERMO:'+tmN,T2);const ok=await writeCtl('TERMO:'+tmN,T2);if(!ok)return;$('tm').classList.remove('on');
-  apply(T.itens.filter(x=>CTL.has(x.os)).map(x=>[x.os,{termo:{n:tmN,em:T.data,status:'assinado',assin:{nome:sn,data:today()}}}]),`Termo ${tmN} assinado`);baixarTermo(tmN)};
+  P.img=()=>{const o=document.createElement('canvas');o.width=480;o.height=144;const x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,480,144);x.drawImage(cv,0,0,480,144);return o.toDataURL('image/png')};return P}
+let ttList=[],ttSt='NL',PAD=null;
+function openTt(list,st){closeD();if(!uid){openQuem();toast('Escolha quem está usando');return}
+  const m=mesAtual();ttList=list.filter(os=>RELMAP.has(os));const cheios=ttList.filter(os=>tentMes(os,m).length>=3);ttList=ttList.filter(os=>!cheios.includes(os));
+  if(cheios.length)toast(`${cheios.length} OS já têm as 3 tentativas de ${mesLabel(m)}`);if(!ttList.length)return;
+  ttSt=st||'NL';const one=ttList.length===1,r=RELMAP.get(ttList[0]),prev=one?tentMes(ttList[0],m):[];
+  $('ttT').textContent=one?`Tentativa ${prev.length+1} de 3 — ${r.tag||'OS '+ttList[0]}`:`Tentativa em ${ttList.length} equipamentos`;
+  $('ttS').innerHTML=one?`${esc(r.equip)} · ${esc(r.setor)} · OS ${esc(ttList[0])} · ${esc(mesLabel(m))}${prev.length?'<br>'+prev.map(a=>`${a.n}/3 · ${esc(brDT(a.em))} · <b>${a.st}</b> · ${esc(a.nome||'')}`).join('<br>'):''}`:`${esc([...new Set(ttList.map(os=>RELMAP.get(os).setor))].join(', '))} · a mesma assinatura vale para cada linha da planilha.`;
+  $('ttNome').value='';$('ttReg').value='';renderTtSt();$('tt').classList.add('on');setTimeout(()=>{PAD=PAD||mkPad($('ttSig'));PAD.reset()},60)}
+function renderTtSt(){$('ttSt').innerHTML=Object.entries(OCM).map(([k,l])=>`<button type="button" data-tts="${k}" class="${ttSt===k?'on':''}"><b>${k}</b> · ${l}</button>`).join('');
+  const ok=ttSt==='OK';$('ttQuem').textContent=ok?'Técnico que recebeu o equipamento (assina)':'Responsável do setor que confirma (assina)';$('ttNome').placeholder=ok?'Nome do técnico':'Nome';$('ttReg').placeholder=ok?'Opcional':'COREN / matrícula / cargo';if(ok&&!$('ttNome').value)$('ttNome').value=uid}
+$('ttSt').onclick=e=>{const b=e.target.closest('[data-tts]');if(b){ttSt=b.dataset.tts;renderTtSt()}};
+$('ttLim').onclick=()=>PAD&&PAD.reset();
+const closeTt=()=>$('tt').classList.remove('on');$('ttX').onclick=closeTt;
+$('ttOk').onclick=async()=>{const nome=$('ttNome').value.trim(),reg=$('ttReg').value.trim();
+  if(!nome){toast('Informe o nome de quem assina');$('ttNome').focus();return}if(ttSt!=='OK'&&!reg){toast('Informe o COREN / matrícula / cargo do responsável');$('ttReg').focus();return}if(!PAD.drawn){toast('Falta a assinatura');return}
+  const img=PAD.img(),m=mesAtual(),em=agoraLocal(),ua=devInfo(),L=ttList;$('ttOk').disabled=true;
+  try{const ops=[];for(const os of L){const n=tentMes(os,m).length+1;if(n>3)continue;const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+      const a={id,n,mes:m,st:ttSt,em,nome,reg,tec:uid,ua,sig:'SIG:'+os+':'+id};a.hash=await sha256(hashBase(os,a,img));
+      if(!(await writeCtl(a.sig,{img,os,hash:a.hash})))throw new Error('sig');ops.push([os,{tent:[...(ctl(os).tent||[]),a],...(ttSt==='NL'?{pmot:'naoloc'}:ttSt==='ND'?{pmot:'setor'}:{})}])}
+    closeTt();sel.clear();apply(ops,`Tentativa registrada e assinada${ops.length>1?' em '+ops.length+' equipamentos':''}`)}
+  catch(e){toast('Não consegui salvar a assinatura. Confira a internet e tente de novo.')}finally{$('ttOk').disabled=false}};
+/* aba Ocorrências: planilha do mês */
+let oSt='todas';
+function recItens(m){const out=[];for(const r of RELALL){const t=tentMes(r.os,m);if(!t.length)continue;const last=t[t.length-1],nok=t.filter(a=>a.st!=='OK').length;
+    out.push({os:r.os,r,t,setor:r.setor||'(sem setor)',ok:last.st==='OK',nok,tres:nok>=3&&last.st!=='OK',res:['feita','lancada'].includes(stage(r.os))})}return out}
+function mesesDisp(){const s=new Set([mesAtual()]);for(const c of CTL.values())for(const a of (c.tent||[]))s.add(mesOf(a));return[...s].filter(Boolean).sort().reverse()}
+function renderOcorr(){const ms=mesesDisp(),om=$('oMes'),m=ms.includes(om.value)?om.value:ms[0];om.innerHTML=ms.map(x=>`<option value="${x}"${x===m?' selected':''}>${esc(mesLabel(x))}</option>`).join('');
+  const all=recItens(m),se=$('oSetor').value;
+  const cnt={todas:all.length,t1:all.filter(x=>x.nok===1&&!x.ok).length,t2:all.filter(x=>x.nok===2&&!x.ok).length,tres:all.filter(x=>x.tres).length,ok:all.filter(x=>x.ok).length};
+  $('oSt').innerHTML=[['todas','Todas'],['t1','1 tentativa'],['t2','2 tentativas'],['tres','3/3 — respaldo completo'],['ok','Disponibilizados (OK)']].map(([v,l])=>`<button data-ost="${v}" class="${oSt===v?'on':''}">${l}<b>${cnt[v]}</b></button>`).join('');
+  const sets=[...new Set(all.map(x=>x.setor))].sort((a,b)=>a.localeCompare(b,'pt'));$('oSetor').innerHTML='<option value="">Todos os setores</option>'+sets.map(x=>`<option${x===se?' selected':''}>${esc(x)}</option>`).join('');
+  const L=all.filter(x=>(!se||x.setor===se)&&(oSt==='todas'||oSt==='t1'&&x.nok===1&&!x.ok||oSt==='t2'&&x.nok===2&&!x.ok||oSt==='tres'&&x.tres||oSt==='ok'&&x.ok));
+  $('oDoss').disabled=!all.length;
+  if(!L.length){$('oLista').innerHTML=`<div class="empty">${all.length?'Nada nesse filtro.':'Nenhuma tentativa registrada em '+esc(mesLabel(m))+'. Na OS (⋯) ou em lote, use “📋 Tentativa NL/ND/OK”.'}</div>`;return}
+  const G=new Map();for(const x of L)(G.get(x.setor)||G.set(x.setor,[]).get(x.setor)).push(x);
+  $('oLista').innerHTML=[...G].map(([g,xs])=>`<div class="grp open"><div class="gh" style="cursor:default;grid-template-columns:1fr auto"><div><h3>${esc(g)}</h3><div class="meta">${xs.length} equipamento${xs.length>1?'s':''} · ${xs.filter(x=>x.tres).length} com 3/3 · ${xs.filter(x=>x.ok).length} disponibilizados</div></div><div class="acts"><button data-oplan="${esc(g)}" style="background:#5b2d91;border-color:#5b2d91">⬇ Planilha ${esc(mesLabel(m))} (PDF)</button></div></div><div class="rows">${xs.map(({os,r,t,ok,tres,res})=>`<div class="os" style="--c:${ok?'var(--green)':tres?'var(--red)':'#5b2d91'}"><span></span><div class="t" data-open="${esc(os)}"><span class="tagid">${esc(r.tag||'—')}</span><b>${esc(r.equip||'')}</b><span class="tags">${tipoTag(r)}${tres?'<span class="tg r">3/3 — respaldo completo</span>':ok?'<span class="tg g">Disponibilizado</span>':`<span class="tg pm">${t.length}/3</span>`}${res?'<span class="tg g">OS feita</span>':''}</span><div class="l2">OS ${esc(os)} · série ${esc(r.serie||'—')}</div>${t.map(a=>`<div class="obs">${a.n}/3 · ${esc(brDT(a.em))} · <b>${a.st}</b> · ✍ ${a.hash?esc(a.nome||''):'<i>sem assinatura</i>'}${a.reg?' ('+esc(a.reg)+')':''} · téc. ${esc(a.tec||a.quem||'')}</div>`).join('')}</div><div class="acts">${!ok&&t.length<3?`<button class="b-go" data-tt="${esc(os)}">+ Tentativa ${t.length+1}/3</button>`:''}</div></div>`).join('')}</div></div>`).join('')}
+$('oSetor').onchange=renderOcorr;$('oMes').onchange=renderOcorr;
+/* documento PDF */
 const loadJs=src=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=no;document.head.appendChild(e)});
-async function baixarTermo(n){const T=CTL.get('TERMO:'+n);if(!T)return;toast('Gerando PDF…');
+async function fetchSigs(keys){const out={};for(let i=0;i<keys.length;i+=100){const {data,error}=await sb.from('os_ctl').select('os,data').in('os',keys.slice(i,i+100));if(error)throw error;for(const d of data||[])out[d.os]=d.data}return out}
+async function gerarDoc(setores,m,qualidade){toast('Montando documento…');
   try{await loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
-    const box=document.createElement('div');box.style.cssText='position:fixed;left:-10000px;top:0;width:794px;background:#fff';box.innerHTML='<style>'+TERMO_CSS+'.termo{width:794px;min-height:0;padding:30px 34px;box-sizing:border-box}</style>'+termoHTML(T);document.body.appendChild(box);
-    await Promise.all([...box.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));
-    const cv=await html2canvas(box.querySelector('.termo'),{scale:2,backgroundColor:'#ffffff',useCORS:true});box.remove();
-    const pdf=new jspdf.jsPDF('p','mm','a4'),W=210,H=Math.min(297,cv.height*W/cv.width);pdf.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',0,0,W,H);
-    const nome=`Termo_${n}_${T.setor.replace(/[^A-Za-z0-9]+/g,'_')}.pdf`,blob=pdf.output('blob'),f=new File([blob],nome,{type:'application/pdf'});
+    const itens=recItens(m).filter(x=>setores.includes(x.setor));if(!itens.length){toast('Nada para gerar');return}
+    const keys=itens.flatMap(x=>x.t.map(a=>a.sig).filter(Boolean)),S=await fetchSigs(keys),regs=[];
+    for(const x of itens)for(const a of x.t){const sg=a.sig&&S[a.sig];a.img=sg?sg.img:'';a.ok=!!(a.hash&&sg&&(await sha256(hashBase(x.os,a,sg.img)))===a.hash);regs.push({tag:x.r.tag,os:x.os,...a})}
+    const docId=`PR-${m.replace('-','')}-${Date.now().toString(36).toUpperCase().slice(-5)}`,agora=agoraLocal();
+    const codigo=(await sha256(docId+'|'+regs.map(r=>r.hash||'-').join('|'))).slice(0,12).toUpperCase().replace(/(.{4})(?=.)/g,'$1-');
+    const base={mes:m,docId,codigo,geradoEm:brDT(agora),geradoPor:uid};
+    const porSetor=setores.map(g=>{const xs=itens.filter(x=>x.setor===g);return{setor:g,xs,eq:xs.length,t1:xs.filter(x=>x.nok===1&&!x.ok).length,t2:xs.filter(x=>x.nok===2&&!x.ok).length,ok:xs.filter(x=>x.ok).length,tres:xs.filter(x=>x.tres).map(x=>({tag:x.r.tag,os:x.os,desc:x.r.equip,tent:x.t}))}}).filter(s=>s.eq);
+    let pags=[];for(const s of porSetor){const o={...base,setor:s.setor,linhas:s.xs.map(x=>({tag:x.r.tag,os:x.os,pat:x.r.pat,serie:x.r.serie,desc:[x.r.equip,x.r.modelo,x.r.fab?'('+x.r.fab+')':''].filter(Boolean).join(' - '),tent:x.t}))};pags.push(...planilhaPaginas(o));pags.push(...auditoriaPaginas(o,regs.filter(r=>s.xs.some(x=>x.os===r.os))))}
+    if(qualidade)pags.unshift(resumoPagina(base,porSetor));
+    pags=pags.map((h,i)=>h.replace(/Página \d+ de [^<]+</,`Página ${i+1} de ${pags.length}<`));
+    const box=document.createElement('div');box.style.cssText='position:fixed;left:-20000px;top:0;width:1047px;background:#fff';document.body.appendChild(box);
+    const pdf=new jspdf.jsPDF('l','mm','a4');
+    for(let i=0;i<pags.length;i++){box.innerHTML='<style>'+PLAN_CSS+'.pl{width:1047px;height:718px}</style>'+pags[i];await Promise.all([...box.querySelectorAll('img')].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r})));
+      const cv=await html2canvas(box.querySelector('.pl'),{scale:2,backgroundColor:'#ffffff'});if(i)pdf.addPage();pdf.addImage(cv.toDataURL('image/jpeg',0.9),'JPEG',10,10,277,190)}
+    box.remove();
+    const D={docId,codigo,mes:m,setores:porSetor.map(s=>s.setor),qualidade:!!qualidade,em:agora,por:uid,regs:regs.map(r=>({os:r.os,id:r.id,hash:r.hash||'',ok:r.ok}))};CTL.set('DOC:'+docId,D);writeCtl('DOC:'+docId,D);
+    const bad=regs.filter(r=>!r.ok&&r.hash).length;
+    const nome=`${qualidade?'Dossie_Qualidade':'Planilha_Recolhimento'}_${mesLabel(m).replace('/','-')}${!qualidade&&setores.length===1?'_'+setores[0].replace(/[^A-Za-z0-9]+/g,'_'):''}.pdf`,blob=pdf.output('blob'),f=new File([blob],nome,{type:'application/pdf'});
+    if(bad)toast(`⚠ ${bad} assinatura(s) não conferem — veja o registro de auditoria no PDF`);
     if(navigator.canShare&&navigator.canShare({files:[f]})&&/Android|iPhone|iPad/i.test(navigator.userAgent)){try{await navigator.share({files:[f],title:nome});return}catch(e){}}
-    pdf.save(nome);toast('PDF baixado: '+nome)}catch(e){console.warn(e);toast('Não consegui gerar o PDF aqui. Use “Imprimir” e salve como PDF.')}}
+    pdf.save(nome);if(!bad)toast(`PDF gerado · código ${codigo}`)}catch(e){console.warn(e);toast('Não consegui gerar o PDF. Confira a internet e tente de novo.')}}
+$('oDoss').onclick=()=>{const m=$('oMes').value||mesAtual();gerarDoc([...new Set(recItens(m).map(x=>x.setor))].sort((a,b)=>a.localeCompare(b,'pt')),m,true)};
+/* verificar documento */
+$('oVer').onclick=()=>{const c=$('oCod').value.trim().toUpperCase().replace(/[^0-9A-F]/g,'').replace(/(.{4})(?=.)/g,'$1-');const D=[...CTL].filter(([k])=>k.startsWith('DOC:')).map(([,v])=>v).find(d=>d.codigo===c);
+  $('oVerR').innerHTML=c?(D?`<span style="color:var(--green)">✓ Documento <b>${esc(D.docId)}</b> registrado no sistema — ${esc(D.qualidade?'dossiê para a Qualidade':'planilha de '+D.setores.join(', '))}, ${esc(mesLabel(D.mes))}, gerado em ${esc(brDT(D.em))} por ${esc(D.por)}. ${D.regs.length} assinaturas, ${D.regs.filter(r=>r.ok).length} conferidas.</span>`:'<span style="color:var(--red)">✗ Código não encontrado: este documento não foi gerado por este sistema ou foi alterado.</span>'):''};
 
 /* ---------- minhas horas ---------- */
 let hPer='semana';
@@ -758,7 +775,7 @@ function openD(os){cur=os;const r=RELMAP.get(os)||{},c=ctl(os);$('dT').textConte
   const I=[['Equipamento',r.equip||c.equip],['Modelo',[r.modelo,r.fab].filter(Boolean).join(' · ')],['TAG',r.tag||c.tag],['Nº de série',r.serie],['Patrimônio',r.pat],['Setor',r.setor||c.setor],['Plano',r.plano],['Situação Neovero',r.sit||'Saiu do relatório'],['Abertura',r.abert],['Responsável',r.resp],['Pendências',r.pend],['Incluída em',br(r.inc)]].filter(x=>x[1]);
   $('dInfo').innerHTML=I.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
   $('dPrint').dataset.print=os;
-  {const T=c.tent||[];$('dOc').innerHTML=`<div class="f"><label>Ocorrências (não localizado / não liberado)</label>${T.map(a=>`<div class="sub" style="font-size:13px;margin:3px 0">📋 ${esc(brDT(a.em))} · <b>${esc(OCM[a.mot]||a.mot)}</b>${a.contato?' · informado por '+esc(a.contato):''}${a.obs?' · '+esc(a.obs):''} · ${esc(a.quem||'')}</div>`).join('')}${c.termo?`<div class="sub" style="font-size:13px">Termo ${esc(c.termo.n)} — ${c.termo.status==='assinado'?'assinado por '+esc(c.termo.assin?.nome||'')+' em '+esc(br(c.termo.assin?.data))+` <button class="ghost" data-opdf="${esc(c.termo.n)}" style="min-height:26px;font-size:12px;padding:0 8px">⬇ PDF</button>`:'gerado em '+esc(br(c.termo.em))+`, aguardando assinatura <button class="ghost" data-osig="${esc(c.termo.n)}" style="min-height:26px;font-size:12px;padding:0 8px">✍ Assinar</button>`}</div>`:''}<button class="ghost" data-oc="${esc(os)}" style="width:100%;justify-content:flex-start;margin-top:4px">📋 Registrar ocorrência</button></div>`}
+  {const m=mesAtual(),T=tentMes(os,m),H=(c.tent||[]).filter(a=>mesOf(a)!==m);$('dOc').innerHTML=`<div class="f"><label>Recolhimento — tentativas em ${esc(mesLabel(m))} (${T.length}/3)</label>${T.map(a=>`<div class="sub" style="font-size:13px;margin:3px 0">${a.n}/3 · ${esc(brDT(a.em))} · <b>${a.st}</b> · ✍ ${esc(a.nome||'')}${a.reg?' ('+esc(a.reg)+')':''} · téc. ${esc(a.tec||a.quem||'')}</div>`).join('')}${H.length?`<div class="sub" style="font-size:12px;opacity:.75">Meses anteriores: ${H.length} tentativa${H.length>1?'s':''}</div>`:''}${T.length<3&&!(T.length&&T[T.length-1].st==='OK')?`<button class="ghost" data-tt="${esc(os)}" style="width:100%;justify-content:flex-start;margin-top:4px">📋 Registrar tentativa ${T.length+1}/3 (NL / ND / OK) com assinatura</button>`:''}</div>`}
   {const sb=sibs(os,true);$('dSib').innerHTML=sb.length?`<div class="sibbox"><b>🔗 Mesmo equipamento (${esc(r.tag||'')}):</b>${sb.map(x=>{const rr=RELMAP.get(x);return`<div style="margin-top:6px"><span class="tg tp ${tipoK(rr)}">${TIPOS[tipoK(rr)].sh}</span> ${esc(TIPOS[tipoK(rr)].l)} · OS ${esc(x)} · ${esc(ST[stage(x)].l)} <button class="ghost" data-open="${esc(x)}" style="min-height:26px;font-size:12px;padding:0 8px">abrir</button></div>`}).join('')}</div>`:''}
   $('dCorr').innerHTML=c.corr?`<div class="dcorr"><b>⚠ Corretiva${c.corr.osn?' — OS '+esc(c.corr.osn):' — falta abrir OS no Neovero'}</b><br>${esc(c.corr.motivo)}<br><button class="ghost" style="margin-top:8px;min-height:30px" data-corr="${esc(os)}">Editar corretiva / copiar texto</button></div>`:`<button class="b-corr" style="margin-bottom:14px" data-corr="${esc(os)}">⚠ Precisa de corretiva</button>`;
   $('dPm').innerHTML=r.sit==='Pendente'?`<div class="f"><label>Motivo da pendência</label><button class="ghost" data-pm="${esc(os)}" style="width:100%;justify-content:flex-start">${pmOf(os)?'⏸ '+esc(PML[pmOf(os)]):'+ Informar motivo da pendência'}</button></div>`:'';
@@ -766,7 +783,7 @@ function openD(os){cur=os;const r=RELMAP.get(os)||{},c=ctl(os);$('dT').textConte
   $('dPor').textContent=c.em?`Última alteração: ${c.por||'alguém'} em ${br(c.em.slice(0,10))}`:'';$('dSave').disabled=!canWrite;$('drawer').classList.add('on')}
 const closeD=()=>{$('drawer').classList.remove('on');cur=null};
 $('dX').onclick=closeD;$('dCancel').onclick=closeD;$('drawer').onclick=e=>{if(e.target.id==='drawer')closeD()};
-addEventListener('keydown',e=>{if(e.key==='Escape'){closeD();closeC();closePm();closeFz();closePr();closeSb();closeOc();$('tm').classList.remove('on')}if(e.key==='Enter'&&e.target.matches('[data-pm]'))openPm([e.target.dataset.pm])});
+addEventListener('keydown',e=>{if(e.key==='Escape'){closeD();closeC();closePm();closeFz();closePr();closeSb();closeTt()}if(e.key==='Enter'&&e.target.matches('[data-pm]'))openPm([e.target.dataset.pm])});
 $('dLanc').onchange=()=>{$('dDlBox').classList.toggle('hide',!$('dLanc').checked);if($('dLanc').checked&&!$('dDl').value)$('dDl').value=today()};
 $('dSave').onclick=()=>{const os=cur,lanc=$('dLanc').checked,mn=parseTempo($('dMin').value);if(isNaN(mn)){toast('Tempo inválido. Use ex.: 30min, 1h, 1h30');return}closeD();apply([[os,{and:lanc?'Concluído':dAnd,exec:$('dExec').value,min:mn||0,exe:$('dExe').value,lanc,dlanc:lanc?($('dDl').value||today()):'',obs:$('dObs').value.trim()}]],`OS ${os} salva`)};
 
@@ -806,7 +823,7 @@ function rebuild(){}
 async function loadAll(){const {data:m}=await sb.from('rel_meta').select('data').eq('id',1).maybeSingle();META=m?m.data:null;
   let rows=[],from=0;for(;;){const {data,error}=await sb.from('os_rel').select('os,data').range(from,from+999);if(error)throw error;rows=rows.concat(data);if(data.length<1000)break;from+=1000}
   RELALL=rows.map(r=>r.data);RELMAP=new Map(RELALL.map(r=>[r.os,r]));REL=RELALL;buildSib();applyExt();
-  let cr=[];from=0;for(;;){const {data,error}=await sb.from('os_ctl').select('os,data').range(from,from+999);if(error)throw error;cr=cr.concat(data);if(data.length<1000)break;from+=1000}
+  let cr=[];from=0;for(;;){const {data,error}=await sb.from('os_ctl').select('os,data').not('os','like','SIG:%').range(from,from+999);if(error)throw error;cr=cr.concat(data);if(data.length<1000)break;from+=1000}
   const mp=new Map(cr.map(r=>[r.os,r.data]));for(const [os,n] of LOCAL){n?mp.set(os,n):mp.delete(os)}CTL=mp;render()}
 async function loadNames(){}
 function showLogin(msg){$('login').classList.add('on');$('lMsg').textContent=msg||''}
@@ -834,7 +851,7 @@ async function start(session){if(started)return;started=true;$('login').classLis
   $('stT').textContent='Carregando…';
   try{await loadEquipe();await loadAll()}catch(e){$('stT').textContent='Sem conexão com os dados';$('status').className='status alarm';return}
   const q=getQuem();if(q){uid=q;$('who').textContent=q}openQuem();
-  sb.channel('tec').on('postgres_changes',{event:'*',schema:'public',table:'os_ctl'},pl=>{const os=(pl.new&&pl.new.os)||(pl.old&&pl.old.os);if(!os||LOCAL.has(os))return;if(pl.eventType==='DELETE')CTL.delete(os);else CTL.set(os,pl.new.data);render()})
+  sb.channel('tec').on('postgres_changes',{event:'*',schema:'public',table:'os_ctl'},pl=>{const os=(pl.new&&pl.new.os)||(pl.old&&pl.old.os);if(String(os).startsWith('SIG:'))return;if(!os||LOCAL.has(os))return;if(pl.eventType==='DELETE')CTL.delete(os);else CTL.set(os,pl.new.data);render()})
     .on('postgres_changes',{event:'*',schema:'public',table:'rel_meta'},()=>loadAll())
     .subscribe();
   addEventListener('visibilitychange',()=>{if(!document.hidden)loadAll().catch(()=>{})})}
