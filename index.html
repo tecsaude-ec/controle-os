@@ -134,6 +134,7 @@ button.ghost{background:transparent;color:var(--ink)}button:disabled{opacity:.45
 .lote .x{background:transparent;color:#fff;border-color:#fff4}
 /* visão geral */
 .wrapseg{flex-wrap:wrap}.wrapseg button{flex:1 1 auto}
+.okp .kp{text-align:left;cursor:pointer;font:inherit;color:inherit;min-height:0}.okp .kp.on{outline:2px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--panel))}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:16px}
 .kp{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;padding:10px 12px}.kp small{display:block;color:var(--mute);font-size:12px}.kp b{display:block;font-size:26px;line-height:1.2}.kp span{font-size:12px;color:var(--mute)}
 :root{--c-nl:light-dark(#f47230,#e76624);--c-nd:light-dark(#6a4ce2,#9887ef);--c-ok:light-dark(#00b894,#00a888);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--s5:light-dark(#ee7fac,#e24d8b);--s6:light-dark(#008a17,#0aac23);--s7:light-dark(#6a4ce2,#9887ef)}
@@ -193,7 +194,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
     <a href="#geral" data-v="geral">Visão geral</a>
     <a href="#painel" data-v="painel">📊 Painel</a>
     <a href="#horas" data-v="horas">Minhas horas</a>
-    <a href="#ocorr" data-v="ocorr">Ocorrências</a>
+    <a href="#ocorr" data-v="ocorr">✍️ Assinaturas</a>
     <a href="#procs" data-v="procs">Procedimentos</a>
     <a href="#importar" data-v="importar">Importar relatório</a>
   </nav>
@@ -268,8 +269,10 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
   </section>
 
   <section id="v-ocorr" class="hide">
-    <p class="note">Planilha de recolhimento: até <b>3 tentativas por equipamento no mês</b> (NL não localizado · ND não disponível · OK disponibilizado), cada uma assinada na tela. Gere a planilha do setor ou o dossiê do mês para a Qualidade.</p>
-    <div class="bar"><select id="oMes" style="flex:0 1 130px"></select><div class="seg" id="oSt"></div><select id="oSetor"></select><button id="oDoss" style="background:#5b2d91;border-color:#5b2d91">📄 Dossiê do mês para a Qualidade (PDF)</button><button class="ghost" id="oXls">⬇ Exportar filtro (Excel)</button></div>
+    <p class="note">Tudo que foi assinado nas tentativas de recolhimento: até <b>3 por equipamento no mês</b> (NL não localizado · ND não disponível · OK disponibilizado). Pesquise, filtre, exporte ou gere o documento para a Qualidade.</p>
+    <div class="bar"><input id="oBusca" type="search" placeholder="🔍 IDEC/TAG, OS, nº série, patrimônio ou quem assinou" style="flex:2 1 260px"><select id="oMes" style="flex:0 1 150px"></select><select id="oSetor" style="flex:1 1 170px"></select><select id="oEquip" style="flex:1 1 170px"></select><button class="ghost" id="oLimpa">Limpar filtros</button></div>
+    <div class="kpis okp" id="oSt"></div>
+    <div class="bar"><button id="oDoss" style="background:#5b2d91;border-color:#5b2d91">📄 Dossiê do mês para a Qualidade (PDF)</button><button class="ghost" id="oXls">⬇ Exportar o que está na tela (Excel)</button><span class="note" id="oRes" style="margin:0"></span></div>
     <div id="oLista"></div>
     <div class="card" style="margin-top:16px"><h2>Verificar documento</h2><p class="note">Digite o código de verificação impresso no rodapé do PDF para confirmar que ele foi gerado por este sistema.</p><div class="acts" style="justify-content:flex-start;flex-wrap:nowrap"><input id="oCod" placeholder="Ex.: 7F3A-91C2-0B4E" style="max-width:220px"><button class="ghost" id="oVer">Verificar</button></div><p id="oVerR" style="margin:8px 0 0;font-size:14px"></p></div>
   </section>
@@ -732,19 +735,32 @@ $('ttOk').onclick=async()=>{const nome=$('ttNome').value.trim(),reg=$('ttReg').v
   catch(e){toast('Não consegui salvar a assinatura. Confira a internet e tente de novo.')}finally{$('ttOk').disabled=false}};
 /* aba Ocorrências: planilha do mês */
 let oSt='todas';
+const fold=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 function recItens(m){const out=[];for(const r of RELALL){const t=tentMes(r.os,m);if(!t.length)continue;const last=t[t.length-1],nok=t.filter(a=>a.st!=='OK').length;
-    out.push({os:r.os,r,t,setor:r.setor||'(sem setor)',ok:last.st==='OK',nok,tres:nok>=3&&last.st!=='OK',res:['feita','lancada'].includes(stage(r.os))})}return out}
+    out.push({os:r.os,r,t,m,setor:r.setor||'(sem setor)',ok:last.st==='OK',last:last.st,nok,tres:nok>=3&&last.st!=='OK',res:['feita','lancada'].includes(stage(r.os))})}return out}
 function mesesDisp(){const s=new Set([mesAtual()]);for(const c of CTL.values())for(const a of (c.tent||[]))s.add(mesOf(a));return[...s].filter(Boolean).sort().reverse()}
-function renderOcorr(){const ms=mesesDisp(),om=$('oMes'),m=ms.includes(om.value)?om.value:ms[0];om.innerHTML=ms.map(x=>`<option value="${x}"${x===m?' selected':''}>${esc(mesLabel(x))}</option>`).join('');
-  const all=recItens(m),se=$('oSetor').value;
-  const cnt={todas:all.length,t1:all.filter(x=>x.nok===1&&!x.ok).length,t2:all.filter(x=>x.nok===2&&!x.ok).length,tres:all.filter(x=>x.tres).length,ok:all.filter(x=>x.ok).length};
-  $('oSt').innerHTML=[['todas','Todas'],['t1','1 tentativa'],['t2','2 tentativas'],['tres','3/3 — respaldo completo'],['ok','Disponibilizados (OK)']].map(([v,l])=>`<button data-ost="${v}" class="${oSt===v?'on':''}">${l}<b>${cnt[v]}</b></button>`).join('');
-  const sets=[...new Set(all.map(x=>x.setor))].sort((a,b)=>a.localeCompare(b,'pt'));$('oSetor').innerHTML='<option value="">Todos os setores</option>'+sets.map(x=>`<option${x===se?' selected':''}>${esc(x)}</option>`).join('');
-  const L=all.filter(x=>(!se||x.setor===se)&&(oSt==='todas'||oSt==='t1'&&x.nok===1&&!x.ok||oSt==='t2'&&x.nok===2&&!x.ok||oSt==='tres'&&x.tres||oSt==='ok'&&x.ok));
-  $('oDoss').disabled=!all.length;
-  if(!L.length){$('oLista').innerHTML=`<div class="empty">${all.length?'Nada nesse filtro.':'Nenhuma tentativa registrada em '+esc(mesLabel(m))+'. Na OS (⋯) ou em lote, use “📋 Tentativa NL/ND/OK”.'}</div>`;return}
+const OST=[['todas','Com tentativa','equipamentos','var(--brand)'],['nl','Não localizados','ainda NL (último status)','var(--c-nl)'],['nd','Não disponibilizados','ainda ND (último status)','var(--c-nd)'],['tres','3/3 — respaldo completo','prontos para a Qualidade','var(--red)'],['ok','Disponibilizados','OK após tentativa','var(--c-ok)']];
+const oStOk=(x,k)=>k==='todas'||k==='nl'&&!x.ok&&x.last==='NL'||k==='nd'&&!x.ok&&x.last==='ND'||k==='tres'&&x.tres||k==='ok'&&x.ok;
+function oFiltro(){const ms=mesesDisp(),om=$('oMes');const m=om.value==='*'||ms.includes(om.value)?om.value:ms[0];
+  const base=m==='*'?ms.flatMap(x=>recItens(x)):recItens(m);
+  const se=$('oSetor').value,eq=$('oEquip').value,q=fold($('oBusca').value.trim()),qn=norm($('oBusca').value);
+  const hit=x=>!q||[x.r.tag,x.os,x.r.serie,x.r.pat,x.r.equip,x.r.modelo,x.setor,...x.t.flatMap(a=>[a.nome,a.reg,a.tec])].some(v=>fold(v).includes(q))||(qn&&[x.r.tag,x.os,x.r.serie,x.r.pat].some(v=>norm(v).includes(qn)));
+  const F=base.filter(x=>(!se||x.setor===se)&&(!eq||x.r.equip===eq)&&hit(x));
+  return{ms,m,base,F,L:F.filter(x=>oStOk(x,oSt)),se,eq}}
+function renderOcorr(){const{ms,m,base,F,L,se,eq}=oFiltro();
+  $('oMes').innerHTML=ms.map(x=>`<option value="${x}"${x===m?' selected':''}>${esc(mesLabel(x))}</option>`).join('')+`<option value="*"${m==='*'?' selected':''}>Todos os meses</option>`;
+  const sets=[...new Set(base.map(x=>x.setor))].sort((a,b)=>a.localeCompare(b,'pt'));$('oSetor').innerHTML='<option value="">Todos os setores</option>'+sets.map(x=>`<option${x===se?' selected':''}>${esc(x)}</option>`).join('');
+  const eqs=[...new Set(base.filter(x=>!se||x.setor===se).map(x=>x.r.equip).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));$('oEquip').innerHTML='<option value="">Todos os equipamentos</option>'+eqs.map(x=>`<option${x===eq?' selected':''}>${esc(x)}</option>`).join('');
+  const per=m==='*'?'em todos os meses':'em '+mesLabel(m);
+  $('oSt').innerHTML=OST.map(([k,l,sub,c])=>`<button class="kp${oSt===k?' on':''}" data-ost="${k}" style="--c:${c}"><small>${l}</small><b>${F.filter(x=>oStOk(x,k)).length}</b><span>${sub}</span></button>`).join('');
+  $('oDoss').disabled=m==='*'||!base.length;$('oDoss').title=m==='*'?'Escolha um mês para gerar o dossiê':'';
+  const filtrado=se||eq||$('oBusca').value.trim()||oSt!=='todas';
+  $('oRes').textContent=`${L.length} equipamento${L.length===1?'':'s'} ${per}${filtrado?' com esses filtros':''}`;
+  if(!L.length){$('oLista').innerHTML=`<div class="empty">${base.length?'Nada encontrado com esses filtros.':'Nenhuma tentativa registrada '+esc(per)+'. Na OS (⋯) ou em lote, use “📋 Tentativa NL/ND/OK”.'}</div>`;return}
   const G=new Map();for(const x of L)(G.get(x.setor)||G.set(x.setor,[]).get(x.setor)).push(x);
-  $('oLista').innerHTML=[...G].map(([g,xs])=>`<div class="grp open"><div class="gh" style="cursor:default;grid-template-columns:1fr auto"><div><h3>${esc(g)}</h3><div class="meta">${xs.length} equipamento${xs.length>1?'s':''} · ${xs.filter(x=>x.tres).length} com 3/3 · ${xs.filter(x=>x.ok).length} disponibilizados</div></div><div class="acts"><button data-oplan="${esc(g)}" style="background:#5b2d91;border-color:#5b2d91">⬇ Planilha ${esc(mesLabel(m))} (PDF)</button></div></div><div class="rows">${xs.map(({os,r,t,ok,tres,res})=>`<div class="os" style="--c:${ok?'var(--green)':tres?'var(--red)':'#5b2d91'}"><span></span><div class="t" data-open="${esc(os)}"><span class="tagid">${esc(r.tag||'—')}</span><b>${esc(r.equip||'')}</b><span class="tags">${tipoTag(r)}${tres?'<span class="tg r">3/3 — respaldo completo</span>':ok?'<span class="tg g">Disponibilizado</span>':`<span class="tg pm">${t.length}/3</span>`}${res?'<span class="tg g">OS feita</span>':''}</span><div class="l2">OS ${esc(os)} · série ${esc(r.serie||'—')}</div>${t.map(a=>`<div class="obs">${a.n}/3 · ${esc(brDT(a.em))} · <b>${a.st}</b> · ✍ ${a.hash?esc(a.nome||''):'<i>sem assinatura</i>'}${a.reg?' ('+esc(a.reg)+')':''} · téc. ${esc(a.tec||a.quem||'')}</div>`).join('')}</div><div class="acts">${!ok&&t.length<3?`<button class="b-go" data-tt="${esc(os)}">+ Tentativa ${t.length+1}/3</button>`:''}</div></div>`).join('')}</div></div>`).join('')}
+  $('oLista').innerHTML=[...G].map(([g,xs])=>`<div class="grp open"><div class="gh" style="cursor:default;grid-template-columns:1fr auto"><div><h3>${esc(g)}</h3><div class="meta">${xs.length} registro${xs.length>1?'s':''} · ${xs.filter(x=>!x.ok&&x.last==='NL').length} NL · ${xs.filter(x=>!x.ok&&x.last==='ND').length} ND · ${xs.filter(x=>x.tres).length} com 3/3 · ${xs.filter(x=>x.ok).length} disponibilizados</div></div><div class="acts">${m==='*'?'':`<button data-oplan="${esc(g)}" style="background:#5b2d91;border-color:#5b2d91">⬇ Planilha ${esc(mesLabel(m))} (PDF)</button>`}</div></div><div class="rows">${xs.map(({os,r,t,ok,tres,res,last,m:mm})=>`<div class="os" style="--c:${ok?'var(--green)':tres?'var(--red)':last==='NL'?'var(--c-nl)':'var(--c-nd)'}"><span></span><div class="t" data-open="${esc(os)}"><span class="tagid">${esc(r.tag||'—')}</span><b>${esc(r.equip||'')}</b><span class="tags">${tipoTag(r)}${tres?'<span class="tg r">3/3 — respaldo completo</span>':ok?'<span class="tg g">Disponibilizado</span>':`<span class="tg pm">${last==='NL'?'Não localizado':'Não disponível'} · ${t.length}/3</span>`}${res?'<span class="tg g">OS feita</span>':''}</span><div class="l2">${m==='*'?'<b>'+esc(mesLabel(mm))+'</b> · ':''}OS ${esc(os)} · série ${esc(r.serie||'—')}${r.pat?' · pat. '+esc(r.pat):''}</div>${t.map(a=>`<div class="obs">${a.n}/3 · ${esc(brDT(a.em))} · <b>${a.st}</b> · ✍ ${a.hash?esc(a.nome||''):'<i>sem assinatura</i>'}${a.reg?' ('+esc(a.reg)+')':''} · téc. ${esc(a.tec||a.quem||'')}</div>`).join('')}</div><div class="acts">${!ok&&t.length<3&&mm===mesAtual()?`<button class="b-go" data-tt="${esc(os)}">+ Tentativa ${t.length+1}/3</button>`:''}</div></div>`).join('')}</div></div>`).join('')}
+$('oEquip').onchange=renderOcorr;{let tb;$('oBusca').oninput=()=>{clearTimeout(tb);tb=setTimeout(renderOcorr,200)}}
+$('oLimpa').onclick=()=>{$('oBusca').value='';$('oSetor').value='';$('oEquip').value='';oSt='todas';renderOcorr()};
 $('oSetor').onchange=renderOcorr;$('oMes').onchange=renderOcorr;
 /* ---------- painel (dashboard) e exportações ---------- */
 let pTipo='',pMan='int',pRankAll=false;
@@ -787,16 +803,16 @@ const STL={NL:'NL · Não localizado',ND:'ND · Não disponível',OK:'OK · Disp
 function xSheet(rows,cols){const ws=XLSX.utils.aoa_to_sheet([cols.map(c=>c[0]),...rows.map(r=>cols.map(c=>{const v=c[1](r);return v==null?'':v}))]);ws['!cols']=cols.map(c=>({wch:c[2]||14}));if(rows.length)ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:rows.length,c:cols.length-1}})};return ws}
 const tentTxt=(os,m)=>tentMes(os,m).map(a=>`${a.n}/3 ${a.st} ${brDT(a.em)}${a.nome?' – '+a.nome:''}`).join(' | ');
 const situacaoMes=t=>{if(!t.length)return'';const nok=t.filter(a=>a.st!=='OK').length;return t[t.length-1].st==='OK'?'Disponibilizado':nok>=3?'3/3 – respaldo completo':nok+'/3 sem sucesso'};
-function tentRows(itens,m){const out=[];for(const x of itens)for(const a of x.t)out.push({x,a,m});return out}
+function tentRows(itens,m){const out=[];for(const x of itens)for(const a of x.t)out.push({x,a,m:x.m||m});return out}
 const TENT_COLS=[['Mês',o=>mesLabel(o.m),8],['Setor',o=>o.x.setor,24],['IDEC / TAG',o=>o.x.r.tag,13],['OS',o=>o.x.os,12],['Tipo',o=>TIPOS[tipoK(o.x.r)].l,12],['Equipamento',o=>o.x.r.equip,28],['Modelo',o=>[o.x.r.modelo,o.x.r.fab].filter(Boolean).join(' · '),22],['Nº série',o=>o.x.r.serie,16],['Patrimônio',o=>o.x.r.pat,11],['Tentativa',o=>o.a.n+'/3',9],['Status',o=>STL[o.a.st]||o.a.st,22],['Data/hora',o=>brDT(o.a.em),16],['Assinado por',o=>o.a.nome,24],['Registro (COREN/matrícula)',o=>o.a.reg,20],['Técnico',o=>o.a.tec||o.a.quem,14],['Assinatura',o=>o.a.hash?'Sim – gravada':'Não',13],['Impressão SHA-256',o=>o.a.hash,66],['Situação no mês',o=>situacaoMes(o.x.t),22],['OS concluída',o=>o.x.res?'Sim':'Não',11]];
 function salvarXlsx(wb,nome){XLSX.writeFile(wb,nome);toast('Planilha gerada: '+nome)}
 function exportTent(){if(typeof XLSX==='undefined'){toast('O gerador de Excel não carregou. Recarregue a página.');return}
-  const m=$('oMes').value||mesAtual(),se=$('oSetor').value,L=recItens(m).filter(x=>(!se||x.setor===se)&&(oSt==='todas'||oSt==='t1'&&x.nok===1&&!x.ok||oSt==='t2'&&x.nok===2&&!x.ok||oSt==='tres'&&x.tres||oSt==='ok'&&x.ok));
+  const{m,L,se}=oFiltro();
   if(!L.length){toast('Nada nesse filtro para exportar');return}
   const wb=XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb,xSheet(L,[['Setor',x=>x.setor,24],['IDEC / TAG',x=>x.r.tag,13],['OS',x=>x.os,12],['Equipamento',x=>x.r.equip,28],['Nº série',x=>x.r.serie,16],['Patrimônio',x=>x.r.pat,11],['Tentativas',x=>x.t.length,10],['NL',x=>x.t.filter(a=>a.st==='NL').length,5],['ND',x=>x.t.filter(a=>a.st==='ND').length,5],['Situação no mês',x=>situacaoMes(x.t),22],['Histórico',x=>tentTxt(x.os,m),80],['OS concluída',x=>x.res?'Sim':'Não',11]]),'Equipamentos');
+  XLSX.utils.book_append_sheet(wb,xSheet(L,[['Mês',x=>mesLabel(x.m),8],['Setor',x=>x.setor,24],['IDEC / TAG',x=>x.r.tag,13],['OS',x=>x.os,12],['Equipamento',x=>x.r.equip,28],['Nº série',x=>x.r.serie,16],['Patrimônio',x=>x.r.pat,11],['Tentativas',x=>x.t.length,10],['NL',x=>x.t.filter(a=>a.st==='NL').length,5],['ND',x=>x.t.filter(a=>a.st==='ND').length,5],['Situação no mês',x=>situacaoMes(x.t),22],['Histórico',x=>tentTxt(x.os,x.m),80],['OS concluída',x=>x.res?'Sim':'Não',11]]),'Equipamentos');
   XLSX.utils.book_append_sheet(wb,xSheet(tentRows(L,m),TENT_COLS),'Tentativas assinadas');
-  salvarXlsx(wb,`Tentativas_${mesLabel(m).replace('/','-')}${se?'_'+se.replace(/[^\wÀ-ú]+/g,'-'):''}${oSt!=='todas'?'_'+oSt:''}.xlsx`)}
+  salvarXlsx(wb,`Assinaturas_${m==='*'?'todos-os-meses':mesLabel(m).replace('/','-')}${se?'_'+se.replace(/[^\wÀ-ú]+/g,'-'):''}${oSt!=='todas'?'_'+oSt:''}.xlsx`)}
 function exportRel(){if(typeof XLSX==='undefined'){toast('O gerador de Excel não carregou. Recarregue a página.');return}
   const m=$('pMes').value||mesAtual(),B=pBase(),S=pStats(B,m).sort((a,b)=>b.falta-a.falta),done=B.filter(r=>!pendente(r.os)),F=B.filter(r=>pendente(r.os));
   const tl=pTipo?TIPOS[pTipo].l:'Todos os tipos',ml={int:'Internas',ext:'Externas',todas:'Internas e externas'}[pMan],pmL=Object.fromEntries(PM.map(p=>[p[0],p[1]]));
