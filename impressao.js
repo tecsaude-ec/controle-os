@@ -206,6 +206,36 @@ ${apos.length ? `<h2>Localizados / disponibilizados após o respaldo (3+ tentati
 ${rodPlan(o, 1, pTot)}</section>`;
   };
 
+  // ---------- fechamento mensal (levantamento + plano de ação) ----------
+  window.FECH_CSS = `.pl.fe td{height:auto;padding:.9mm 1.2mm;font-size:7pt;vertical-align:top}.pl.fe h2{font:700 9.5pt Arial,sans-serif;margin:2.2mm 0 1mm}.pl.fe p{font-size:7.3pt;margin:.8mm 0}
+.pl.fe .kp{display:grid;grid-template-columns:repeat(6,1fr);gap:1.5mm;margin:1.5mm 0}.pl.fe .kp div{border:1px solid #333;padding:1mm 1.5mm}.pl.fe .kp small{display:block;font-size:6.3pt;color:#444}.pl.fe .kp b{font-size:12pt}
+.pl.fe .ass{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8mm;margin-top:6mm;font-size:7pt;text-align:center}.pl.fe .ass div{border-top:1px solid #333;padding-top:1mm}`;
+  const cabFech = (o, logo) => `<div class="hd"><div class="lg"><img src="${logo || 'logo.png'}" alt="TECSAÚDE"><span>Engenharia Clínica</span></div><div class="tt">FECHAMENTO MENSAL — LEVANTAMENTO DE PENDÊNCIAS<br>E PLANO DE AÇÃO PARA O PRÓXIMO MÊS</div><div class="lgd"><b>Referência:</b>&nbsp;${esc(mesLabel(o.mes))}<br><b>Plano para:</b>&nbsp;${esc(mesLabel(o.prox))}<br><b>Escopo:</b>&nbsp;${esc(o.man)}</div></div>
+<div class="meta"><div><small>Unidade</small><b>UNIMED VITÓRIA</b></div><div><small>Situação do levantamento</small><b style="font-size:8pt">${esc(o.fechado)}</b></div><div><small>Pendências</small><b>${o.tot.n}</b></div></div>`;
+  const rodFech = (o, p) => `<div class="rod"><span>Fechamento ${esc(mesLabel(o.mes))} · TECSAÚDE Engenharia Clínica</span><span>Gerado em ${esc(o.geradoEm)} por ${esc(o.geradoPor || '')}</span><span>Página ${p} de ?</span></div>`;
+  const dBr = s => s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : '';
+  window.fechamentoPaginas = function (o, logo) {
+    const pags = [], linha = x => `<tr><td><b>${esc(x.nome)}</b></td><td class="c">${x.n}</td><td>${esc(x.acao || '')}</td><td>${esc(x.resp || '')}</td><td class="c">${esc(dBr(x.prazo))}</td><td class="c">${esc(x.st || '')}</td></tr>`;
+    const thp = '<colgroup><col style="width:46mm"><col style="width:15mm"><col><col style="width:32mm"><col style="width:19mm"><col style="width:22mm"></colgroup><tr><th>MOTIVO / SETOR</th><th>QTD.</th><th>AÇÃO</th><th>RESPONSÁVEL</th><th>PRAZO</th><th>STATUS</th></tr>';
+    const t = o.tot;
+    pags.push(`<section class="pl fe">${cabFech(o, logo)}
+<div class="kp"><div><small>Pendentes</small><b>${t.n}</b></div><div><small>Não localizados (NL)</small><b>${t.nl}</b></div><div><small>Não disponibilizados (ND)</small><b>${t.nd}</b></div><div><small>3+ tentativas sem sucesso</small><b>${t.tres}</b></div><div><small>Sem nenhuma tentativa</small><b>${t.sem}</b></div><div><small>Setores com pendência</small><b>${t.setores}</b></div></div>
+<h2>PLANO DE AÇÃO POR MOTIVO DA PENDÊNCIA</h2><table>${thp}${o.mot.map(linha).join('') || '<tr><td colspan="6" class="c">Nenhuma pendência.</td></tr>'}</table>
+${o.set.length ? `<h2>SETORES PRIORITÁRIOS</h2><table>${thp}${o.set.slice(0, 6).map(x => linha({ ...x, nome: x.nome + (x.nl || x.nd ? ` (${[x.nl ? x.nl + ' NL' : '', x.nd ? x.nd + ' ND' : ''].filter(Boolean).join(' · ')})` : '') })).join('')}</table>` : ''}
+${o.meta || o.obs ? `<h2>META E AÇÕES GERAIS</h2>${o.meta ? `<p><b>Meta para ${esc(mesLabel(o.prox))}:</b> ${esc(o.meta)}</p>` : ''}${o.obs ? `<p>${esc(o.obs).replace(/\n/g, '<br>')}</p>` : ''}` : ''}
+<div class="ass"><div>Elaborado por (Engenharia Clínica)</div><div>Responsável técnico</div><div>Ciente — Qualidade</div></div>
+${rodFech(o, 1)}</section>`);
+    const POR = 14, I = o.itens.slice().sort((a, b) => a.setor.localeCompare(b.setor, 'pt') || a.tag.localeCompare(b.tag));
+    for (let i = 0; i < I.length; i += POR) {
+      pags.push(`<section class="pl fe">${cabFech(o, logo)}<h2>LEVANTAMENTO DAS PENDÊNCIAS${I.length > POR ? ` (${i + 1}–${Math.min(i + POR, I.length)} de ${I.length})` : ''}</h2>
+<table><colgroup><col style="width:30mm"><col style="width:17mm"><col style="width:17mm"><col style="width:44mm"><col style="width:17mm"><col style="width:20mm"><col style="width:27mm"><col style="width:34mm"><col></colgroup>
+<tr><th>SETOR</th><th>IDEC</th><th>OS</th><th>EQUIPAMENTO</th><th>TIPO</th><th>ETAPA</th><th>MOTIVO</th><th>TENTATIVAS NO MÊS</th><th>AÇÃO PLANEJADA</th></tr>
+${I.slice(i, i + POR).map(x => `<tr><td>${esc(x.setor)}</td><td class="c"><b>${esc(x.tag)}</b></td><td class="c">${esc(x.os)}</td><td>${esc(x.equip)}${x.serie ? `<br><span style="color:#555">série ${esc(x.serie)}</span>` : ''}</td><td class="c">${esc(x.tipoNome)}</td><td class="c">${esc(x.etapaNome)}</td><td>${esc(x.motNome)}</td><td style="font-size:6.4pt">${esc(x.tent || 'Nenhuma')}</td><td style="font-size:6.4pt">${esc(x.acao || '')}</td></tr>`).join('')}</table>
+${rodFech(o, pags.length + 1)}</section>`);
+    }
+    return pags;
+  };
+
   window.procPara = function (equip) {
     const e = String(equip || '').toUpperCase();
     return (window.PROCEDIMENTOS || []).find(p => p.tipo === 'cal' && p.match.some(m => e.includes(m))) || null;

@@ -144,6 +144,35 @@ button.ghost{background:transparent;color:var(--ink)}button:disabled{opacity:.45
 .hb{display:grid;gap:7px}.hr{display:grid;grid-template-columns:minmax(90px,36%) 1fr auto;gap:10px;align-items:center;font-size:13px}.hr.click{cursor:pointer}.hr.click:hover .hl{text-decoration:underline}.hl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ht{height:16px;display:block}.hf{display:flex;gap:2px;height:100%;min-width:3px}.hf span{border-radius:0}.hf span:last-child{border-radius:0 4px 4px 0}.hv{font-size:13px;white-space:nowrap}
 .vb{display:flex;gap:10px;align-items:flex-end;height:200px;border-bottom:1px solid var(--line);padding-top:6px}.vg{flex:1;display:flex;flex-direction:column;height:100%;min-width:0}.vbars{flex:1;display:flex;gap:2px;align-items:flex-end;justify-content:center}.vbar{flex:0 1 22px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}.vbar span{width:100%;border-radius:4px 4px 0 0;min-height:0}.vbar small{font-size:11px;color:var(--mute)}.vg>b{font-size:12px;text-align:center;padding:6px 0 0;color:var(--mute);font-weight:600;position:relative;top:22px;margin-top:-16px}
 .vb{margin-bottom:24px}
+.mob,.bnav{display:none}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--navy);padding:4px 4px calc(4px + env(safe-area-inset-bottom));justify-content:space-around;border-top:1px solid #ffffff26;box-shadow:0 -6px 20px #0003}
+.bnav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;color:#fff;opacity:.72;text-decoration:none;font-size:10.5px;font-weight:600;padding:5px 2px;border-radius:9px;min-width:0}
+.bnav a i{font-style:normal;font-size:19px;line-height:1.15}nav.bnav a.on{opacity:1;background:#ffffff26;color:#fff}
+#nav a.alert::after,.bnav a.alert i::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-left:4px;vertical-align:top;box-shadow:0 0 0 2px var(--navy)}
+.modal.sheet{align-items:flex-end;padding:0}.modal.sheet>div{border-radius:16px 16px 0 0;width:100%;max-width:520px;border-top:0;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+.mlist{display:grid;gap:6px}.mlist a,.mlist button{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);background:var(--soft);border:0;border-radius:10px;padding:13px 14px;font:600 15px Inter,sans-serif;min-height:48px;justify-content:flex-start}.mlist .ghost{justify-content:center;background:transparent;border:1px solid var(--line)}
+.fhst{border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px;border:1px solid var(--line)}.fhst.prev{background:light-dark(#fff7e0,#3a2e10)}.fhst.ok{background:light-dark(#e6f6ec,#123222)}
+.fhh{font-size:14px;margin:14px 0 8px;color:var(--mute)}.pag{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.pa{background:var(--soft);border-radius:10px;padding:10px;display:grid;gap:6px}.pah{display:flex;justify-content:space-between;gap:8px;font-size:14px}.pah span{color:var(--mute);font-size:12px;white-space:nowrap}
+.pa textarea{width:100%;resize:vertical;font:inherit}.par{display:grid;grid-template-columns:1fr auto auto;gap:6px}
+.fhg{border-top:1px solid var(--line)}.fhg summary{display:flex;justify-content:space-between;gap:10px;padding:10px 2px;cursor:pointer;list-style:none}.fhg summary span{color:var(--mute);font-size:12px;white-space:nowrap}.fhg summary::-webkit-details-marker{display:none}
+.fhi{padding:8px 10px;border-left:4px solid var(--gray);background:var(--soft);border-radius:6px;margin:0 0 6px;cursor:pointer;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.fhi .l2{flex-basis:100%;font-size:12px;color:var(--mute)}
+@media(max-width:700px){
+#nav,header .acct{display:none}.bnav{display:flex}.mob{display:inline-flex}
+header{padding:8px 0 0;border-bottom-width:3px}header .wrap{flex-wrap:nowrap;align-items:center;padding-bottom:8px}
+.brand{gap:10px;flex-wrap:nowrap}.logo{margin:0;padding:4px 7px;flex:none}.logo img{height:20px}header h1{font-size:16px}
+header small{margin:1px 0 0;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status{padding:7px 0}.status .wrap{flex-wrap:nowrap;gap:10px}.status b{font-size:14.5px}.status p{font-size:11.5px;margin-top:2px}.status button{min-height:32px;font-size:12px;padding:0 10px;flex:none;max-width:38%;white-space:normal;line-height:1.15}
+main{padding:12px 0 24px}body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+.lote{bottom:calc(68px + env(safe-area-inset-bottom))}body .toast{bottom:calc(74px + env(safe-area-inset-bottom))}.bar>button.fcorr,#fMais{display:inline-flex;align-items:center;justify-content:center;min-height:40px}
+input,select,textarea{font-size:16px!important}
+.hm{display:none}.seg{overflow-x:auto;flex-wrap:nowrap!important;scrollbar-width:none}.seg::-webkit-scrollbar{display:none}.seg button{flex:1 0 auto!important;min-width:max-content}#fMais{justify-content:center;align-items:center}
+#bar2,.mfilt{display:none!important}body.showf #bar2{display:flex!important}body.showf .mfilt{display:inline-flex!important}
+.pipe{padding:10px;margin-bottom:12px}.pipe .track{margin-bottom:10px}.step{padding:6px 8px}.step strong{font-size:22px}
+.card{padding:13px;margin-bottom:12px}.kpis{grid-template-columns:1fr 1fr;gap:6px}.kp{padding:8px 10px}.kp b{font-size:22px}
+.bar{gap:6px}.bar>button{flex:1 1 auto;white-space:normal;line-height:1.2}.par{grid-template-columns:1fr 1fr}.par input:first-child{grid-column:1/-1}.pag{grid-template-columns:1fr}
+.modal>div{max-height:88vh}
+}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px}
 table{width:100%;border-collapse:collapse;font-size:12px}
@@ -169,7 +198,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
 .toast.on{display:flex}.toast button{min-height:30px;background:var(--bg);color:var(--ink);font-size:12px}
 .hide{display:none!important}.scroll{overflow-x:auto}
 @media(max-width:700px){.steps{grid-template-columns:1fr 1fr}.os{grid-template-columns:auto minmax(0,1fr)}.os .acts{grid-column:2;justify-content:flex-start}.bar select{flex:1 1 45%}.seg{width:100%}.seg button{flex:1;padding:0 6px}}
-@media(max-width:600px){table{font-size:11px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);white-space:normal}.stack td:empty{display:none}}
+@media(max-width:600px){table{font-size:11px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);white-space:normal}.stack td:empty{display:none}.stack tr{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}.stack td{padding-inline-start:6.4em}.stack td::before{width:6em;margin-inline-start:-6.4em}.stack td:first-child{grid-column:1/-1;padding-inline-start:0;font-weight:700;font-size:12.5px}.stack td:first-child::before{display:none}}
 @media(prefers-reduced-motion:no-preference){.os.flash{animation:fl .8s ease-out}}
 .imp{background:var(--soft);border-radius:10px;padding:12px;border-top:5px solid var(--c)}.imp h3{font-size:16px}.imp p{margin:4px 0 8px;font-size:13px;color:var(--mute)}.imp .drop{padding:14px}
 .sigw{border:1px dashed var(--line);border-radius:8px;background:#fff;position:relative}
@@ -188,13 +217,14 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
 </head>
 <body>
 <header><div class="wrap">
-  <div class="brand"><span class="logo"><img src="logo.png" alt="TECSAÚDE"></span><div><h1>Controle de OS · Engenharia Clínica</h1><small><span id="sub">Carregando…</span></small></div></div>
+  <div class="brand"><span class="logo"><img src="logo.png" alt="TECSAÚDE"></span><div><h1>Controle de OS<span class="hm"> · Engenharia Clínica</span></h1><small><span id="sub">Carregando…</span></small></div></div>
   <nav id="nav">
     <a href="#registrar" data-v="registrar">Registrar</a>
     <a href="#geral" data-v="geral">Visão geral</a>
     <a href="#painel" data-v="painel">📊 Painel</a>
     <a href="#horas" data-v="horas">Minhas horas</a>
     <a href="#ocorr" data-v="ocorr">✍️ Assinaturas</a>
+    <a href="#fech" data-v="fech">📅 Fechamento</a>
     <a href="#procs" data-v="procs">Procedimentos</a>
     <a href="#importar" data-v="importar">Importar relatório</a>
   </nav>
@@ -213,10 +243,11 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
       <input id="fBusca" type="search" placeholder="🔎 TAG / IDEC (ex.: UTIN0265) — pode colar várias" autocomplete="off" enterkeyhint="search">
       <select id="fEquip"></select>
       <select id="fSetor"></select>
-      <button class="fcorr" id="fCorr">⚠ Corretivas</button>
-      <button class="fcorr" id="fTent" style="color:#5b2d91">📋 NL/ND no mês</button>
+      <button class="ghost mob" id="fMais">⚙ Mais filtros</button>
+      <button class="fcorr mfilt" id="fCorr">⚠ Corretivas</button>
+      <button class="fcorr mfilt" id="fTent" style="color:#5b2d91">📋 NL/ND no mês</button>
     </div>
-    <div class="bar">
+    <div class="bar" id="bar2">
       <div class="seg" id="segTipo"></div>
       <button class="fcorr" id="fMulti" style="color:#c2410c">🔗 Mesmo equipamento</button>
       <div class="seg" id="segMan"></div>
@@ -238,7 +269,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
   </section>
 
   <section id="v-painel" class="hide">
-    <div class="bar"><div class="seg wrapseg" id="pTipo"></div><div class="seg" id="pMan"></div><select id="pMes" style="flex:0 1 190px"></select><button id="pXls" class="b-lanc">⬇ Relatório Excel (feitos, faltantes, setores, tentativas)</button></div>
+    <div class="bar"><div class="seg wrapseg" id="pTipo"></div><div class="seg" id="pMan"></div><select id="pMes" style="flex:0 1 190px"></select><button id="pXls" class="b-lanc" title="Feitos, faltantes, por setor e tentativas">⬇ Relatório Excel</button></div>
     <div class="kpis" id="pKpi"></div>
     <div class="two">
       <div class="card"><h2>Andamento das OS</h2><div id="pAnd"></div></div>
@@ -275,6 +306,19 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
     <div class="bar"><button id="oDoss" style="background:#5b2d91;border-color:#5b2d91">📄 Dossiê do mês para a Qualidade (PDF)</button><button class="ghost" id="oXls">⬇ Exportar o que está na tela (Excel)</button><span class="note" id="oRes" style="margin:0"></span></div>
     <div id="oLista"></div>
     <div class="card" style="margin-top:16px"><h2>Verificar documento</h2><p class="note">Digite o código de verificação impresso no rodapé do PDF para confirmar que ele foi gerado por este sistema.</p><div class="acts" style="justify-content:flex-start;flex-wrap:nowrap"><input id="oCod" placeholder="Ex.: 7F3A-91C2-0B4E" style="max-width:220px"><button class="ghost" id="oVer">Verificar</button></div><p id="oVerR" style="margin:8px 0 0;font-size:14px"></p></div>
+  </section>
+
+  <section id="v-fech" class="hide">
+    <div class="bar"><select id="fhMes" style="flex:1 1 220px"></select><div class="seg" id="fhMan"></div></div>
+    <div class="fhst" id="fhSt"></div>
+    <div class="bar"><button id="fhFechar" class="b-lanc"></button><button id="fhPdf" style="background:#5b2d91;border-color:#5b2d91">📄 PDF do fechamento</button><button class="ghost" id="fhXls">⬇ Excel</button></div>
+    <div class="kpis" id="fhKpi"></div>
+    <div class="card"><h2>Plano de ação para <span id="fhProx"></span></h2><p class="note">Já vem uma ação sugerida para cada motivo. Ajuste o texto, coloque o responsável e o prazo — salva sozinho e aparece para todos.</p>
+      <h3 class="fhh">Por motivo da pendência</h3><div class="pag" id="fhMot"></div>
+      <h3 class="fhh">Setores prioritários</h3><div class="pag" id="fhSet"></div>
+      <h3 class="fhh">Meta e ações gerais</h3><input id="fhMeta" style="width:100%;margin-bottom:8px"><textarea id="fhObs" rows="3" style="width:100%" placeholder="Ex.: reunião com a coordenação de enfermagem; pedir empréstimo de analisador; reforçar o fluxo de liberação com a Qualidade…"></textarea>
+    </div>
+    <div class="card"><h2>Levantamento das pendências</h2><p class="note">Toque no equipamento para abrir a OS.</p><div id="fhLista"></div></div>
   </section>
 
   <section id="v-procs" class="hide">
@@ -391,6 +435,8 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
   <p class="note"><button type="button" class="ghost" id="qGer" style="min-height:30px;font-size:12px">Editar lista da equipe</button></p>
 </div></div>
 <div id="print"></div>
+<nav class="bnav" id="bnav"><a href="#registrar" data-v="registrar"><i>📝</i>Registrar</a><a href="#painel" data-v="painel"><i>📊</i>Painel</a><a href="#ocorr" data-v="ocorr"><i>✍️</i>Assinaturas</a><a href="#fech" data-v="fech"><i>📅</i>Fechamento</a><a href="#" id="bMais"><i>☰</i>Mais</a></nav>
+<div class="modal sheet" id="mais"><div><div class="mlist"><a href="#geral">📋 Visão geral</a><a href="#horas">⏱ Minhas horas</a><a href="#procs">📑 Procedimentos</a><a href="#importar">⬆ Importar relatório</a><button id="mPerfil">👤 <span id="mWho"></span> · trocar quem está usando</button><button id="mInst" class="hide">📲 Instalar app</button><button id="mSair">Sair da conta</button><button class="ghost" id="mX">Fechar</button></div></div></div>
 <div class="toast" id="toast"><span id="toastT"></span><button id="toastU" class="hide">Desfazer</button></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -437,7 +483,7 @@ const atrasada=os=>{const c=ctl(os);return stage(os)==='feita'&&today()>sextaDe(
 let tT;function toast(t,undo){$('toastT').textContent=t;const u=$('toastU');u.classList.toggle('hide',!undo);u.onclick=()=>{$('toast').classList.remove('on');undo()};$('toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('toast').classList.remove('on'),undo?12000:3500)}
 
 /* ---------- rotas ---------- */
-const VIEWS=['registrar','geral','painel','horas','ocorr','procs','importar'];
+const VIEWS=['registrar','geral','painel','horas','ocorr','fech','procs','importar'];
 const fmtMin=m=>{m=+m||0;if(!m)return'';const h=Math.floor(m/60),r=m%60;return h?(h+'h'+(r?String(r).padStart(2,'0'):'')):r+'min'};
 function parseTempo(t){t=String(t||'').trim().toLowerCase().replace(',','.');if(!t)return 0;let m;
   if(m=/^(\d+):(\d{1,2})$/.exec(t))return +m[1]*60+ +m[2];
@@ -453,7 +499,8 @@ function sibs(os,all){const r=RELMAP.get(os);if(!r)return[];return(SIB.get(eqKey
 const tipoTag=r=>{const k=tipoK(r);return`<span class="tg tp ${k}">${TIPOS[k].sh}</span>`};
 const DSEM=['dom','seg','ter','qua','qui','sex','sáb'];
 const exeOf=c=>c.exe||c.por||'';
-function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'registrar';VIEWS.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));render()}
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'registrar';VIEWS.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));document.querySelectorAll('#nav a,#bnav a[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v===v));$('bMais').classList.toggle('on',!['registrar','painel','ocorr','fech'].includes(v));
+  let al=false;try{al=fechAlerta()}catch(e){}document.querySelectorAll('[data-v=fech]').forEach(a=>a.classList.toggle('alert',al));$('mais').classList.remove('on');render()}
 addEventListener('hashchange',route);
 
 function counts(){const k={afazer:0,andamento:0,feita:0,lancada:0,atr:0,aguard:0,sem:0,corr:0,corrSem:0};const seg=segunda();
@@ -542,7 +589,7 @@ function renderImport(){$('impBox').classList.toggle('hide',!canImp);$('impNo').
   const H=(META&&META.hist)||[];$('tHist').innerHTML=H.length?'<thead><tr><th>Data</th><th>Tipo</th><th>Arquivo</th><th class="n">OS</th><th class="n">Novas</th><th class="n">Saíram</th><th>Por</th></tr></thead><tbody>'+H.slice().reverse().map(h=>`<tr><td>${esc(br(h.em))}</td><td>${esc(h.tipo?TIPOS[h.tipo].l:'Calibração')}</td><td>${esc(h.arquivo)}</td><td class="n">${h.total}</td><td class="n">${h.novas}</td><td class="n">${h.sairam}</td><td>${esc(h.por||'')}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td>Nenhuma importação ainda.</td></tr></tbody>'}
 
 function render(){const k=counts();renderStatus(k);const v=location.hash.slice(1)||'registrar';if(v!=='registrar')sel.clear();renderLote();
-  if(v==='geral')renderGeral();else if(v==='importar')renderImport();else if(v==='horas')renderHoras();else if(v==='procs')renderProcs();else if(v==='ocorr')renderOcorr();else if(v==='painel')renderPainel();else renderRegistrar(k);
+  if(v==='geral')renderGeral();else if(v==='importar')renderImport();else if(v==='horas')renderHoras();else if(v==='procs')renderProcs();else if(v==='ocorr')renderOcorr();else if(v==='painel')renderPainel();else if(v==='fech')renderFech();else renderRegistrar(k);
   if(v!=='registrar')$('lote').classList.remove('on');
   $('sub').textContent=META?`Atualizado em ${br(META.em)} · ${RELALL.filter(r=>!extDe(r)).length} OS internas${RELALL.some(extDe)?' + '+RELALL.filter(extDe).length+' externas':''} · lançamento no Neovero toda sexta`:(db?'Nenhum relatório importado ainda':'Conectando…')}
 
@@ -571,6 +618,7 @@ document.addEventListener('click',e=>{const t=e.target;
   const si=t.closest('[data-sit]');if(si){fSit=si.dataset.sit;if(fSit!=='Pendente')fPm='';render();return}
   const ac=t.closest('[data-act]');if(ac){const os=ac.dataset.os,a=ac.dataset.act;if(a==='feita'){openFz([os]);return}if(a==='andamento'&&sibs(os).length){openSb(os);return}apply([[os,patchFor(a)]],`OS ${os} marcada como ${LBL[a]}`);return}
   const bk=t.closest('[data-bulk]');if(bk){const a=bk.dataset.bulk,L=[...sel];if(a==='limpar'){sel.clear();render();return}if(a==='pm'){openPm([...sel]);return}if(a==='feita'){openFz([...sel]);return}if(a==='print'){openPr([...sel]);return}if(a==='oc'){openTt([...sel]);return}sel.clear();apply(L.map(os=>[os,patchFor(a)]),`${L.length} OS marcada${L.length>1?'s':''} como ${LBL[a]}`);return}
+  const fhm=t.closest('[data-fhman]');if(fhm){fhMan=fhm.dataset.fhman;renderFech();return}
   const ptp=t.closest('[data-ptipo]');if(ptp){pTipo=ptp.dataset.ptipo;renderPainel();return}
   const pmn=t.closest('[data-pman]');if(pmn){pMan=pmn.dataset.pman;renderPainel();return}
   const pst=t.closest('[data-psetor]');if(pst){fMan=pMan;applyExt();fTipo=pTipo;fSit='';sel.clear();fStage='fazer';$('fEquip').value='';$('fBusca').value='';location.hash='registrar';setTimeout(()=>{$('fSetor').value=pst.dataset.psetor;render()},0);return}
@@ -805,7 +853,7 @@ const tentTxt=(os,m)=>tentMes(os,m).map(a=>`${tn(a.n)} ${a.st} ${brDT(a.em)}${a.
 const situacaoMes=t=>{if(!t.length)return'';const nok=t.filter(a=>a.st!=='OK').length;return t[t.length-1].st==='OK'?(nok>=3?`Localizado após ${nok} tentativas sem sucesso`:'Disponibilizado'):nok>=3?(nok>3?nok+' tentativas sem sucesso – respaldo completo':'3/3 – respaldo completo'):nok+'/3 sem sucesso'};
 function tentRows(itens,m){const out=[];for(const x of itens)for(const a of x.t)out.push({x,a,m:x.m||m});return out}
 const TENT_COLS=[['Mês',o=>mesLabel(o.m),8],['Setor',o=>o.x.setor,24],['IDEC / TAG',o=>o.x.r.tag,13],['OS',o=>o.x.os,12],['Tipo',o=>TIPOS[tipoK(o.x.r)].l,12],['Equipamento',o=>o.x.r.equip,28],['Modelo',o=>[o.x.r.modelo,o.x.r.fab].filter(Boolean).join(' · '),22],['Nº série',o=>o.x.r.serie,16],['Patrimônio',o=>o.x.r.pat,11],['Tentativa',o=>tn(o.a.n),9],['Status',o=>STL[o.a.st]||o.a.st,22],['Data/hora',o=>brDT(o.a.em),16],['Assinado por',o=>o.a.nome,24],['Registro (COREN/matrícula)',o=>o.a.reg,20],['Técnico',o=>o.a.tec||o.a.quem,14],['Assinatura',o=>o.a.hash?'Sim – gravada':'Não',13],['Impressão SHA-256',o=>o.a.hash,66],['Situação no mês',o=>situacaoMes(o.x.t),22],['OS concluída',o=>o.x.res?'Sim':'Não',11]];
-function salvarXlsx(wb,nome){XLSX.writeFile(wb,nome);toast('Planilha gerada: '+nome)}
+function salvarXlsx(wb,nome){const f=new File([XLSX.write(wb,{type:'array',bookType:'xlsx'})],nome,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});entregar(f,()=>XLSX.writeFile(wb,nome)).then(()=>toast('Planilha gerada: '+nome))}
 function exportTent(){if(typeof XLSX==='undefined'){toast('O gerador de Excel não carregou. Recarregue a página.');return}
   const{m,L,se}=oFiltro();
   if(!L.length){toast('Nada nesse filtro para exportar');return}
@@ -829,6 +877,68 @@ function exportRel(){if(typeof XLSX==='undefined'){toast('O gerador de Excel nã
   const it=recItens(m).filter(x=>B.includes(x.r));XLSX.utils.book_append_sheet(wb,xSheet(tentRows(it,m),TENT_COLS),'Tentativas '+mesLabel(m).replace('/','-'));
   salvarXlsx(wb,`Relatorio_OS_${pTipo?TIPOS[pTipo].sh:'TODAS'}_${pMan}_${today()}.xlsx`)}
 $('pXls').onclick=exportRel;$('oXls').onclick=exportTent;
+/* ---------- fechamento do mês: levantamento de pendências + plano de ação ---------- */
+const ACAO={corretiva:'Cobrar a conclusão das corretivas e reprogramar a calibração/preventiva logo após a liberação.',externa:'Acompanhar o retorno com a assistência externa/fornecedor e agendar a execução no retorno.',setor:'Agendar com a coordenação do setor data e horário para recolher; repetir as tentativas assinadas.',naoloc:'Busca ativa no setor e setores vizinhos por IDEC/patrimônio; persistindo, comunicar Patrimônio e Qualidade.',padrao:'Providenciar padrão/analisador (empréstimo, calibração do padrão ou compra) e programar a execução.',baixa:'Confirmar baixa/desativação com o Patrimônio e pedir o cancelamento da OS no Neovero.',outro:'Analisar caso a caso (ver observação da OS).',sem:'Programar a execução no início do mês, priorizando os setores com mais pendências.'};
+const pmNome=k=>k==='sem'||!k?'Sem motivo informado':(PM.find(p=>p[0]===k)||[,k])[1];
+let fhMan='int',fhConf=0,fhTimer;
+const mesAdd=(m,n)=>{const d=new Date(+m.slice(0,4),+m.slice(5,7)-1+n,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+const fechRec=m=>CTL.get('FECH:'+m)||null;
+function fechMesPadrao(){const h=mesAtual(),ant=mesAdd(h,-1),d=new Date().getDate();return d<=7&&!(fechRec(ant)||{}).fechadoEm?ant:h}
+function fechAlerta(){const h=mesAtual(),d=new Date().getDate();return d>=25&&!(fechRec(h)||{}).fechadoEm||d<=7&&!(fechRec(mesAdd(h,-1))||{}).fechadoEm}
+function fechSnap(m){return RELALL.filter(r=>pendente(r.os)).map(r=>{const t=tentMes(r.os,m),c=ctl(r.os),nok=t.filter(a=>a.st!=='OK').length;return{os:r.os,tag:r.tag||'',equip:r.equip||'',modelo:r.modelo||'',fab:r.fab||'',serie:r.serie||'',pat:r.pat||'',setor:r.setor||'(sem setor)',tipo:tipoK(r),man:manK(r),etapa:stage(r.os),mot:pmOf(r.os)||'sem',sit:r.sit||'',obs:c.obs||'',nt:t.length,nok,last:t.length?t[t.length-1].st:'',tent:t.map(a=>`${tn(a.n)} ${a.st} ${brDT(a.em).slice(0,5)}`).join(' · ')}})}
+function fechDados(m){const R=fechRec(m)||{},snap=R.itens||fechSnap(m);const I=snap.filter(x=>fhMan==='todas'||x.man===fhMan);
+  const P=R.plano||{},mot={},set={};for(const x of I){(mot[x.mot]=mot[x.mot]||[]).push(x);(set[x.setor]=set[x.setor]||[]).push(x)}
+  const M=Object.entries(mot).sort((a,b)=>b[1].length-a[1].length),S=Object.entries(set).map(([s,xs])=>({s,xs,nl:xs.filter(x=>x.last==='NL').length,nd:xs.filter(x=>x.last==='ND').length,tres:xs.filter(x=>x.nok>=3&&x.last!=='OK').length})).sort((a,b)=>b.xs.length-a.xs.length);
+  return{R,I,P,M,S,prox:mesAdd(m,1)}}
+const prazoPad=m=>mesAdd(m,1)+'-15';
+function fechSalvar(m,mut){const R={mes:m,...(fechRec(m)||{})};R.plano=R.plano||{mot:{},set:{},obs:'',meta:''};mut(R);R.editEm=agoraLocal();R.editPor=uid;CTL.set('FECH:'+m,R);clearTimeout(fhTimer);fhTimer=setTimeout(()=>writeCtl('FECH:'+m,R).then(ok=>ok||toast('Não consegui salvar o plano — confira a internet')),600);return R}
+function renderFech(){const ms=[...new Set([mesAtual(),mesAdd(mesAtual(),-1),mesAdd(mesAtual(),-2),...[...CTL.keys()].filter(k=>k.startsWith('FECH:')).map(k=>k.slice(5))])].sort().reverse(),fm=$('fhMes');
+  const m=ms.includes(fm.value)?fm.value:fechMesPadrao();fm.innerHTML=ms.map(x=>`<option value="${x}"${x===m?' selected':''}>Fechamento de ${esc(mesLabel(x))}</option>`).join('');
+  $('fhMan').innerHTML=[['int','Internas'],['ext','🏭 Externas'],['todas','Todas']].map(([v,l])=>`<button data-fhman="${v}" class="${fhMan===v?'on':''}">${l}</button>`).join('');
+  const{R,I,P,M,S,prox}=fechDados(m),fechado=!!R.fechadoEm;
+  $('fhSt').className='fhst '+(fechado?'ok':'prev');
+  $('fhSt').innerHTML=fechado?`<b>🔒 Levantamento fechado</b> em ${esc(brDT(R.fechadoEm))} por ${esc(R.fechadoPor||'')}. A lista abaixo é a foto das pendências naquele momento. O plano de ação continua editável.`:`<b>Prévia — mês ainda não fechado.</b> A lista mostra as pendências de agora. No último dia útil, toque em <b>Fechar o mês</b> para guardar a foto oficial das pendências de ${esc(mesLabel(m))}.`;
+  $('fhFechar').textContent=fechado?(fhConf?'Toque de novo para atualizar':'↻ Atualizar levantamento'):(fhConf?'Toque de novo para confirmar':'🔒 Fechar o mês');
+  const k=(l,v,s,c)=>`<div class="kp" style="--c:${c}"><small>${l}</small><b>${v}</b><span>${s}</span></div>`;
+  $('fhKpi').innerHTML=k('Pendentes',I.length,'equipamentos/OS','var(--gray)')+k('Não localizados',I.filter(x=>x.last==='NL').length,'último status NL','var(--c-nl)')+k('Não disponibilizados',I.filter(x=>x.last==='ND').length,'último status ND','var(--c-nd)')+k('3+ tentativas',I.filter(x=>x.nok>=3&&x.last!=='OK').length,'respaldo completo','var(--red)')+k('Sem tentativa',I.filter(x=>!x.nt).length,'nenhum recolhimento tentado','var(--brand)')+k('Setores',S.length,'com pendência','var(--blue)');
+  const pm=P.mot||{},ps=P.set||{},ed=(tipo,key,o,acaoPad,n)=>`<div class="pa" data-fht="${tipo}" data-fhk="${esc(key)}"><div class="pah"><b>${esc(tipo==='mot'?pmNome(key):key)}</b><span>${n}</span></div><textarea rows="2" data-f="acao" placeholder="Ação">${esc(o.acao??acaoPad)}</textarea><div class="par"><input data-f="resp" placeholder="Responsável" value="${esc(o.resp||'')}"><input type="date" data-f="prazo" value="${esc(o.prazo||prazoPad(m))}"><select data-f="st">${['Planejada','Em andamento','Concluída','Não realizada'].map(x=>`<option${(o.st||'Planejada')===x?' selected':''}>${x}</option>`).join('')}</select></div></div>`;
+  $('fhMot').innerHTML=M.length?M.map(([key,xs])=>ed('mot',key,pm[key]||{},ACAO[key]||ACAO.outro,`${xs.length} OS`)).join(''):'<div class="empty">Nenhuma pendência. 👍</div>';
+  $('fhSet').innerHTML=S.slice(0,8).map(x=>ed('set',x.s,ps[x.s]||{},`Mutirão no setor: ${x.xs.length} pendentes${x.nl?`, ${x.nl} não localizado${x.nl>1?'s':''}`:''}${x.nd?`, ${x.nd} não disponibilizado${x.nd>1?'s':''}`:''}. Combinar data com a coordenação.`,`${x.xs.length} pend.${x.nl?' · '+x.nl+' NL':''}${x.nd?' · '+x.nd+' ND':''}`)).join('')||'<div class="empty">—</div>';
+  $('fhMeta').value=P.meta??'';$('fhMeta').placeholder=`Ex.: concluir ${I.length} pendências até ${mesLabel(prox)}`;$('fhObs').value=P.obs||'';
+  $('fhProx').textContent=mesLabel(prox);
+  const G=S.map(x=>`<details class="fhg"${S.length<=3?' open':''}><summary><b>${esc(x.s)}</b><span>${x.xs.length} pendente${x.xs.length>1?'s':''}${x.nl?` · ${x.nl} NL`:''}${x.nd?` · ${x.nd} ND`:''}</span></summary>${x.xs.map(i=>`<div class="fhi" data-open="${esc(i.os)}"><span class="tagid">${esc(i.tag||'—')}</span><b>${esc(i.equip)}</b><span class="tg tp ${i.tipo}">${TIPOS[i.tipo].sh}</span><div class="l2">OS ${esc(i.os)} · ${esc(ST[i.etapa]?.l||i.etapa)} · <b>${esc(pmNome(i.mot))}</b>${i.tent?' · 📋 '+esc(i.tent):''}${i.obs?' · '+esc(i.obs):''}</div></div>`).join('')}</details>`).join('');
+  $('fhLista').innerHTML=G||'<div class="empty">Nenhuma pendência nesse filtro.</div>'}
+$('fhMes').onchange=()=>{fhConf=0;renderFech()};
+$('v-fech').addEventListener('input',e=>{const el=e.target;const m=$('fhMes').value;
+  if(el.id==='fhObs'||el.id==='fhMeta'){fechSalvar(m,R=>{R.plano[el.id==='fhObs'?'obs':'meta']=el.value});return}
+  const pa=el.closest('[data-fht]');if(!pa||!el.dataset.f)return;fechSalvar(m,R=>{const g=R.plano[pa.dataset.fht]=R.plano[pa.dataset.fht]||{};const o=g[pa.dataset.fhk]=g[pa.dataset.fhk]||{};
+    pa.querySelectorAll('[data-f]').forEach(x=>o[x.dataset.f]=x.value)})});
+$('v-fech').addEventListener('change',e=>{if(e.target.matches('select[data-f],input[type=date]'))e.target.dispatchEvent(new Event('input',{bubbles:true}))});
+$('fhFechar').onclick=async()=>{if(!fhConf){fhConf=1;renderFech();setTimeout(()=>{if(fhConf){fhConf=0;renderFech()}},4000);return}fhConf=0;
+  const m=$('fhMes').value,R=fechSalvar(m,R=>{R.itens=fechSnap(m);R.fechadoEm=agoraLocal();R.fechadoPor=uid});clearTimeout(fhTimer);
+  const ok=await writeCtl('FECH:'+m,R);toast(ok?`Fechamento de ${mesLabel(m)} salvo: ${R.itens.length} pendências registradas`:'Não consegui salvar — confira a internet');renderFech();route()};
+async function pdfDePaginas(pags,nome){await loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  pags=pags.map((h,i)=>h.replace(/Página \d+ de [^<]+</,`Página ${i+1} de ${pags.length}<`));
+  const box=document.createElement('div');box.style.cssText='position:fixed;left:-20000px;top:0;width:1047px;background:#fff';document.body.appendChild(box);const pdf=new jspdf.jsPDF('l','mm','a4');
+  try{for(let i=0;i<pags.length;i++){box.innerHTML='<style>'+PLAN_CSS+FECH_CSS+'.pl{width:1047px;height:718px}</style>'+pags[i];await Promise.all([...box.querySelectorAll('img')].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r})));
+    const cv=await html2canvas(box.querySelector('.pl'),{scale:2,backgroundColor:'#ffffff'});if(i)pdf.addPage();pdf.addImage(cv.toDataURL('image/jpeg',0.9),'JPEG',10,10,277,190)}}finally{box.remove()}
+  await entregar(new File([pdf.output('blob')],nome,{type:'application/pdf'}),()=>pdf.save(nome))}
+async function entregar(f,salvar){if(navigator.canShare&&navigator.canShare({files:[f]})&&/Android|iPhone|iPad/i.test(navigator.userAgent)){try{await navigator.share({files:[f],title:f.name});return}catch(e){if(e&&e.name==='AbortError')return}}salvar()}
+$('fhPdf').onclick=async()=>{const m=$('fhMes').value,{R,I,P,M,S,prox}=fechDados(m);toast('Montando o PDF do fechamento…');
+  try{const o={mes:m,prox,man:{int:'Manutenções internas',ext:'Manutenções externas',todas:'Internas e externas'}[fhMan],fechado:R.fechadoEm?`Levantamento fechado em ${brDT(R.fechadoEm)} por ${R.fechadoPor||''}`:'Prévia — mês ainda não fechado (situação no momento da geração)',geradoEm:brDT(agoraLocal()),geradoPor:uid,
+      mot:M.map(([k,xs])=>({nome:pmNome(k),n:xs.length,...{acao:ACAO[k]||ACAO.outro,resp:'',prazo:prazoPad(m),st:'Planejada'},...((P.mot||{})[k]||{})})),
+      set:S.slice(0,8).map(x=>({nome:x.s,n:x.xs.length,nl:x.nl,nd:x.nd,tres:x.tres,acao:`Mutirão no setor: ${x.xs.length} pendentes. Combinar data com a coordenação.`,resp:'',prazo:prazoPad(m),st:'Planejada',...((P.set||{})[x.s]||{})})),
+      meta:P.meta||'',obs:P.obs||'',itens:I.map(i=>({...i,motNome:pmNome(i.mot),etapaNome:ST[i.etapa]?.l||i.etapa,tipoNome:TIPOS[i.tipo].l,acao:((P.mot||{})[i.mot]||{}).acao??(ACAO[i.mot]||ACAO.outro)})),
+      tot:{n:I.length,nl:I.filter(x=>x.last==='NL').length,nd:I.filter(x=>x.last==='ND').length,tres:I.filter(x=>x.nok>=3&&x.last!=='OK').length,sem:I.filter(x=>!x.nt).length,setores:S.length}};
+    await pdfDePaginas(fechamentoPaginas(o),`Fechamento_${mesLabel(m).replace('/','-')}_${fhMan}.pdf`);toast('PDF do fechamento gerado')}catch(e){console.warn(e);toast('Não consegui gerar o PDF. Confira a internet e tente de novo.')}};
+$('fhXls').onclick=()=>{if(typeof XLSX==='undefined'){toast('O gerador de Excel não carregou. Recarregue a página.');return}const m=$('fhMes').value,{R,I,P,M,S,prox}=fechDados(m),wb=XLSX.utils.book_new();
+  const res=[['Fechamento mensal · TECSAÚDE · Engenharia Clínica · Unimed Vitória'],[],['Mês de referência',mesLabel(m)],['Plano para',mesLabel(prox)],['Situação',R.fechadoEm?`Fechado em ${brDT(R.fechadoEm)} por ${R.fechadoPor||''}`:'Prévia (não fechado)'],['Manutenção',{int:'Internas',ext:'Externas',todas:'Internas e externas'}[fhMan]],['Gerado em',brDT(agoraLocal()),'por',uid||''],[],['Pendentes',I.length],['Não localizados (NL)',I.filter(x=>x.last==='NL').length],['Não disponibilizados (ND)',I.filter(x=>x.last==='ND').length],['3+ tentativas sem sucesso',I.filter(x=>x.nok>=3&&x.last!=='OK').length],['Sem nenhuma tentativa',I.filter(x=>!x.nt).length],[],['Meta do próximo mês',P.meta||''],['Observações / ações gerais',P.obs||'']];
+  const ws0=XLSX.utils.aoa_to_sheet(res);ws0['!cols']=[{wch:30},{wch:60}];XLSX.utils.book_append_sheet(wb,ws0,'Resumo');
+  const pl=[...M.map(([k,xs])=>({g:'Motivo',nome:pmNome(k),n:xs.length,acao:ACAO[k]||ACAO.outro,resp:'',prazo:prazoPad(m),st:'Planejada',...((P.mot||{})[k]||{})})),...S.slice(0,8).map(x=>({g:'Setor prioritário',nome:x.s,n:x.xs.length,acao:`Mutirão no setor: ${x.xs.length} pendentes. Combinar data com a coordenação.`,resp:'',prazo:prazoPad(m),st:'Planejada',...((P.set||{})[x.s]||{})}))];
+  XLSX.utils.book_append_sheet(wb,xSheet(pl,[['Tipo',x=>x.g,16],['Motivo / setor',x=>x.nome,30],['Pendências',x=>x.n,11],['Ação',x=>x.acao,70],['Responsável',x=>x.resp,20],['Prazo',x=>br(x.prazo),11],['Status',x=>x.st,14]]),'Plano de ação');
+  XLSX.utils.book_append_sheet(wb,xSheet(I,[['Setor',x=>x.setor,24],['IDEC / TAG',x=>x.tag,13],['OS',x=>x.os,12],['Tipo',x=>TIPOS[x.tipo].l,12],['Equipamento',x=>x.equip,28],['Modelo',x=>x.modelo,18],['Nº série',x=>x.serie,16],['Patrimônio',x=>x.pat,11],['Etapa',x=>ST[x.etapa]?.l||x.etapa,14],['Motivo',x=>pmNome(x.mot),26],['Tentativas no mês',x=>x.nt,10],['Último status',x=>x.last,10],['Histórico',x=>x.tent,50],['Ação planejada',x=>((P.mot||{})[x.mot]||{}).acao??(ACAO[x.mot]||ACAO.outro),60],['Observação',x=>x.obs,30]]),'Levantamento');
+  salvarXlsx(wb,`Fechamento_${mesLabel(m).replace('/','-')}_${fhMan}.xlsx`)};
+
 
 /* documento PDF */
 const loadJs=src=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=no;document.head.appendChild(e)});
@@ -951,6 +1061,10 @@ $('lLink').onclick=async()=>{const em=$('lEmail').value.trim();if(!em){$('lMsg')
   const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});$('lMsg').textContent=error?'Não consegui enviar. Fale com o responsável pelo sistema.':'Enviamos um link para esse e-mail. Ao abrir, você poderá criar uma nova senha.'};
 $('bSair').onclick=async()=>{await sb.auth.signOut();try{localStorage.removeItem('tec_quem')}catch(e){}location.reload()};
 $('bPerfil').onclick=()=>openQuem();
+$('bMais').onclick=e=>{e.preventDefault();$('mWho').textContent=uid||'—';$('mInst').classList.toggle('hide',$('bInst').classList.contains('hide'));$('mais').classList.add('on')};
+$('mX').onclick=()=>$('mais').classList.remove('on');$('mais').onclick=e=>{if(e.target.id==='mais')$('mais').classList.remove('on')};
+$('mPerfil').onclick=()=>{$('mais').classList.remove('on');openQuem()};$('mSair').onclick=()=>$('bSair').click();$('mInst').onclick=()=>{$('mais').classList.remove('on');$('bInst').click()};
+$('fMais').onclick=()=>document.body.classList.toggle('showf');
 let EQUIPE=[];
 const getQuem=()=>{try{return localStorage.getItem('tec_quem')||''}catch(e){return''}};
 function setQuem(n){uid=n;try{localStorage.setItem('tec_quem',n)}catch(e){}$('who').textContent=n;$('quem').classList.remove('on');toast('Olá, '+n.split(' ')[0]+'!');render()}
