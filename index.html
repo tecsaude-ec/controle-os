@@ -84,6 +84,8 @@ button.ghost{background:transparent;color:var(--ink)}button:disabled{opacity:.45
 .os.cv,.legc i.cv{background:light-dark(#e3f5e8,#13301e)}.os.cl,.legc i.cl{background:light-dark(#ffeed8,#3b2912)}.os.cr1,.legc i.cr1{background:light-dark(#fde6e3,#3a1916)}.os.cr2,.legc i.cr2{background:light-dark(#f8c6c0,#55211c)}.os.cr3,.legc i.cr3{background:light-dark(#f09a90,#732b24)}
 .os.sel{background:var(--soft)}
 .legc{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11.5px;color:var(--mute);margin:0 0 8px}.legc span{display:inline-flex;align-items:center;gap:4px}.legc i{width:14px;height:12px;border-radius:3px;border:1px solid var(--line);background:var(--panel)}
+#ttCargo{display:flex;flex-wrap:wrap;gap:6px}#ttCargo button{flex:0 1 auto;width:auto;min-height:34px;padding:0 12px;font-size:13px}
+.ttrec{width:100%;margin:0 0 12px;background:transparent;color:#b42318;border:1px dashed #e4a49b;min-height:40px;font-weight:700}.ttrec.on{background:#b42318;color:#fff;border-style:solid}
 .tg.sg{background:#5b2d91;color:#fff}.tg.sg.r{background:var(--red)}.tg.sg.g{background:var(--green)}.tg.sg0{background:light-dark(#efe7f8,#2c1f3d);color:light-dark(#5b2d91,#cdb5f0)}
 .os .t{cursor:pointer}
 
@@ -437,8 +439,11 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
   <div class="dh"><h2 id="ttT" style="margin:0">Tentativa</h2><button class="ghost" id="ttX">Fechar</button></div>
   <p class="note" id="ttS"></p>
   <div class="f"><label>Status</label><div class="pmopts" id="ttSt"></div></div>
-  <div class="f"><label id="ttQuem">Responsável do setor que confirma (assina)</label><div class="acts" style="justify-content:flex-start;flex-wrap:wrap"><input id="ttNome" placeholder="Nome" style="flex:2 1 180px"><input id="ttReg" placeholder="COREN / matrícula / cargo" style="flex:1 1 160px"></div></div>
-  <div class="f sigw"><canvas id="ttSig"></canvas><div class="ph">assine aqui com o dedo</div><button type="button" class="lim" id="ttLim">Limpar</button></div>
+  <button type="button" class="ttrec" id="ttRec">🚫 O setor se recusou a assinar</button>
+  <div class="f"><label id="ttQuem">Responsável do setor que confirma (assina)</label><div class="acts" style="justify-content:flex-start;flex-wrap:wrap"><input id="ttNome" placeholder="Nome" style="flex:2 1 180px"><input id="ttReg" placeholder="COREN / matrícula (opcional)" style="flex:1 1 160px"></div></div>
+  <div class="f" id="ttCargoF"><label id="ttCargoL">Cargo de quem assina</label><div class="pmopts" id="ttCargo"></div></div>
+  <div class="f"><label id="ttSigL">Assinatura</label><div class="sigw"><canvas id="ttSig"></canvas><div class="ph">assine aqui com o dedo</div><button type="button" class="lim" id="ttLim">Limpar</button></div></div>
+  <div class="f hide" id="ttTestF"><label>Testemunha (outro técnico que presenciou — recomendado)</label><select id="ttTest" style="width:100%"></select><div class="sigw hide" id="ttSig2W" style="margin-top:8px"><canvas id="ttSig2"></canvas><div class="ph">assinatura da testemunha</div><button type="button" class="lim" id="ttLim2">Limpar</button></div></div>
   <p class="note">Ao salvar, o sistema grava data/hora, técnico, dispositivo e uma impressão digital (SHA-256) da assinatura. Depois de salva, a tentativa não pode ser alterada.</p>
   <div class="acts" style="justify-content:flex-start"><button id="ttOk" style="background:#5b2d91;border-color:#5b2d91">✓ Salvar tentativa assinada</button></div>
 </div></div>
@@ -769,7 +774,7 @@ const mesOf=a=>a.mes||String(a.em||'').slice(0,7);
 const tentMes=(os,m)=>(ctl(os).tent||[]).filter(a=>mesOf(a)===m).map((a,i)=>({...a,st:stOf(a),n:a.n||i+1}));
 const devInfo=()=>{const u=navigator.userAgent;return(/Android/.test(u)?'Android':/iPhone|iPad/.test(u)?'iOS':/Windows/.test(u)?'Windows':/Mac/.test(u)?'Mac':'Outro')+' · '+(/Edg\//.test(u)?'Edge':/Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':/Firefox\//.test(u)?'Firefox':'Navegador')};
 async function sha256(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-const hashBase=(os,a,img)=>JSON.stringify({os,id:a.id,n:a.n,mes:a.mes,st:a.st,em:a.em,nome:a.nome,reg:a.reg||'',tec:a.tec,ua:a.ua||''})+'|'+img;
+const hashBase=(os,a,img)=>JSON.stringify({os,id:a.id,n:a.n,mes:a.mes,st:a.st,em:a.em,nome:a.nome,reg:a.reg||'',tec:a.tec,ua:a.ua||'',...(a.cargo?{cargo:a.cargo}:{}),...(a.recusa?{recusa:1,test:a.test||''}:{})})+'|'+img;
 /* assinatura na tela */
 function mkPad(cv){const P={drawn:false};const ctx=cv.getContext('2d');let last=null;
   P.reset=()=>{const r=cv.getBoundingClientRect(),dp=window.devicePixelRatio||1;cv.width=Math.max(300,r.width*dp);cv.height=150*dp;ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);ctx.lineWidth=2.4*dp;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#0b2a4a';P.drawn=false};
@@ -784,18 +789,34 @@ function openTt(list,st){closeD();if(!uid){openQuem();toast('Escolha quem está 
   ttSt=st||'NL';const one=ttList.length===1,r=RELMAP.get(ttList[0]),prev=one?tentMes(ttList[0],m):[];
   $('ttT').textContent=one?`Tentativa ${prev.length+1}${prev.length>=3?' (além das 3 — continua registrando)':' de 3'} — ${r.tag||'OS '+ttList[0]}`:`Tentativa em ${ttList.length} equipamentos`;
   $('ttS').innerHTML=one?`${esc(r.equip)} · ${esc(r.setor)} · OS ${esc(ttList[0])} · ${esc(mesLabel(m))}${prev.length?'<br>'+prev.map(a=>`${tn(a.n)} · ${esc(brDT(a.em))} · <b>${a.st}</b> · ${esc(a.nome||'')}`).join('<br>'):''}`:`${esc([...new Set(ttList.map(os=>RELMAP.get(os).setor))].join(', '))} · a mesma assinatura vale para cada linha da planilha.`;
-  $('ttNome').value='';$('ttReg').value='';renderTtSt();$('tt').classList.add('on');setTimeout(()=>{PAD=PAD||mkPad($('ttSig'));PAD.reset()},60)}
+  $('ttNome').value='';$('ttReg').value='';ttRec=false;ttCargo='';$('ttTest').innerHTML='<option value="">Sem testemunha</option>'+EQUIPE.filter(n=>n!==uid).map(n=>`<option>${esc(n)}</option>`).join('');renderTtSt();$('tt').classList.add('on');setTimeout(()=>{PAD=PAD||mkPad($('ttSig'));PAD.reset();PAD2=PAD2||mkPad($('ttSig2'));PAD2.reset()},60)}
+let ttRec=false,ttCargo='',PAD2=null;const CARGOS=['Enfermeiro(a)','Técnico(a) de enfermagem','Coordenador(a)','Administrativo / recepção','Outro'];
+const nivelProva=a=>a.recusa?(a.test?'Recusa do setor — declarada pelo técnico, com testemunha':'Recusa do setor — declarada pelo técnico, sem testemunha'):a.st==='OK'?'Técnico (recebimento)':a.reg?'Assinado pelo setor, com registro':a.cargo?'Assinado pelo setor (nome + cargo)':'Assinado pelo setor';
 function renderTtSt(){$('ttSt').innerHTML=Object.entries(OCM).map(([k,l])=>`<button type="button" data-tts="${k}" class="${ttSt===k?'on':''}"><b>${k}</b> · ${l}</button>`).join('');
-  const ok=ttSt==='OK';$('ttQuem').textContent=ok?'Técnico que recebeu o equipamento (assina)':'Responsável do setor que confirma (assina)';$('ttNome').placeholder=ok?'Nome do técnico':'Nome';$('ttReg').placeholder=ok?'Opcional':'COREN / matrícula / cargo';if(ok&&!$('ttNome').value)$('ttNome').value=uid}
+  const ok=ttSt==='OK';if(ok)ttRec=false;$('ttRec').classList.toggle('hide',ok);$('ttRec').classList.toggle('on',ttRec);$('ttRec').textContent=ttRec?'🚫 Recusa do setor — toque para desfazer':'🚫 O setor se recusou a assinar';
+  $('ttQuem').textContent=ok?'Técnico que recebeu o equipamento':ttRec?'Quem do setor se recusou':'Responsável do setor que confirma';
+  $('ttNome').placeholder=ok?'Nome do técnico':ttRec?'Nome ou descrição (ex.: enfermeira do plantão da manhã)':'Nome';$('ttReg').placeholder=ok?'Opcional':'COREN / matrícula (opcional)';
+  $('ttCargoF').classList.toggle('hide',ok);$('ttCargoL').textContent=ttRec?'Cargo de quem se recusou (se souber)':'Cargo de quem assina';
+  $('ttCargo').innerHTML=CARGOS.map(c=>`<button type="button" data-ttc="${esc(c)}" class="${ttCargo===c?'on':''}">${esc(c)}</button>`).join('');
+  $('ttSigL').textContent=ok?'Assinatura do técnico':ttRec?`Assinatura do técnico que declara a recusa (${uid||'técnico'})`:'Assinatura do responsável do setor';
+  $('ttTestF').classList.toggle('hide',!ttRec);$('ttSig2W').classList.toggle('hide',!$('ttTest').value);
+  if(ok&&!$('ttNome').value)$('ttNome').value=uid}
+$('ttRec').onclick=()=>{ttRec=!ttRec;if(ttRec&&$('ttNome').value===uid)$('ttNome').value='';renderTtSt()};
+$('ttCargo').onclick=e=>{const b=e.target.closest('[data-ttc]');if(b){ttCargo=ttCargo===b.dataset.ttc?'':b.dataset.ttc;renderTtSt()}};
+$('ttTest').onchange=()=>{$('ttSig2W').classList.toggle('hide',!$('ttTest').value);setTimeout(()=>{PAD2=PAD2||mkPad($('ttSig2'));PAD2.reset()},30)};
+$('ttLim2').onclick=()=>PAD2&&PAD2.reset();
 $('ttSt').onclick=e=>{const b=e.target.closest('[data-tts]');if(b){ttSt=b.dataset.tts;renderTtSt()}};
 $('ttLim').onclick=()=>PAD&&PAD.reset();
 const closeTt=()=>$('tt').classList.remove('on');$('ttX').onclick=closeTt;
 $('ttOk').onclick=async()=>{const nome=$('ttNome').value.trim(),reg=$('ttReg').value.trim();
-  if(!nome){toast('Informe o nome de quem assina');$('ttNome').focus();return}if(ttSt!=='OK'&&!reg){toast('Informe o COREN / matrícula / cargo do responsável');$('ttReg').focus();return}if(!PAD.drawn){toast('Falta a assinatura');return}
-  const img=PAD.img(),m=mesAtual(),em=agoraLocal(),ua=devInfo(),L=ttList;$('ttOk').disabled=true;
+  const rec=ttRec&&ttSt!=='OK',test=rec?$('ttTest').value:'';
+  if(!nome){toast(rec?'Descreva quem se recusou (nome ou função/plantão)':'Informe o nome de quem assina');$('ttNome').focus();return}
+  if(ttSt!=='OK'&&!rec&&!ttCargo){toast('Toque no cargo de quem assina');return}
+  if(!PAD.drawn){toast(rec?'Falta a assinatura do técnico':'Falta a assinatura');return}if(test&&!(PAD2&&PAD2.drawn)){toast('Falta a assinatura da testemunha (ou escolha “Sem testemunha”)');return}
+  const imgS=PAD.img(),imgT=test?PAD2.img():'',img=imgS+(imgT?'|T|'+imgT:''),m=mesAtual(),em=agoraLocal(),ua=devInfo(),L=ttList;$('ttOk').disabled=true;
   try{const ops=[];for(const os of L){const n=tentMes(os,m).length+1;const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-      const a={id,n,mes:m,st:ttSt,em,nome,reg,tec:uid,ua,sig:'SIG:'+os+':'+id};a.hash=await sha256(hashBase(os,a,img));
-      if(!(await writeCtl(a.sig,{img,os,hash:a.hash})))throw new Error('sig');ops.push([os,{tent:[...(ctl(os).tent||[]),a],...(ttSt==='NL'?{pmot:'naoloc'}:ttSt==='ND'?{pmot:'setor'}:{})}])}
+      const a={id,n,mes:m,st:ttSt,em,nome,reg,tec:uid,ua,sig:'SIG:'+os+':'+id,...(ttSt!=='OK'&&ttCargo?{cargo:ttCargo}:{}),...(rec?{recusa:true,test}:{})};a.hash=await sha256(hashBase(os,a,img));
+      if(!(await writeCtl(a.sig,{img:imgS,...(imgT?{imgT}:{}),os,hash:a.hash})))throw new Error('sig');ops.push([os,{tent:[...(ctl(os).tent||[]),a],...(ttSt==='NL'?{pmot:'naoloc'}:ttSt==='ND'?{pmot:'setor'}:{})}])}
     closeTt();sel.clear();apply(ops,`Tentativa registrada e assinada${ops.length>1?' em '+ops.length+' equipamentos':''}`)}
   catch(e){toast('Não consegui salvar a assinatura. Confira a internet e tente de novo.')}finally{$('ttOk').disabled=false}};
 /* aba Ocorrências: planilha do mês */
@@ -824,7 +845,7 @@ function renderOcorr(){const{ms,m,base,F,L,se,eq}=oFiltro();
   $('oRes').textContent=`${L.length} equipamento${L.length===1?'':'s'} ${per}${filtrado?' com esses filtros':''}`;
   if(!L.length){$('oLista').innerHTML=`<div class="empty">${base.length?'Nada encontrado com esses filtros.':'Nenhuma tentativa registrada '+esc(per)+'. Na OS (⋯) ou em lote, use “📋 Tentativa NL/ND/OK”.'}</div>`;return}
   const G=new Map();for(const x of L)(G.get(x.setor)||G.set(x.setor,[]).get(x.setor)).push(x);
-  $('oLista').innerHTML=[...G].map(([g,xs])=>`<div class="grp open"><div class="gh" style="cursor:default;grid-template-columns:1fr auto"><div><h3>${esc(g)}</h3><div class="meta">${xs.length} registro${xs.length>1?'s':''} · ${xs.filter(x=>!x.ok&&x.last==='NL').length} NL · ${xs.filter(x=>!x.ok&&x.last==='ND').length} ND · ${xs.filter(x=>x.tres).length} com 3/3 · ${xs.filter(x=>x.ok).length} disponibilizados${xs.some(x=>x.apos)?` (${xs.filter(x=>x.apos).length} após 3+)`:''}</div></div><div class="acts">${m==='*'?'':`<button data-oplan="${esc(g)}" style="background:#5b2d91;border-color:#5b2d91">⬇ Planilha ${esc(mesLabel(m))} (PDF)</button>`}</div></div><div class="rows">${xs.map(x=>{const{os,r,t,ok,tres,res,last,m:mm}=x;return`<div class="os" style="--c:${ok?'var(--green)':tres?'var(--red)':last==='NL'?'var(--c-nl)':'var(--c-nd)'}"><span></span><div class="t" data-open="${esc(os)}"><span class="tagid">${esc(r.tag||'—')}</span><b>${esc(r.equip||'')}</b><span class="tags">${tipoTag(r)}${tres?`<span class="tg r">${t.length>3?t.length+' tentativas':'3/3'} — respaldo completo</span>`:x.apos?`<span class="tg g">Localizado após ${t.length-1} tentativas</span>`:ok?'<span class="tg g">Disponibilizado</span>':`<span class="tg pm">${last==='NL'?'Não localizado':'Não disponível'} · ${tn(t.length)}</span>`}${res?'<span class="tg g">OS feita</span>':''}</span><div class="l2">${m==='*'?'<b>'+esc(mesLabel(mm))+'</b> · ':''}OS ${esc(os)} · série ${esc(r.serie||'—')}${r.pat?' · pat. '+esc(r.pat):''}</div>${t.map(a=>`<div class="obs">${tn(a.n)} · ${esc(brDT(a.em))} · <b>${a.st}</b> · ✍ ${a.hash?esc(a.nome||''):'<i>sem assinatura</i>'}${a.reg?' ('+esc(a.reg)+')':''} · téc. ${esc(a.tec||a.quem||'')}</div>`).join('')}</div><div class="acts">${mm===mesAtual()?`<button class="${ok?'ghost':'b-go'}" data-tt="${esc(os)}">+ Tentativa ${tn(t.length+1)}</button>`:''}</div></div>`}).join('')}</div></div>`).join('')}
+  $('oLista').innerHTML=[...G].map(([g,xs])=>`<div class="grp open"><div class="gh" style="cursor:default;grid-template-columns:1fr auto"><div><h3>${esc(g)}</h3><div class="meta">${xs.length} registro${xs.length>1?'s':''} · ${xs.filter(x=>!x.ok&&x.last==='NL').length} NL · ${xs.filter(x=>!x.ok&&x.last==='ND').length} ND · ${xs.filter(x=>x.tres).length} com 3/3 · ${xs.filter(x=>x.ok).length} disponibilizados${xs.some(x=>x.apos)?` (${xs.filter(x=>x.apos).length} após 3+)`:''}</div></div><div class="acts">${m==='*'?'':`<button data-oplan="${esc(g)}" style="background:#5b2d91;border-color:#5b2d91">⬇ Planilha ${esc(mesLabel(m))} (PDF)</button>`}</div></div><div class="rows">${xs.map(x=>{const{os,r,t,ok,tres,res,last,m:mm}=x;return`<div class="os" style="--c:${ok?'var(--green)':tres?'var(--red)':last==='NL'?'var(--c-nl)':'var(--c-nd)'}"><span></span><div class="t" data-open="${esc(os)}"><span class="tagid">${esc(r.tag||'—')}</span><b>${esc(r.equip||'')}</b><span class="tags">${tipoTag(r)}${tres?`<span class="tg r">${t.length>3?t.length+' tentativas':'3/3'} — respaldo completo</span>`:x.apos?`<span class="tg g">Localizado após ${t.length-1} tentativas</span>`:ok?'<span class="tg g">Disponibilizado</span>':`<span class="tg pm">${last==='NL'?'Não localizado':'Não disponível'} · ${tn(t.length)}</span>`}${res?'<span class="tg g">OS feita</span>':''}</span><div class="l2">${m==='*'?'<b>'+esc(mesLabel(mm))+'</b> · ':''}OS ${esc(os)} · série ${esc(r.serie||'—')}${r.pat?' · pat. '+esc(r.pat):''}</div>${t.map(a=>`<div class="obs">${tn(a.n)} · ${esc(brDT(a.em))} · <b>${a.st}</b> · ${a.recusa?`🚫 <b>setor recusou</b> (${esc(a.nome||'')}${a.cargo?', '+esc(a.cargo):''}) · declarado por ${esc(a.tec||'')}${a.test?' · testemunha '+esc(a.test):' · sem testemunha'}`:`✍ ${a.hash?esc(a.nome||''):'<i>sem assinatura</i>'}${a.cargo?' · '+esc(a.cargo):''}${a.reg?' ('+esc(a.reg)+')':''} · téc. ${esc(a.tec||a.quem||'')}`}</div>`).join('')}</div><div class="acts">${mm===mesAtual()?`<button class="${ok?'ghost':'b-go'}" data-tt="${esc(os)}">+ Tentativa ${tn(t.length+1)}</button>`:''}</div></div>`}).join('')}</div></div>`).join('')}
 $('oEquip').onchange=renderOcorr;{let tb;$('oBusca').oninput=()=>{clearTimeout(tb);tb=setTimeout(renderOcorr,200)}}
 $('oLimpa').onclick=()=>{$('oBusca').value='';$('oSetor').value='';$('oEquip').value='';oSt='todas';renderOcorr()};
 $('oSetor').onchange=renderOcorr;$('oMes').onchange=renderOcorr;
@@ -870,7 +891,7 @@ function xSheet(rows,cols){const ws=XLSX.utils.aoa_to_sheet([cols.map(c=>c[0]),.
 const tentTxt=(os,m)=>tentMes(os,m).map(a=>`${tn(a.n)} ${a.st} ${brDT(a.em)}${a.nome?' – '+a.nome:''}`).join(' | ');
 const situacaoMes=t=>{if(!t.length)return'';const nok=t.filter(a=>a.st!=='OK').length;return t[t.length-1].st==='OK'?(nok>=3?`Localizado após ${nok} tentativas sem sucesso`:'Disponibilizado'):nok>=3?(nok>3?nok+' tentativas sem sucesso – respaldo completo':'3/3 – respaldo completo'):nok+'/3 sem sucesso'};
 function tentRows(itens,m){const out=[];for(const x of itens)for(const a of x.t)out.push({x,a,m:x.m||m});return out}
-const TENT_COLS=[['Mês',o=>mesLabel(o.m),8],['Setor',o=>o.x.setor,24],['IDEC / TAG',o=>o.x.r.tag,13],['OS',o=>o.x.os,12],['Tipo',o=>TIPOS[tipoK(o.x.r)].l,12],['Equipamento',o=>o.x.r.equip,28],['Modelo',o=>[o.x.r.modelo,o.x.r.fab].filter(Boolean).join(' · '),22],['Nº série',o=>o.x.r.serie,16],['Patrimônio',o=>o.x.r.pat,11],['Tentativa',o=>tn(o.a.n),9],['Status',o=>STL[o.a.st]||o.a.st,22],['Data/hora',o=>brDT(o.a.em),16],['Assinado por',o=>o.a.nome,24],['Registro (COREN/matrícula)',o=>o.a.reg,20],['Técnico',o=>o.a.tec||o.a.quem,14],['Assinatura',o=>o.a.hash?'Sim – gravada':'Não',13],['Impressão SHA-256',o=>o.a.hash,66],['Situação no mês',o=>situacaoMes(o.x.t),22],['OS concluída',o=>o.x.res?'Sim':'Não',11]];
+const TENT_COLS=[['Mês',o=>mesLabel(o.m),8],['Setor',o=>o.x.setor,24],['IDEC / TAG',o=>o.x.r.tag,13],['OS',o=>o.x.os,12],['Tipo',o=>TIPOS[tipoK(o.x.r)].l,12],['Equipamento',o=>o.x.r.equip,28],['Modelo',o=>[o.x.r.modelo,o.x.r.fab].filter(Boolean).join(' · '),22],['Nº série',o=>o.x.r.serie,16],['Patrimônio',o=>o.x.r.pat,11],['Tentativa',o=>tn(o.a.n),9],['Status',o=>STL[o.a.st]||o.a.st,22],['Data/hora',o=>brDT(o.a.em),16],['Assinado por / quem recusou',o=>o.a.nome,24],['Cargo',o=>o.a.cargo,20],['Registro (COREN/matrícula)',o=>o.a.reg,20],['Recusa do setor',o=>o.a.recusa?'Sim':'',10],['Testemunha',o=>o.a.test,18],['Nível de prova',o=>nivelProva(o.a),38],['Técnico',o=>o.a.tec||o.a.quem,14],['Assinatura',o=>o.a.hash?'Sim – gravada':'Não',13],['Impressão SHA-256',o=>o.a.hash,66],['Situação no mês',o=>situacaoMes(o.x.t),22],['OS concluída',o=>o.x.res?'Sim':'Não',11]];
 function salvarXlsx(wb,nome){const f=new File([XLSX.write(wb,{type:'array',bookType:'xlsx'})],nome,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});entregar(f,()=>XLSX.writeFile(wb,nome)).then(()=>toast('Planilha gerada: '+nome))}
 function exportTent(){if(typeof XLSX==='undefined'){toast('O gerador de Excel não carregou. Recarregue a página.');return}
   const{m,L,se}=oFiltro();
@@ -991,7 +1012,7 @@ async function gerarDoc(setores,m,qualidade){toast('Montando documento…');
   try{await loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
     const itens=recItens(m).filter(x=>setores.includes(x.setor));if(!itens.length){toast('Nada para gerar');return}
     const keys=itens.flatMap(x=>x.t.map(a=>a.sig).filter(Boolean)),S=await fetchSigs(keys),regs=[];
-    for(const x of itens)for(const a of x.t){const sg=a.sig&&S[a.sig];a.img=sg?sg.img:'';a.ok=!!(a.hash&&sg&&(await sha256(hashBase(x.os,a,sg.img)))===a.hash);regs.push({tag:x.r.tag,os:x.os,...a})}
+    for(const x of itens)for(const a of x.t){const sg=a.sig&&S[a.sig];a.img=sg?sg.img:'';a.imgT=sg&&sg.imgT||'';a.prova=nivelProva(a);a.ok=!!(a.hash&&sg&&(await sha256(hashBase(x.os,a,sg.img+(sg.imgT?'|T|'+sg.imgT:''))))===a.hash);regs.push({tag:x.r.tag,os:x.os,...a})}
     const docId=`PR-${m.replace('-','')}-${Date.now().toString(36).toUpperCase().slice(-5)}`,agora=agoraLocal();
     const codigo=(await sha256(docId+'|'+regs.map(r=>r.hash||'-').join('|'))).slice(0,12).toUpperCase().replace(/(.{4})(?=.)/g,'$1-');
     const base={mes:m,docId,codigo,geradoEm:brDT(agora),geradoPor:uid};
