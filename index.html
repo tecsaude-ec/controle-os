@@ -92,6 +92,9 @@ button.ghost{background:transparent;color:var(--ink)}button:disabled{opacity:.45
 .avc{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--amber);border-radius:10px;padding:12px;margin-bottom:10px}.avc.ok{border-left-color:var(--green)}.avh{margin-bottom:8px}
 .avp{display:flex;flex-wrap:wrap;gap:6px}.avs{display:flex;align-items:center;gap:8px;flex:1 1 150px;min-height:44px;padding:6px 10px;text-align:left;background:var(--soft);color:var(--ink);border:1px solid var(--line);font-size:13px;line-height:1.2}.avs i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);font-weight:700;flex:none}.avs.on{background:light-dark(#e3f5e8,#13301e);border-color:var(--green)}.avs.on i{background:var(--green);color:#fff;border-color:var(--green)}.avs small{display:block;font-size:11px;color:var(--mute)}
 .avbar{height:5px;background:var(--soft);border-radius:3px;margin-top:8px;overflow:hidden}.avbar span{display:block;height:100%;background:var(--green)}
+.onde{font-size:11.5px;margin-top:3px;padding:3px 8px;border-radius:6px;line-height:1.3;white-space:normal}.onde.cr{background:light-dark(#fde4e1,#3e1b17);color:light-dark(#9b1c12,#f6a69c)}.onde.nl{background:light-dark(#ffeedd,#3d2812);color:light-dark(#9a4a00,#f5b27a)}.onde.nd{background:light-dark(#ece7fb,#2a2244);color:light-dark(#4b35b0,#bdb0f5)}.onde.big{font-size:13px;padding:8px 10px;margin:0 0 12px}
+.tg.inv{background:#b54708;color:#fff;cursor:pointer}.invav{background:light-dark(#fff3e0,#3b2a12);border:1px solid #e5a54b;border-radius:10px;padding:10px 12px;margin:0 0 10px;font-size:13px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.invd{background:light-dark(#fff3e0,#3b2a12);border:1px solid #e5a54b;border-radius:8px;padding:10px 12px;margin:0 0 12px;font-size:13px}.invd.ok{background:var(--soft);border-color:var(--line)}
 .ttrec{width:100%;margin:0 0 12px;background:transparent;color:#b42318;border:1px dashed #e4a49b;min-height:40px;font-weight:700}.ttrec.on{background:#b42318;color:#fff;border-style:solid}
 .tg.sg{background:#5b2d91;color:#fff}.tg.sg.r{background:var(--red)}.tg.sg.g{background:var(--green)}.tg.sg0{background:light-dark(#efe7f8,#2c1f3d);color:light-dark(#5b2d91,#cdb5f0)}
 .os .t{cursor:pointer}
@@ -260,6 +263,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
       <input id="fBusca" type="search" placeholder="🔎 TAG / IDEC (ex.: UTIN0265) — pode colar várias" autocomplete="off" enterkeyhint="search">
       <select id="fEquip"></select>
       <select id="fSetor"></select>
+      <button class="fcorr hide" id="fInv" style="color:#b54708">🔎 Investigar</button>
       <button class="ghost mob" id="fMais">⚙ Mais filtros</button>
       <button class="ghost" id="bDispo" title="Planilha para imprimir só os pendentes que dá para executar">🖨 Pendentes disponíveis</button>
       <button class="fcorr mfilt" id="fCorr">⚠ Corretivas</button>
@@ -272,6 +276,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
     </div>
     <div class="pmbar hide" id="pmBar"></div>
     <p class="note" id="sInfo" aria-live="polite"></p>
+    <div class="invav hide" id="invAviso">🔎 <b><span id="invAvisoN"></span> OS ficaram para trás:</b> o mesmo equipamento teve outra OS fechada no Neovero e esta continua aberta. Vale entender o porquê (esquecimento, pendência ou não realizada). <button class="b-go" id="invVer">Ver quais são</button></div>
     <div class="legc"><span><i></i>Mês atual</span><span><i class="cv"></i>Concluída</span><span><i class="cl"></i>Mês passou, sem assinatura</span><span><i class="cr1"></i><i class="cr2"></i><i class="cr3"></i>Mês passou, com 1 · 2 · 3+ assinaturas</span></div>
     <div id="lista"></div>
   </section>
@@ -603,7 +608,7 @@ function hit(r,T){const f=[r.tag,r.os,r.serie,r.pat,r.modelo,r.equip].map(norm);
 function baseFilter(r,noSit){const T=terms(),eq=$('fEquip').value,se=$('fSetor').value;
   if(!noSit&&fSit&&r.sit!==fSit)return false;if(eq&&r.equip!==eq)return false;if(se&&r.setor!==se)return false;
   if(fTipo&&tipoK(r)!==fTipo)return false;if(fMulti&&(SIB.get(eqKey(r))||[]).length<2)return false;
-  if(fCorr&&!emCorr(r))return false;if(fTent&&!tentMes(r.os,mesAtual()).some(a=>a.st!=='OK'))return false;if(fPm&&r.sit==='Pendente'?((fPm==='sem'?'':fPm)!==pmOf(r.os)):fPm&&r.sit!=='Pendente')return false;if(T.length&&!hit(r,T))return false;return true}
+  if(fCorr&&!emCorr(r))return false;if(fInv&&!INV.has(r.os))return false;if(fTent&&!tentMes(r.os,mesAtual()).some(a=>a.st!=='OK'))return false;if(fPm&&r.sit==='Pendente'?((fPm==='sem'?'':fPm)!==pmOf(r.os)):fPm&&r.sit!=='Pendente')return false;if(T.length&&!hit(r,T))return false;return true}
 function corLinha(r){const s=stage(r.os);if(s==='feita'||s==='lancada')return' cv';const k=abKey(r.abert);if(k==='9')return'';const mo=k.slice(0,4)+'-'+k.slice(4,6);if(mo>=mesAtual())return'';const nok=(ctl(r.os).tent||[]).filter(a=>a.st!=='OK').length;return nok?' cr'+Math.min(nok,3):' cl'}
 function rowHTML(r){const s=stage(r.os),c=ctl(r.os),on=sel.has(r.os);let tags=(extDe(r)?`<span class="tg" style="background:#475569;color:#fff" title="${esc(r.assist||'')}">🏭 Externa${r.assist?' · '+esc(String(r.assist).split(/[-–]/)[0].trim().slice(0,28)):''}</span>`:'')+tipoTag(r)+`<span class="tg ${r.sit==='Pendente'?'pe':'ab'}">${esc(r.sit||'?')}</span>`;
   {const sb=sibs(r.os);if(sb.length)tags+=`<span class="tg sib" data-open="${esc(r.os)}" title="Mais OS pendentes neste equipamento">🔗 +${sb.length}: ${sb.map(x=>TIPOS[tipoK(RELMAP.get(x))].sh).join(', ')}</span>`}
@@ -614,6 +619,7 @@ function rowHTML(r){const s=stage(r.os),c=ctl(r.os),on=sel.has(r.os);let tags=(e
   if(r.sit==='Pendente'&&stage(r.os)!=='lancada'){const pm=pmOf(r.os);tags+=pm?`<span class="tg pm" data-pm="${esc(r.os)}" role="button" tabindex="0">⏸ ${esc(PML[pm])}</span>`:`<span class="tg pm0" data-pm="${esc(r.os)}" role="button" tabindex="0">+ motivo da pendência</span>`}
   {const ma=mesAtual(),t=tentMes(r.os,ma),all=c.tent||[];if(t.length){const l=t[t.length-1],nok=t.filter(a=>a.st!=='OK').length;tags+=`<span class="tg sg${l.st==='OK'?' g':nok>=3?' r':''}" data-open="${esc(r.os)}" title="Assinaturas de recolhimento em ${esc(mesLabel(ma))}">✍️ ${t.length} assinatura${t.length>1?'s':''} em ${esc(mesLabel(ma))} · última ${l.st} ${esc(br(l.em.slice(0,10)).slice(0,5))}</span>`}
    else if(all.length)tags+=`<span class="tg sg0" data-open="${esc(r.os)}">✍️ nenhuma em ${esc(mesLabel(ma))} · ${all.length} em meses anteriores</span>`;else if(searching())tags+=`<span class="tg sg0">✍️ sem assinatura em ${esc(mesLabel(ma))}</span>`}
+  {const h=INV.get(r.os);if(h)tags+=`<span class="tg inv" data-open="${esc(r.os)}">🔎 Investigar: ${esc(TIPOS[tipoK(h)].sh)} fechada ${esc(br(h._em).slice(0,5))}</span>`}
   if(c.corr)tags+=c.corr.osn?`<span class="tg co">Corretiva OS ${esc(c.corr.osn)}</span>`:'<span class="tg cr">⚠ Corretiva: abrir OS</span>';
   let b='';if(canWrite){if(s==='afazer')b=`<button class="b-done" data-act="feita" data-os="${esc(r.os)}">✓ Feita</button>`;
     else if(s==='feita')b=`<button class="b-lanc" data-act="lancada" data-os="${esc(r.os)}">Lancei no Neovero</button>`;}
@@ -621,17 +627,19 @@ function rowHTML(r){const s=stage(r.os),c=ctl(r.os),on=sel.has(r.os);let tags=(e
   if(s==='feita'||s==='lancada')b+=`<button class="b-go" data-etq="${esc(r.os)}" title="Ver como preencher a etiqueta" aria-label="Ver etiqueta">🏷</button>`;
   b+=`<button class="b-go" data-print="${esc(r.os)}" title="Imprimir check-list" aria-label="Imprimir check-list">🖨</button>`;
   b+=`<button class="b-go" data-open="${esc(r.os)}" aria-label="Detalhes e observação">${c.obs?'📝':'⋯'}</button>`;
-  return`<div class="os${on?' sel':''}${corLinha(r)}${flash.has(r.os)?' flash':''}" style="--c:${ST[s].c}"><input type="checkbox" class="ck" data-sel="${esc(r.os)}"${on?' checked':''} aria-label="Selecionar OS ${esc(r.os)}"><div class="t" data-open="${esc(r.os)}"><span class="tagid">${esc(r.tag||'sem TAG')}</span><b>${esc(r.equip)}</b><span class="tags">${tags}</span><div class="l2">OS ${esc(r.os)} · ${esc([r.modelo,r.fab].filter(Boolean).join(' '))}${r.serie?' · série '+esc(r.serie):''}${r.pat?' · pat. '+esc(r.pat):''} · aberta ${esc((r.abert||'').slice(0,10))}${(()=>{const d=dias(r.abert);return d!=null&&d>30?` <b style="color:${d>180?'var(--red)':'var(--amber)'}">(há ${d} dias)</b>`:''})()}</div>${c.corr?`<div class="corr">⚠ ${esc(c.corr.motivo)}</div>`:''}${c.obs?`<div class="obs">📝 ${esc(c.obs)}</div>`:''}</div><div class="acts">${b}</div></div>`}
+  const ondeL=s==='afazer'?ondeHTML(ondeEq(r)):'';
+  return`<div class="os${on?' sel':''}${corLinha(r)}${flash.has(r.os)?' flash':''}" style="--c:${ST[s].c}"><input type="checkbox" class="ck" data-sel="${esc(r.os)}"${on?' checked':''} aria-label="Selecionar OS ${esc(r.os)}"><div class="t" data-open="${esc(r.os)}"><span class="tagid">${esc(r.tag||'sem TAG')}</span><b>${esc(r.equip)}</b><span class="tags">${tags}</span><div class="l2">OS ${esc(r.os)} · ${esc([r.modelo,r.fab].filter(Boolean).join(' '))}${r.serie?' · série '+esc(r.serie):''}${r.pat?' · pat. '+esc(r.pat):''} · aberta ${esc((r.abert||'').slice(0,10))}${(()=>{const d=dias(r.abert);return d!=null&&d>30?` <b style="color:${d>180?'var(--red)':'var(--amber)'}">(há ${d} dias)</b>`:''})()}</div>${ondeL}${c.corr?`<div class="corr">⚠ ${esc(c.corr.motivo)}</div>`:''}${c.obs?`<div class="obs">📝 ${esc(c.obs)}</div>`:''}</div><div class="acts">${b}</div></div>`}
 function renderRegistrar(k){renderPipe(k);opts('fEquip','equip','Todos os equipamentos');opts('fSetor','setor','Todos os setores');
-  const want0=searching()||fCorr||fMulti||fTent?STG.todas:STG[fStage],ns=REL.filter(r=>baseFilter(r,true)&&want0.includes(stage(r.os))),nA=ns.filter(r=>r.sit==='Aberta').length,nP=ns.filter(r=>r.sit==='Pendente').length,base=REL.filter(r=>baseFilter(r));
+  const want0=searching()||fCorr||fMulti||fTent||fInv?STG.todas:STG[fStage],ns=REL.filter(r=>baseFilter(r,true)&&want0.includes(stage(r.os))),nA=ns.filter(r=>r.sit==='Aberta').length,nP=ns.filter(r=>r.sit==='Pendente').length,base=REL.filter(r=>baseFilter(r));
   {const nt={'':0,cal:0,prev:0,se:0};for(const r of REL.filter(r=>{const k=fTipo;fTipo='';const ok=baseFilter(r);fTipo=k;return ok})){nt['']++;nt[tipoK(r)]++}
    $('segTipo').innerHTML=[['','Todos os tipos'],['cal','Calibração'],['prev','Preventiva'],['se','Seg. elétrica']].map(([v,l])=>`<button data-tipo="${v}" class="${fTipo===v?'on':''}">${l}<b>${nt[v]}</b></button>`).join('');
    {const ne=RELALL.filter(extDe).length;$('segMan').innerHTML=[['int','Internas',RELALL.length-ne],['ext','🏭 Externas',ne],['todas','Todas',RELALL.length]].map(([v,l,n])=>`<button data-man="${v}" class="${fMan===v?'on':''}">${l}<b>${n}</b></button>`).join('')}
+   {const fi=$('fInv');fi.classList.toggle('hide',!INV.size&&!fInv);fi.textContent=`🔎 Investigar (${INV.size})`;fi.classList.toggle('on',fInv);$('invAviso').classList.toggle('hide',!INV.size||fInv);$('invAvisoN').textContent=INV.size;}
    {const nt=REL.filter(r=>tentMes(r.os,mesAtual()).some(a=>a.st!=='OK')).length,ft=$('fTent');ft.textContent=`📋 NL/ND em ${mesLabel(mesAtual())} (${nt})`;ft.style.background=fTent?'#5b2d91':'';ft.style.color=fTent?'#fff':'#5b2d91'}
    let nm=0;for(const v of SIB.values())if(v.length>1)nm++;const fm=$('fMulti');fm.textContent=`🔗 Mesmo equipamento (${nm})`;fm.classList.toggle('on',fMulti);if(fMulti){fm.style.background='#e8590c';fm.style.color='#fff'}else{fm.style.background='';fm.style.color='#c2410c'}}
   $('segSit').innerHTML=[['','Todas',ns.length],['Aberta','Abertas',nA],['Pendente','Pendentes',nP]].map(([v,l,n])=>`<button data-sit="${v}" class="${fSit===v?'on':''}">${l}<b>${n}</b></button>`).join('');
-  const want=searching()||fCorr||fMulti||fTent?STG.todas:STG[fStage],L=base.filter(r=>want.includes(stage(r.os))).sort((a,b)=>abKey(a.abert).localeCompare(abKey(b.abert)));
-  const pb=$('pmBar');pb.classList.toggle('hide',fSit!=='Pendente');if(fSit==='Pendente'){const cnt={};const P2=REL.filter(r=>{if(r.sit!=='Pendente')return false;const T=terms(),eq=$('fEquip').value,se=$('fSetor').value;if(eq&&r.equip!==eq)return false;if(se&&r.setor!==se)return false;if(fCorr&&!emCorr(r))return false;if(T.length&&!hit(r,T))return false;return true});for(const r of P2){const k=pmOf(r.os)||'sem';cnt[k]=(cnt[k]||0)+1}
+  const want=searching()||fCorr||fMulti||fTent||fInv?STG.todas:STG[fStage],L=base.filter(r=>want.includes(stage(r.os))).sort((a,b)=>abKey(a.abert).localeCompare(abKey(b.abert)));
+  const pb=$('pmBar');pb.classList.toggle('hide',fSit!=='Pendente');if(fSit==='Pendente'){const cnt={};const P2=REL.filter(r=>{if(r.sit!=='Pendente')return false;const T=terms(),eq=$('fEquip').value,se=$('fSetor').value;if(eq&&r.equip!==eq)return false;if(se&&r.setor!==se)return false;if(fCorr&&!emCorr(r))return false;if(fInv&&!INV.has(r.os))return false;if(T.length&&!hit(r,T))return false;return true});for(const r of P2){const k=pmOf(r.os)||'sem';cnt[k]=(cnt[k]||0)+1}
     pb.innerHTML=[['','Todos os motivos',P2.length],['sem','Sem motivo',cnt.sem||0],...PM.map(([k,l])=>[k,l,cnt[k]||0]).filter(x=>x[2])].map(([k,l,n])=>`<button data-fpm="${k}" class="${fPm===k?'on':''}">${esc(l)}<b>${n}</b></button>`).join('')}
   const T=terms();$('sInfo').textContent=T.length?`${L.length} OS encontrada${L.length===1?'':'s'} para ${T.length>1?T.length+' TAGs/termos':'“'+$('fBusca').value.trim()+'”'} — buscando em todas as etapas`+(()=>{const o=fMan==='todas'?0:RELALL.filter(r=>manK(r)!==fMan&&hit(r,T)).length;return o?` · ${o} em ${fMan==='ext'?'Internas':'🏭 Externas'} (troque o filtro)`:''})()+(T.length>1?` · não encontrados: ${T.filter(t=>!REL.some(r=>norm(r.tag)===t||norm(r.os)===t||norm(r.serie)===t||norm(r.pat)===t)).join(', ')||'nenhum'}`:''):'';
   for(const os of [...sel])if(!L.some(r=>r.os===os))sel.delete(os);
@@ -665,7 +673,7 @@ function renderImport(){$('impBox').classList.toggle('hide',!canImp);$('impNo').
   $('impBox').innerHTML=['cal','prev','se'].map(k=>{const t=T[k]||(k==='cal'&&META&&!META.tipos?{em:META.em,arquivo:META.arquivo}:null);return`<div class="imp" style="--c:${IMPC[k]}"><h3>${TIPOS[k].l==='Seg. elétrica'?'Segurança elétrica':TIPOS[k].l}</h3><p>${cnt[k]} OS no sistema${t?` · última importação ${esc(br(t.em))}`:' · nunca importado'}</p><label class="drop"><input type="file" class="hide" data-imp="${k}" accept=".xlsx,.xls,.csv" multiple><b>Importar ${k==='cal'?'calibrações':k==='prev'?'preventivas':'segurança elétrica'}</b></label></div>`}).join('');
   const H=(META&&META.hist)||[];$('tHist').innerHTML=H.length?'<thead><tr><th>Data</th><th>Tipo</th><th>Arquivo</th><th class="n">OS</th><th class="n">Novas</th><th class="n">Fechadas</th><th>Por</th></tr></thead><tbody>'+H.slice().reverse().map(h=>`<tr><td>${esc(br(h.em))}</td><td>${esc(h.tipo?TIPOS[h.tipo].l:'Calibração')}</td><td>${esc(h.arquivo)}</td><td class="n">${h.total}</td><td class="n">${h.novas}</td><td class="n">${h.sairam}</td><td>${esc(h.por||'')}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td>Nenhuma importação ainda.</td></tr></tbody>'}
 
-function render(){const k=counts();renderStatus(k);const v=location.hash.slice(1)||'registrar';if(v!=='registrar')sel.clear();renderLote();
+function render(){try{buildInv()}catch(e){console.warn(e)}const k=counts();renderStatus(k);const v=location.hash.slice(1)||'registrar';if(v!=='registrar')sel.clear();renderLote();
   if(v==='geral')renderGeral();else if(v==='importar')renderImport();else if(v==='horas')renderHoras();else if(v==='procs')renderProcs();else if(v==='ocorr')renderOcorr();else if(v==='painel')renderPainel();else if(v==='fech')renderFech();else if(v==='corr')renderCorr();else if(v==='fechadas')renderFechadas();else if(v==='avulsos')renderAvulsos();else renderRegistrar(k);
   if(v!=='registrar')$('lote').classList.remove('on');
   $('sub').textContent=META?`Atualizado em ${br(META.em)} · ${RELALL.filter(r=>!extDe(r)).length} OS internas${RELALL.some(extDe)?' + '+RELALL.filter(extDe).length+' externas':''} · lançamento no Neovero toda sexta`:(db?'Nenhum relatório importado ainda':'Conectando…')}
@@ -698,6 +706,8 @@ document.addEventListener('click',e=>{const t=e.target;
   const cvm=t.closest('[data-cvman]');if(cvm){cvMan=cvm.dataset.cvman;renderCorr();return}
   const cvs=t.closest('[data-cvst]');if(cvs){cvSt=cvs.dataset.cvst;renderCorr();return}
   const clb=t.closest('[data-clib]');if(clb){const os=clb.dataset.clib;if(cvConf!==os){cvConf=os;renderCorr();setTimeout(()=>{if(cvConf===os){cvConf='';renderCorr()}},4000);return}cvConf='';const c=ctl(os);apply([[os,{corrLib:{data:today(),por:uid||''},...(c.pmot==='corretiva'?{pmot:''}:{})}]],`Corretiva concluída: ${RELMAP.get(os)?.tag||'OS '+os} liberado para ${['feita','lancada'].includes(stage(os))?'seguir':'calibração/preventiva'}`);return}
+  const iv=t.closest('[data-inv]');if(iv){const[os,rz]=iv.dataset.inv.split('|');invMarcar(os,rz);return}
+  const ivr=t.closest('[data-invreset]');if(ivr){apply([[ivr.dataset.invreset,{inv:null}]],'Investigação reaberta');return}
   const avs=t.closest('[data-avst]');if(avs){avSt=avs.dataset.avst;renderAvulsos();return}
   const avp=t.closest('[data-avp]');if(avp){const[k,p]=avp.dataset.avp.split('|');avPasso(k,p);return}
   const avt=t.closest('[data-avtxt]');if(avt){copiar(avTexto(ctl(avt.dataset.avtxt)));return}
@@ -741,7 +751,7 @@ $('pmClr').onclick=()=>{const L=pmTarget;closePm();apply(L.map(os=>[os,{pmot:''}
 
 $('fTent').onclick=()=>{fTent=!fTent;render()};
 $('fMulti').onclick=()=>{fMulti=!fMulti;render()};
-$('fCorr').onclick=()=>{fCorr=!fCorr;render()};
+$('fCorr').onclick=()=>{fCorr=!fCorr;render()};$('fInv').onclick=()=>{fInv=!fInv;render()};$('invVer').onclick=()=>{fInv=true;render()};
 const MOTS=['Fora da tolerância','Não liga','Bateria com defeito','Sensor/cabo danificado','Alarme não funciona','Dano físico/carcaça','Display com falha','Vazamento','Ruído anormal'];
 function corrText(os){const r=RELMAP.get(os)||ctl(os),m=$('cmMot').value.trim();return`Equipamento: ${r.equip||''}${r.modelo?' '+r.modelo:''}${r.fab?' ('+r.fab+')':''}\nTAG: ${r.tag||'-'}${r.serie?' · Nº série: '+r.serie:''}${r.pat?' · Patrimônio: '+r.pat:''}\nSetor: ${r.setor||'-'}\nOrigem: calibração OS ${os} em ${br(ctl(os).exec||today())}.\nMotivo: ${m||'(descreva o motivo)'}\nEquipamento encaminhado para manutenção corretiva.`}
 function openC(os){cmOs=os;const r=RELMAP.get(os)||ctl(os),c=ctl(os).corr||{};closeD();$('cmT').textContent=(c.motivo?'Corretiva':'Enviar para corretiva')+' — '+(r.tag||'OS '+os);$('cmS').textContent=`${r.equip||''} · ${r.setor||''} · calibração OS ${os}`;
@@ -1009,6 +1019,29 @@ function exportRel(){if(typeof XLSX==='undefined'){toast('O gerador de Excel nã
   const it=recItens(m).filter(x=>B.includes(x.r));XLSX.utils.book_append_sheet(wb,xSheet(tentRows(it,m),TENT_COLS),'Tentativas '+mesLabel(m).replace('/','-'));
   salvarXlsx(wb,`Relatorio_OS_${pTipo?TIPOS[pTipo].sh:'TODAS'}_${pMan}_${today()}.xlsx`)}
 $('pXls').onclick=exportRel;$('oXls').onclick=exportTent;
+/* ---------- onde está o equipamento (considera todas as OS do mesmo equipamento) ---------- */
+function ondeEq(r){const oss=SIB.get(eqKey(r))||[r.os],ma=mesAtual();let b=null;const add=(p,txt,cls)=>{if(!b||p<b.p)b={p,txt,cls}};
+  for(const os of oss){const rr=RELMAP.get(os);if(!rr)continue;const c=ctl(os),m=pmOf(os),tp=TIPOS[tipoK(rr)].sh,de=os===r.os?'':` (pela OS de ${tp})`;
+    if(emCorr(rr))add(1,`Em corretiva${c.corr&&c.corr.osn?' — OS '+c.corr.osn:''}: deve estar na oficina/sala da engenharia, não no setor${de}`,'cr');
+    else if(m==='externa')add(2,`Em serviço externo / assistência técnica: não está no hospital${de}`,'cr');
+    else if(m==='baixa')add(3,`Desativado / baixa${de}`,'cr');
+    const t=tentMes(os,ma);if(t.length){const l=t[t.length-1],d=br(l.em.slice(0,10)).slice(0,5);
+      if(l.st==='NL')add(4,`Não localizado em ${d}${l.locais&&l.locais.length?' — já procurado: '+listaPt(l.locais):''} (${t.filter(a=>a.st==='NL').length} tentativa${t.filter(a=>a.st==='NL').length>1?'s':''} no mês)${de}`,'nl');
+      else if(l.st==='ND')add(5,`Setor não liberou em ${d}${motCurto(l)?': '+motCurto(l):''}${de}`,'nd')}
+    else if(m==='naoloc')add(6,`Marcado como não localizado${de}`,'nl');else if(m==='setor')add(7,`Setor não liberou (motivo da pendência)${de}`,'nd')}
+  return b}
+const ondeHTML=(o,big)=>o?`<div class="onde ${o.cls}${big?' big':''}">${o.p<=3?'⛔ <b>Não precisa procurar no setor:</b> ':'📍 '}${esc(o.txt)}</div>`:'';
+/* ---------- investigar: o mesmo equipamento teve OS fechada no Neovero e esta continua aberta ---------- */
+let INV=new Map(),fInv=false;
+function buildInv(){INV=new Map();const T=(META&&META.tipos)||{},A=[...arqAll().values()].filter(x=>!RELMAP.has(x.os));if(!A.length)return;const byK=new Map();for(const x of A){const k=eqKey(x),o=byK.get(k);if(!o||x._em>o._em)byK.set(k,x)}
+  for(const r of RELALL){if(!pendente(r.os)||ctl(r.os).inv)continue;const h=byK.get(eqKey(r));if(!h||tipoK(h)===tipoK(r))continue;const imp=(T[tipoK(r)]||{}).em||'';if(imp&&imp<h._em)continue;INV.set(r.os,h)}}
+const INVR={esq:'Foi feita — faltou fechar a OS',pend:'Está pendente (motivo registrado)',naofeita:'Não foi feita no mês'};
+function invBox(os){const h=INV.get(os),c=ctl(os);if(c.inv)return`<div class="invd ok">🔎 Caso investigado em ${esc(br(c.inv.em))} por ${esc(c.inv.por||'')}: <b>${esc(INVR[c.inv.r]||c.inv.r)}</b>${c.inv.obs?' — '+esc(c.inv.obs):''} <button class="ghost cpb" data-invreset="${esc(os)}">refazer</button></div>`;if(!h)return'';
+  return`<div class="invd"><b>🔎 Investigar:</b> a OS de <b>${esc(TIPOS[tipoK(h)].l)}</b> deste equipamento (OS ${esc(h.os)}) foi fechada no Neovero (saiu na importação de ${esc(br(h._em))})${['feita','lancada'].includes(h._st)?' — feita por '+esc(h._exe||'nós'):''}, mas <b>esta OS continua aberta</b>. Por quê?
+  <input id="invObs" placeholder="Observação (opcional)" style="width:100%;margin:8px 0"><div class="acts" style="justify-content:flex-start;flex-wrap:wrap"><button class="b-done" data-inv="${esc(os)}|esq">✓ Foi feita, faltou fechar</button><button class="b-go" data-inv="${esc(os)}|pend">⏳ Está pendente</button><button class="ghost" data-inv="${esc(os)}|naofeita">✗ Não foi feita</button></div></div>`}
+function invMarcar(os,rz){const obs=($('invObs')||{}).value||'';apply([[os,{inv:{r:rz,em:today(),por:uid||'',obs:obs.trim()}}]],'Caso registrado: '+INVR[rz]);
+  if(rz==='esq')setTimeout(()=>openFz([os]),150);else if(rz==='pend')setTimeout(()=>openPm([os]),150);else closeD()}
+
 /* ---------- registros avulsos: equipamento fora do Neovero (inativado, sem cadastro, sem OS) já executado ---------- */
 const AV_SIT={inativado:'Inativado no Neovero',semcad:'Sem cadastro no Neovero',semos:'Cadastro ativo, mas sem OS aberta',outro:'Outra situação'};
 const avPassos=v=>[...(v.sit==='semos'?[]:[['sol',v.sit==='semcad'?'Cadastro solicitado':'Reativação solicitada'],['reat',v.sit==='semcad'?'Cadastrado no Neovero':'Reativado no Neovero']]),['os','OS aberta no Neovero'],['cert','Certificado anexado'],['lanc','Lançada no Neovero']];
@@ -1070,7 +1103,7 @@ $('dEtq').onclick=()=>openEtq([cur]);
 let dpTipo='',dpMan='int',dpInc={naoloc:false,setor:false,padrao:false};
 const DP_SEMPRE=['corretiva','externa','baixa'];
 function dpItens(){const ma=mesAtual(),se=$('dpSetor').value;return RELALL.filter(r=>{if(!pendente(r.os))return false;if(dpMan!=='todas'&&manK(r)!==dpMan)return false;if(dpTipo&&tipoK(r)!==dpTipo)return false;if(se&&(r.setor||'(sem setor)')!==se)return false;
-    if(emCorr(r))return false;const m=pmOf(r.os);if(DP_SEMPRE.includes(m))return false;if(['naoloc','setor','padrao'].includes(m)&&!dpInc[m])return false;
+    if(emCorr(r))return false;{const o=ondeEq(r);if(o&&(o.p<=3||o.p===4&&!dpInc.naoloc||o.p===5&&!dpInc.setor))return false}const m=pmOf(r.os);if(DP_SEMPRE.includes(m))return false;if(['naoloc','setor','padrao'].includes(m)&&!dpInc[m])return false;
     const t=tentMes(r.os,ma);if(t.length){const l=t[t.length-1].st;if(l==='NL'&&!dpInc.naoloc)return false;if(l==='ND'&&!dpInc.setor)return false}return true})
   .sort((a,b)=>(a.setor||'').localeCompare(b.setor||'','pt')||(a.equip||'').localeCompare(b.equip||'','pt')||(a.tag||'').localeCompare(b.tag||''))}
 function dpInfo(r){const c=ctl(r.os),t=tentMes(r.os,mesAtual()),m=pmOf(r.os),p=[];if(m)p.push(pmNome(m));if(t.length){const l=t[t.length-1];p.push(`${t.length} tentativa${t.length>1?'s':''} (últ. ${l.st} ${br(l.em.slice(0,10)).slice(0,5)})`)}if(c.obs)p.push(c.obs);return p.join(' · ')}
@@ -1269,7 +1302,7 @@ function openD(os){cur=os;const r=RELMAP.get(os)||{},c=ctl(os);$('dT').textConte
   $('dInfo').innerHTML=I.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
   $('dPrint').dataset.print=os;
   {const m=mesAtual(),T=tentMes(os,m),H=(c.tent||[]).filter(a=>mesOf(a)!==m);$('dOc').innerHTML=`<div class="f"><label>Recolhimento — tentativas em ${esc(mesLabel(m))} (${T.length}${T.length>3?'':'/3'})</label>${T.map(a=>`<div class="sub" style="font-size:13px;margin:3px 0">${tn(a.n)} · ${esc(brDT(a.em))} · <b>${a.st}</b>${motCurto(a)?' · <i>'+esc(motCurto(a))+'</i>':''} · ${a.recusa?'🚫 recusa':'✍ '+esc(a.nome||'')}${a.reg?' ('+esc(a.reg)+')':''} · téc. ${esc(a.tec||a.quem||'')} <button class="ghost cpb" data-cptxt="${esc(os)}|${esc(a.id)}">📋 texto</button></div>`).join('')}${T.length?`<button class="ghost" data-cphist="${esc(os)}" style="width:100%;justify-content:flex-start;margin-top:4px">📋 Copiar o histórico do mês para colar na OS</button>`:''}${H.length?`<details style="margin-top:4px"><summary class="sub" style="font-size:12px;cursor:pointer">Histórico de meses anteriores (${H.length} tentativa${H.length>1?'s':''})</summary>${H.slice().reverse().map(a=>`<div class="sub" style="font-size:12px;margin:2px 0">${esc(mesLabel(mesOf(a)))} · ${tn(a.n)} · ${esc(brDT(a.em))} · <b>${a.st}</b> · ✍ ${esc(a.nome||'')}${a.reg?' ('+esc(a.reg)+')':''}</div>`).join('')}</details>`:''}<button class="ghost" data-tt="${esc(os)}" style="width:100%;justify-content:flex-start;margin-top:4px">📋 Registrar tentativa ${tn(T.length+1)}${T.length>=3?' — continua o histórico':''} (NL / ND / OK) com assinatura</button></div>`}
-  {const sb=sibs(os,true);$('dSib').innerHTML=sb.length?`<div class="sibbox"><b>🔗 Mesmo equipamento (${esc(r.tag||'')}):</b>${sb.map(x=>{const rr=RELMAP.get(x);return`<div style="margin-top:6px"><span class="tg tp ${tipoK(rr)}">${TIPOS[tipoK(rr)].sh}</span> ${esc(TIPOS[tipoK(rr)].l)} · OS ${esc(x)} · ${esc(ST[stage(x)].l)} <button class="ghost" data-open="${esc(x)}" style="min-height:26px;font-size:12px;padding:0 8px">abrir</button></div>`}).join('')}</div>`:''}
+  {const sb=sibs(os,true);$('dSib').innerHTML=invBox(os)+(pendente(os)&&r.os?ondeHTML(ondeEq(r),true):'')+(sb.length?`<div class="sibbox"><b>🔗 Mesmo equipamento (${esc(r.tag||'')}):</b>${sb.map(x=>{const rr=RELMAP.get(x);return`<div style="margin-top:6px"><span class="tg tp ${tipoK(rr)}">${TIPOS[tipoK(rr)].sh}</span> ${esc(TIPOS[tipoK(rr)].l)} · OS ${esc(x)} · ${esc(ST[stage(x)].l)} <button class="ghost" data-open="${esc(x)}" style="min-height:26px;font-size:12px;padding:0 8px">abrir</button></div>`}).join('')}</div>`:'')}
   $('dCorr').innerHTML=c.corr?`<div class="dcorr"><b>⚠ Corretiva${c.corr.osn?' — OS '+esc(c.corr.osn):' — falta abrir OS no Neovero'}</b><br>${esc(c.corr.motivo)}<br><button class="ghost" style="margin-top:8px;min-height:30px" data-corr="${esc(os)}">Editar corretiva / copiar texto</button></div>`:`<button class="b-corr" style="margin-bottom:14px" data-corr="${esc(os)}">⚠ Precisa de corretiva</button>`;
   $('dPm').innerHTML=r.sit==='Pendente'?`<div class="f"><label>Motivo da pendência</label><button class="ghost" data-pm="${esc(os)}" style="width:100%;justify-content:flex-start">${pmOf(os)?'⏸ '+esc(PML[pmOf(os)]):'+ Informar motivo da pendência'}</button></div>`:'';
   pickAnd(c.and||'Não iniciado');$('dExec').value=c.exec||'';$('dMin').value=fmtMin(c.min);$('dExe').innerHTML=exeOpts(exeOf(c)||(c.and==='Concluído'?'':uid));$('dLanc').checked=!!c.lanc;$('dDl').value=c.dlanc||'';$('dObs').value=c.obs||'';$('dDlBox').classList.toggle('hide',!c.lanc);
