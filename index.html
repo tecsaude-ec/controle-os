@@ -98,6 +98,7 @@ button.ghost{background:transparent;color:var(--ink)}button:disabled{opacity:.45
 .gh .pend{border:0;cursor:pointer;min-height:24px;font:700 11px Inter,sans-serif;padding:2px 10px}.gh .pend:hover{filter:brightness(1.1);text-decoration:underline}
 .flanc{min-height:38px;border-radius:8px;background:var(--panel);color:var(--green);border:1px solid var(--green);font-size:13px}.flanc.on{background:var(--green);color:#fff}
 .lancaj{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:light-dark(#e6f6ec,#123222);border:1px solid var(--green);border-radius:10px;padding:10px 12px;margin:0 0 10px}
+.ghd{display:inline-flex;align-items:center;gap:6px}.gprt{min-height:30px;padding:0 9px;background:transparent;color:var(--ink);border:1px solid var(--line);font-size:14px}.gprt:hover{background:var(--soft)}
 .ttrec{width:100%;margin:0 0 12px;background:transparent;color:#b42318;border:1px dashed #e4a49b;min-height:40px;font-weight:700}.ttrec.on{background:#b42318;color:#fff;border-style:solid}
 .tg.sg{background:#5b2d91;color:#fff}.tg.sg.r{background:var(--red)}.tg.sg.g{background:var(--green)}.tg.sg0{background:light-dark(#efe7f8,#2c1f3d);color:light-dark(#5b2d91,#cdb5f0)}
 .os .t{cursor:pointer}
@@ -429,6 +430,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
   <button class="b-done" data-bulk="feita">✓ Feitas</button>
   <button class="b-lanc" data-bulk="lancada">Lançadas no Neovero</button>
   <button style="background:#5b2d91;border-color:#5b2d91;color:#fff" data-bulk="pm">Motivo da pendência</button>
+  <button style="background:#fff;color:#111;border-color:#fff" data-bulk="rel">📄 Relação p/ busca</button>
   <button style="background:#fff;color:#111;border-color:#fff" data-bulk="etq">🏷 Etiquetas</button>
   <button style="background:#fff;color:#111;border-color:#fff" data-bulk="print">🖨 Imprimir</button>
   <button style="background:#5b2d91;border-color:#5b2d91;color:#fff" data-bulk="oc">📋 Tentativa NL/ND</button>
@@ -689,11 +691,11 @@ function renderRegistrar(k){renderPipe(k);opts('fEquip','equip','Todos os equipa
    const fl=$('fLanc'),nf=REL.filter(r=>stage(r.os)==='feita'&&baseFilter(r,true)).length;fl.textContent=`🚀 Só a lançar (${nf})`;fl.classList.toggle('on',fStage==='feita');
    if(fStage==='feita'){$('ljCopy').onclick=()=>copiar(LL.map(r=>{const c=ctl(r.os);return`OS ${r.os} · ${r.tag||''} ${r.equip||''} · ${r.setor||''} · executada ${br(c.exec)}${exeOf(c)?' · téc. '+exeOf(c):''}${c.min?' · '+fmtMin(c.min):''}`}).join('\n'));$('ljSel').onclick=()=>{LL.forEach(r=>sel.add(r.os));render()};$('ljSair').onclick=()=>{fStage='fazer';$('fSetor').value='';render()}}}
   if(!L.length){$('lista').innerHTML=`<div class="empty">${fStage==='feita'?'Nada para lançar no Neovero. 👍':'Nenhuma OS com esses filtros.'}</div>`;renderLote();return}
-  const G=new Map();for(const r of L){const g=r.setor||'(sem setor)';(G.get(g)||G.set(g,[]).get(g)).push(r)}
+  const G=new Map();for(const r of L){const g=r.setor||'(sem setor)';(G.get(g)||G.set(g,[]).get(g)).push(r)}LASTG=G;
   const auto=L.length<=40||$('fBusca').value.trim()!=='';
   const allBySetor=new Map();for(const r of REL){const g=r.setor||'(sem setor)';const o=allBySetor.get(g)||{t:0,afazer:0,andamento:0,feita:0,lancada:0,atr:0};o.t++;o[stage(r.os)]++;if(atrasada(r.os))o.atr++;allBySetor.set(g,o)}
   $('lista').innerHTML=[...G].sort((a,b)=>b[1].length-a[1].length).map(([g,rs])=>{const o=allBySetor.get(g),isOpen=auto||open.has(g),allSel=rs.every(r=>sel.has(r.os));
-    return`<div class="grp${isOpen?' open':''}"><div class="gh" data-grp="${esc(g)}"><input type="checkbox" class="ck" data-gsel="${esc(g)}"${allSel?' checked':''} aria-label="Selecionar todas de ${esc(g)}"><div><h3>${esc(g)}</h3><div class="meta">${rs.length} OS aqui · ${o.lancada+o.feita} de ${o.t} feitas no setor</div><div class="prog">${['lancada','feita'].map(s=>`<i style="width:${o[s]/o.t*100}%;background:${ST[s].c}"></i>`).join('')}</div></div>${o.atr?`<button type="button" class="pend r" data-lanc="${esc(g)}" title="Mostrar só as que faltam lançar neste setor">${o.atr} atrasada${o.atr>1?'s':''} · lançar</button>`:o.feita?`<button type="button" class="pend" data-lanc="${esc(g)}" title="Mostrar só as que faltam lançar neste setor">${o.feita} a lançar</button>`:'<span></span>'}<span class="chev">▶</span></div>${isOpen?`<div class="rows">${rs.map(rowHTML).join('')}</div>`:''}</div>`}).join('');
+    return`<div class="grp${isOpen?' open':''}"><div class="gh" data-grp="${esc(g)}"><input type="checkbox" class="ck" data-gsel="${esc(g)}"${allSel?' checked':''} aria-label="Selecionar todas de ${esc(g)}"><div><h3>${esc(g)}</h3><div class="meta">${rs.length} OS aqui · ${o.lancada+o.feita} de ${o.t} feitas no setor</div><div class="prog">${['lancada','feita'].map(s=>`<i style="width:${o[s]/o.t*100}%;background:${ST[s].c}"></i>`).join('')}</div></div>${o.atr?`<button type="button" class="pend r" data-lanc="${esc(g)}" title="Mostrar só as que faltam lançar neste setor">${o.atr} atrasada${o.atr>1?'s':''} · lançar</button>`:o.feita?`<button type="button" class="pend" data-lanc="${esc(g)}" title="Mostrar só as que faltam lançar neste setor">${o.feita} a lançar</button>`:'<span></span>'}<span class="ghd"><button type="button" class="gprt" data-gprint="${esc(g)}" title="Imprimir a relação de equipamentos deste setor (como está filtrada)">🖨</button><span class="chev">▶</span></span></div>${isOpen?`<div class="rows">${rs.map(rowHTML).join('')}</div>`:''}</div>`}).join('');
   flash.clear();renderLote()}
 function renderLote(){$('lote').classList.toggle('on',sel.size>0&&canWrite);$('lN').textContent=`${sel.size} selecionada${sel.size>1?'s':''}`}
 
@@ -741,13 +743,14 @@ const LBL={andamento:'em andamento',feita:'feita',lancada:'lançada no Neovero'}
 
 /* ---------- eventos ---------- */
 document.addEventListener('click',e=>{const t=e.target;
+  const gpr=t.closest('[data-gprint]');if(gpr){e.stopPropagation();imprimirRelacao(LASTG.get(gpr.dataset.gprint)||[],gpr.dataset.gprint);return}
   const lc=t.closest('[data-lanc]');if(lc){e.stopPropagation();fStage='feita';sel.clear();$('fSetor').value=lc.dataset.lanc;render();$('lancAj').scrollIntoView({block:'start',behavior:'smooth'});return}
   const st=t.closest('[data-stage]');if(st){const s=st.dataset.stage;fStage=fStage===s?'fazer':s;sel.clear();render();return}
   const mn=t.closest('[data-man]');if(mn){fMan=mn.dataset.man;applyExt();sel.clear();fStage=fMan==='ext'?'todas':'fazer';render();return}
   const tp=t.closest('[data-tipo]');if(tp){fTipo=tp.dataset.tipo;render();return}
   const si=t.closest('[data-sit]');if(si){fSit=si.dataset.sit;if(fSit!=='Pendente')fPm='';render();return}
   const ac=t.closest('[data-act]');if(ac){const os=ac.dataset.os,a=ac.dataset.act;if(a==='feita'){openFz([os]);return}if(a==='andamento'&&sibs(os).length){openSb(os);return}apply([[os,patchFor(a)]],`OS ${os} marcada como ${LBL[a]}`);return}
-  const bk=t.closest('[data-bulk]');if(bk){const a=bk.dataset.bulk,L=[...sel];if(a==='limpar'){sel.clear();render();return}if(a==='pm'){openPm([...sel]);return}if(a==='feita'){openFz([...sel]);return}if(a==='etq'){openEtq([...sel]);return}if(a==='print'){openPr([...sel]);return}if(a==='oc'){openTt([...sel]);return}sel.clear();apply(L.map(os=>[os,patchFor(a)]),`${L.length} OS marcada${L.length>1?'s':''} como ${LBL[a]}`);return}
+  const bk=t.closest('[data-bulk]');if(bk){const a=bk.dataset.bulk,L=[...sel];if(a==='limpar'){sel.clear();render();return}if(a==='pm'){openPm([...sel]);return}if(a==='feita'){openFz([...sel]);return}if(a==='etq'){openEtq([...sel]);return}if(a==='rel'){imprimirRelacao([...sel].map(os=>RELMAP.get(os)).filter(Boolean),'');return}if(a==='print'){openPr([...sel]);return}if(a==='oc'){openTt([...sel]);return}sel.clear();apply(L.map(os=>[os,patchFor(a)]),`${L.length} OS marcada${L.length>1?'s':''} como ${LBL[a]}`);return}
   const cvm=t.closest('[data-cvman]');if(cvm){cvMan=cvm.dataset.cvman;renderCorr();return}
   const cvs=t.closest('[data-cvst]');if(cvs){cvSt=cvs.dataset.cvst;renderCorr();return}
   const clb=t.closest('[data-clib]');if(clb){const os=clb.dataset.clib;if(cvConf!==os){cvConf=os;renderCorr();setTimeout(()=>{if(cvConf===os){cvConf='';renderCorr()}},4000);return}cvConf='';const c=ctl(os);apply([[os,{corrLib:{data:today(),por:uid||''},...(c.pmot==='corretiva'?{pmot:''}:{})}]],`Corretiva concluída: ${RELMAP.get(os)?.tag||'OS '+os} liberado para ${['feita','lancada'].includes(stage(os))?'seguir':'calibração/preventiva'}`);return}
@@ -1064,6 +1067,16 @@ function exportRel(){if(typeof XLSX==='undefined'){toast('O gerador de Excel nã
   const it=recItens(m).filter(x=>B.includes(x.r));XLSX.utils.book_append_sheet(wb,xSheet(tentRows(it,m),TENT_COLS),'Tentativas '+mesLabel(m).replace('/','-'));
   salvarXlsx(wb,`Relatorio_OS_${pTipo?TIPOS[pTipo].sh:'TODAS'}_${pMan}_${today()}.xlsx`)}
 $('pXls').onclick=exportRel;$('oXls').onclick=exportTent;
+
+/* ---------- relação de equipamentos para busca (imprimir o que está na tela) ---------- */
+let LASTG=new Map();
+function relInfo(r){const p=[],o=ondeEq(r),c=ctl(r.os);if(o)p.push(o.p===1?'⛔ NÃO PROCURAR: em corretiva':o.p===2?'⛔ NÃO PROCURAR: serviço externo':o.p===3?'⛔ NÃO PROCURAR: baixa':o.txt.replace(/ \(pela OS de [A-Z]+\)$/,'').slice(0,90));
+  for(const x of outrasDe(r))p.push(`Outra OS: ${outraInfo(x.tipo)[1]} ${x.os}`);const t=tentMes(r.os,mesAtual());if(t.length&&!o)p.push(`${t.length} tentativa(s), últ. ${t[t.length-1].st}`);if(c.obs)p.push(c.obs.slice(0,60));return p.join(' · ')}
+async function imprimirRelacao(rows,setor){rows=rows.slice().sort((a,b)=>(a.setor||'').localeCompare(b.setor||'','pt')||(a.equip||'').localeCompare(b.equip||'','pt')||(a.tag||'').localeCompare(b.tag||''));if(!rows.length){toast('Nada para imprimir');return}
+  toast('Montando a relação…');const fil=[fTipo?TIPOS[fTipo].l:'Todos os tipos',{int:'Internas',ext:'Externas',todas:'Internas e externas'}[fMan]||'',{fazer:'A fazer',feita:'Feitas, falta lançar',lancada:'Lançadas',todas:'Todas as etapas',afazer:'A fazer'}[fStage]||'',$('fBusca').value.trim()?'busca: '+$('fBusca').value.trim():''].filter(Boolean).join(' · ');
+  try{await pdfDePaginas(dispoPaginas({titulo:`RELAÇÃO DE EQUIPAMENTOS PARA BUSCA<br>${esc(setor||'SELEÇÃO')}`,por:12,rodape:'Relação de equipamentos para busca',lblExcl:'Setor',excluidos:setor||[...new Set(rows.map(r=>r.setor))].join(', '),geradoEm:brDT(agoraLocal()),geradoPor:uid,filtros:fil,
+      itens:rows.map(r=>({setor:r.setor||'',tag:r.tag||'',os:r.os,tipo:TIPOS[tipoK(r)].sh,equip:r.equip||'',modelo:[r.modelo,r.fab].filter(Boolean).join(' · '),serie:r.serie||'',pat:r.pat||'',info:relInfo(r)}))}),`Relacao_${(setor||'selecao').replace(/[^\wÀ-ú]+/g,'_')}_${today()}.pdf`);toast('Relação gerada')}catch(e){console.warn(e);toast('Não consegui gerar o PDF. Confira a internet e tente de novo.')}}
+
 /* ---------- relatório geral (outras OS do Neovero): referência cruzada, não entra no controle ---------- */
 const FOCO=/CALIBRA|PREVENT|SEGURAN|EL[EÉ]TRIC/;
 const OUTRA_INFO={EMPRESTIMO:['⛔','Empréstimo','pode estar emprestado fora do setor ou do hospital',2.5,'cr'],RECEBIMENTO:['⛔','Recebimento','equipamento em processo de recebimento — pode ainda não estar em uso no setor',2.6,'cr'],'ADM/GERENCIAL':['📍','ADM/gerencial','pode ser inativação, aguardando peça ou outro trâmite — confira antes de procurar',6.5,'nd'],'INSPEÇÃO':['📍','Inspeção','inspeção externa (ex.: IPEM/INMETRO) em aberto',6.6,'nd'],'INSTALAÇÃO':['📍','Instalação','instalação em aberto',6.7,'nd'],RONDA:['📍','Ronda','',9,'nd']};
