@@ -85,6 +85,7 @@ button.ghost{background:transparent;color:var(--ink)}button:disabled{opacity:.45
 .os.sel{background:var(--soft)}
 .legc{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11.5px;color:var(--mute);margin:0 0 8px}.legc span{display:inline-flex;align-items:center;gap:4px}.legc i{width:14px;height:12px;border-radius:3px;border:1px solid var(--line);background:var(--panel)}
 #ttCargo{display:flex;flex-wrap:wrap;gap:6px}#ttCargo button{flex:0 1 auto;width:auto;min-height:34px;padding:0 12px;font-size:13px}
+#dpInc .chk{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:500;color:var(--ink);margin:8px 0;cursor:pointer}#dpInc .chk input{width:20px;height:20px;min-height:0;margin:0;flex:none}
 .ttrec{width:100%;margin:0 0 12px;background:transparent;color:#b42318;border:1px dashed #e4a49b;min-height:40px;font-weight:700}.ttrec.on{background:#b42318;color:#fff;border-style:solid}
 .tg.sg{background:#5b2d91;color:#fff}.tg.sg.r{background:var(--red)}.tg.sg.g{background:var(--green)}.tg.sg0{background:light-dark(#efe7f8,#2c1f3d);color:light-dark(#5b2d91,#cdb5f0)}
 .os .t{cursor:pointer}
@@ -253,6 +254,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
       <select id="fEquip"></select>
       <select id="fSetor"></select>
       <button class="ghost mob" id="fMais">⚙ Mais filtros</button>
+      <button class="ghost" id="bDispo" title="Planilha para imprimir só os pendentes que dá para executar">🖨 Pendentes disponíveis</button>
       <button class="fcorr mfilt" id="fCorr">⚠ Corretivas</button>
       <button class="fcorr mfilt" id="fTent" style="color:#5b2d91">📋 NL/ND no mês</button>
     </div>
@@ -463,6 +465,15 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
 </div></div>
 <div id="print"></div>
 <nav class="bnav" id="bnav"><a href="#registrar" data-v="registrar"><i>📝</i>Registrar</a><a href="#painel" data-v="painel"><i>📊</i>Painel</a><a href="#ocorr" data-v="ocorr"><i>✍️</i>Assinaturas</a><a href="#fech" data-v="fech"><i>📅</i>Fechamento</a><a href="#" id="bMais"><i>☰</i>Mais</a></nav>
+<div class="modal" id="dispo"><div>
+  <h2 style="margin:0 0 4px">🖨 Planilha de pendentes disponíveis</h2><p class="note" style="margin:0 0 10px">Só os equipamentos pendentes que dá para executar. <b>Não entram:</b> em corretiva, assistência externa e baixa. Não localizados, setor não liberou e aguardando padrão só entram se você marcar.</p>
+  <div class="f"><label>Tipo</label><div class="seg" id="dpTipo"></div></div>
+  <div class="f"><label>Manutenção</label><div class="seg" id="dpMan"></div></div>
+  <div class="f"><label>Setor</label><select id="dpSetor" style="width:100%"></select></div>
+  <div id="dpInc" style="margin:4px 0 6px"></div>
+  <p id="dpRes" style="margin:8px 0 4px"></p><div id="dpPrev" style="margin-bottom:10px"></div>
+  <div class="acts" style="justify-content:flex-start;flex-wrap:wrap"><button id="dpPdf" style="background:#5b2d91;border-color:#5b2d91">🖨 Gerar planilha (PDF)</button><button class="ghost" id="dpXls">⬇ Excel</button><button class="ghost" id="dpX">Fechar</button></div>
+</div></div>
 <div class="modal sheet" id="mais"><div><div class="mlist"><a href="#corr">🔧 Corretivas</a><a href="#fechadas">✅ OS fechadas no Neovero</a><a href="#geral">📋 Visão geral</a><a href="#horas">⏱ Minhas horas</a><a href="#procs">📑 Procedimentos</a><a href="#importar">⬆ Importar relatório</a><button id="mPerfil">👤 <span id="mWho"></span> · trocar quem está usando</button><button id="mInst" class="hide">📲 Instalar app</button><button id="mSair">Sair da conta</button><button class="ghost" id="mX">Fechar</button></div></div></div>
 <div class="toast" id="toast"><span id="toastT"></span><button id="toastU" class="hide">Desfazer</button></div>
 
@@ -925,6 +936,35 @@ function exportRel(){if(typeof XLSX==='undefined'){toast('O gerador de Excel nã
   const it=recItens(m).filter(x=>B.includes(x.r));XLSX.utils.book_append_sheet(wb,xSheet(tentRows(it,m),TENT_COLS),'Tentativas '+mesLabel(m).replace('/','-'));
   salvarXlsx(wb,`Relatorio_OS_${pTipo?TIPOS[pTipo].sh:'TODAS'}_${pMan}_${today()}.xlsx`)}
 $('pXls').onclick=exportRel;$('oXls').onclick=exportTent;
+/* ---------- planilha de pendentes disponíveis ---------- */
+let dpTipo='',dpMan='int',dpInc={naoloc:false,setor:false,padrao:false};
+const DP_SEMPRE=['corretiva','externa','baixa'];
+function dpItens(){const ma=mesAtual(),se=$('dpSetor').value;return RELALL.filter(r=>{if(!pendente(r.os))return false;if(dpMan!=='todas'&&manK(r)!==dpMan)return false;if(dpTipo&&tipoK(r)!==dpTipo)return false;if(se&&(r.setor||'(sem setor)')!==se)return false;
+    if(emCorr(r))return false;const m=pmOf(r.os);if(DP_SEMPRE.includes(m))return false;if(['naoloc','setor','padrao'].includes(m)&&!dpInc[m])return false;
+    const t=tentMes(r.os,ma);if(t.length){const l=t[t.length-1].st;if(l==='NL'&&!dpInc.naoloc)return false;if(l==='ND'&&!dpInc.setor)return false}return true})
+  .sort((a,b)=>(a.setor||'').localeCompare(b.setor||'','pt')||(a.equip||'').localeCompare(b.equip||'','pt')||(a.tag||'').localeCompare(b.tag||''))}
+function dpInfo(r){const c=ctl(r.os),t=tentMes(r.os,mesAtual()),m=pmOf(r.os),p=[];if(m)p.push(pmNome(m));if(t.length){const l=t[t.length-1];p.push(`${t.length} tentativa${t.length>1?'s':''} (últ. ${l.st} ${br(l.em.slice(0,10)).slice(0,5)})`)}if(c.obs)p.push(c.obs);return p.join(' · ')}
+function renderDispo(){const base=RELALL.filter(r=>pendente(r.os)&&(dpMan==='todas'||manK(r)===dpMan)&&(!dpTipo||tipoK(r)===dpTipo)),se=$('dpSetor').value;
+  $('dpTipo').innerHTML=[['','Todos'],['cal','Calibração'],['prev','Preventiva'],['se','Seg. elétrica']].map(([v,l])=>`<button type="button" data-dptipo="${v}" class="${dpTipo===v?'on':''}">${l}</button>`).join('');
+  $('dpMan').innerHTML=[['int','Internas'],['ext','🏭 Externas'],['todas','Todas']].map(([v,l])=>`<button type="button" data-dpman="${v}" class="${dpMan===v?'on':''}">${l}</button>`).join('');
+  const sets=[...new Set(base.map(r=>r.setor||'(sem setor)'))].sort((a,b)=>a.localeCompare(b,'pt'));$('dpSetor').innerHTML='<option value="">Todos os setores</option>'+sets.map(x=>`<option${x===se?' selected':''}>${esc(x)}</option>`).join('');
+  $('dpInc').innerHTML=[['naoloc','Incluir não localizados (NL)'],['setor','Incluir os que o setor não liberou (ND)'],['padrao','Incluir aguardando padrão/analisador']].map(([k,l])=>`<label class="chk"><input type="checkbox" data-dpinc="${k}"${dpInc[k]?' checked':''}> ${l}</label>`).join('');
+  const L=dpItens(),fora=base.filter(r=>(!se||(r.setor||'(sem setor)')===se)).length-L.length;
+  $('dpRes').innerHTML=`<b>${L.length}</b> equipamento${L.length===1?'':'s'} pendente${L.length===1?'':'s'} disponíve${L.length===1?'l':'is'} · ${fora} ficaram de fora (corretiva, externa, baixa${dpInc.naoloc?'':', NL'}${dpInc.setor?'':', ND'}${dpInc.padrao?'':', padrão'})`;
+  $('dpPrev').innerHTML=L.slice(0,3).map(r=>`<div class="sub" style="font-size:12px">${esc(r.setor||'')} · <b>${esc(r.tag||'—')}</b> · ${esc(r.equip||'')}</div>`).join('')+(L.length>3?`<div class="sub" style="font-size:12px">+ ${L.length-3} na planilha…</div>`:'')}
+function openDispo(){$('dpSetor').value='';renderDispo();$('dispo').classList.add('on')}
+$('dispo').addEventListener('click',e=>{const t=e.target;if(t.id==='dispo'||t.id==='dpX'){$('dispo').classList.remove('on');return}
+  const a=t.closest('[data-dptipo]');if(a){dpTipo=a.dataset.dptipo;renderDispo();return}const b=t.closest('[data-dpman]');if(b){dpMan=b.dataset.dpman;renderDispo()}});
+$('dispo').addEventListener('change',e=>{const c=e.target.closest('[data-dpinc]');if(c){dpInc[c.dataset.dpinc]=c.checked;renderDispo();return}if(e.target.id==='dpSetor')renderDispo()});
+const dpFiltros=()=>[dpTipo?TIPOS[dpTipo].l:'Todos os tipos',{int:'Internas',ext:'Externas',todas:'Internas e externas'}[dpMan],$('dpSetor').value||'Todos os setores'].join(' · ');
+const dpExcl=()=>['corretiva','assistência externa','baixa',...(dpInc.naoloc?[]:['não localizados']),...(dpInc.setor?[]:['setor não liberou']),...(dpInc.padrao?[]:['aguardando padrão'])].join(', ');
+$('dpPdf').onclick=async()=>{const L=dpItens();if(!L.length){toast('Nenhum equipamento com esses filtros');return}toast('Montando a planilha…');
+  try{await pdfDePaginas(dispoPaginas({geradoEm:brDT(agoraLocal()),geradoPor:uid,filtros:dpFiltros(),excluidos:dpExcl(),itens:L.map(r=>({setor:r.setor||'',tag:r.tag||'',os:r.os,tipo:TIPOS[tipoK(r)].sh,equip:r.equip||'',modelo:[r.modelo,r.fab].filter(Boolean).join(' · '),serie:r.serie||'',pat:r.pat||'',info:dpInfo(r)}))}),`Pendentes_disponiveis_${today()}.pdf`);toast('Planilha gerada')}catch(e){console.warn(e);toast('Não consegui gerar o PDF. Confira a internet e tente de novo.')}};
+$('dpXls').onclick=()=>{if(typeof XLSX==='undefined'){toast('O gerador de Excel não carregou. Recarregue a página.');return}const L=dpItens();if(!L.length){toast('Nenhum equipamento com esses filtros');return}
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,xSheet(L,[['Setor',r=>r.setor,24],['IDEC / TAG',r=>r.tag,13],['OS',r=>r.os,12],['Tipo',r=>TIPOS[tipoK(r)].l,12],['Equipamento',r=>r.equip,28],['Modelo',r=>[r.modelo,r.fab].filter(Boolean).join(' · '),22],['Nº série',r=>r.serie,16],['Patrimônio',r=>r.pat,11],['Observação do sistema',r=>dpInfo(r),40],['Executado',r=>'',10],['Data',r=>'',10],['Técnico',r=>'',14]]),'Pendentes disponíveis');
+  salvarXlsx(wb,`Pendentes_disponiveis_${today()}.xlsx`)};
+$('bDispo').onclick=openDispo;
+
 /* ---------- OS fechadas no Neovero (saíram do relatório na importação) ---------- */
 let fcLote='',fcSt='todas';
 function arqLotes(){return[...CTL].filter(([k])=>k.startsWith('ENC:')).map(([k,v])=>({k,...v})).sort((a,b)=>b.k.localeCompare(a.k))}
@@ -1015,7 +1055,7 @@ $('fhFechar').onclick=async()=>{if(!fhConf){fhConf=1;renderFech();setTimeout(()=
 async function pdfDePaginas(pags,nome){await loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
   pags=pags.map((h,i)=>h.replace(/Página \d+ de [^<]+</,`Página ${i+1} de ${pags.length}<`));
   const box=document.createElement('div');box.style.cssText='position:fixed;left:-20000px;top:0;width:1047px;background:#fff';document.body.appendChild(box);const pdf=new jspdf.jsPDF('l','mm','a4');
-  try{for(let i=0;i<pags.length;i++){box.innerHTML='<style>'+PLAN_CSS+FECH_CSS+'.pl{width:1047px;height:718px}</style>'+pags[i];await Promise.all([...box.querySelectorAll('img')].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r})));
+  try{for(let i=0;i<pags.length;i++){box.innerHTML='<style>'+PLAN_CSS+FECH_CSS+DISPO_CSS+'.pl{width:1047px;height:718px}</style>'+pags[i];await Promise.all([...box.querySelectorAll('img')].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r})));
     const cv=await html2canvas(box.querySelector('.pl'),{scale:2,backgroundColor:'#ffffff'});if(i)pdf.addPage();pdf.addImage(cv.toDataURL('image/jpeg',0.9),'JPEG',10,10,277,190)}}finally{box.remove()}
   await entregar(new File([pdf.output('blob')],nome,{type:'application/pdf'}),()=>pdf.save(nome))}
 async function entregar(f,salvar){if(navigator.canShare&&navigator.canShare({files:[f]})&&/Android|iPhone|iPad/i.test(navigator.userAgent)){try{await navigator.share({files:[f],title:f.name});return}catch(e){if(e&&e.name==='AbortError')return}}salvar()}

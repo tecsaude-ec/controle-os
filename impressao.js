@@ -236,6 +236,23 @@ ${rodFech(o, pags.length + 1)}</section>`);
     return pags;
   };
 
+  // ---------- levantamento de pendentes disponíveis (para imprimir e levar a campo) ----------
+  window.dispoPaginas = function (o, logo) {
+    const POR = 13, pags = [], I = o.itens, tot = Math.max(1, Math.ceil(I.length / POR));
+    const cab = `<div class="hd"><div class="lg"><img src="${logo || 'logo.png'}" alt="TECSAÚDE"><span>Engenharia Clínica</span></div><div class="tt">EQUIPAMENTOS PENDENTES DISPONÍVEIS<br>PARA EXECUÇÃO</div><div class="lgd"><b>Gerado em:</b>&nbsp;${esc(o.geradoEm)}<br><b>Por:</b>&nbsp;${esc(o.geradoPor || '')}<br><b>Total:</b>&nbsp;${I.length} equipamentos</div></div>
+<div class="meta"><div><small>Unidade</small><b>UNIMED VITÓRIA</b></div><div><small>Filtros</small><b style="font-size:7.5pt">${esc(o.filtros)}</b></div><div><small>Não entram</small><b style="font-size:7pt">${esc(o.excluidos)}</b></div></div>`;
+    for (let i = 0; i < Math.max(1, I.length); i += POR) {
+      const ls = I.slice(i, i + POR);
+      pags.push(`<section class="pl fe dp">${cab}
+<table><colgroup><col style="width:7mm"><col style="width:32mm"><col style="width:17mm"><col style="width:17mm"><col style="width:12mm"><col style="width:46mm"><col style="width:27mm"><col style="width:15mm"><col style="width:20mm"><col style="width:16mm"><col style="width:22mm"><col></colgroup>
+<tr><th>✓</th><th>SETOR</th><th>IDEC</th><th>OS</th><th>TIPO</th><th>EQUIPAMENTO / MODELO</th><th>Nº SÉRIE</th><th>PATRIM.</th><th>OBSERVAÇÃO DO SISTEMA</th><th>DATA EXEC.</th><th>TÉCNICO</th><th>ANOTAÇÕES</th></tr>
+${ls.map(x => `<tr><td class="c"><span class="cb"></span></td><td>${esc(x.setor)}</td><td class="c"><b>${esc(x.tag)}</b></td><td class="c">${esc(x.os)}</td><td class="c">${esc(x.tipo)}</td><td><b>${esc(x.equip)}</b>${x.modelo ? `<br><span style="color:#555">${esc(x.modelo)}</span>` : ''}</td><td class="c">${esc(x.serie)}</td><td class="c">${esc(x.pat)}</td><td style="font-size:6.2pt">${esc(x.info)}</td><td></td><td></td><td></td></tr>`).join('') || '<tr><td colspan="12" class="c">Nenhum equipamento pendente disponível com esses filtros.</td></tr>'}</table>
+<div class="rod"><span>Levantamento de pendentes disponíveis · TECSAÚDE Engenharia Clínica</span><span>Marque ✓ ao executar e lance no sistema</span><span>Página ${pags.length + 1} de ${tot}</span></div></section>`);
+    }
+    return pags;
+  };
+  window.DISPO_CSS = `.pl.dp td{height:10.2mm;vertical-align:middle}.pl.dp .cb{display:inline-block;width:3.6mm;height:3.6mm;border:1px solid #333}`;
+
   window.procPara = function (equip) {
     const e = String(equip || '').toUpperCase();
     return (window.PROCEDIMENTOS || []).find(p => p.tipo === 'cal' && p.match.some(m => e.includes(m))) || null;
