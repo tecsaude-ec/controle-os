@@ -160,6 +160,29 @@ button.ghost{background:transparent;color:var(--ink)}button:disabled{opacity:.45
 .hb{display:grid;gap:7px}.hr{display:grid;grid-template-columns:minmax(90px,36%) 1fr auto;gap:10px;align-items:center;font-size:13px}.hr.click{cursor:pointer}.hr.click:hover .hl{text-decoration:underline}.hl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ht{height:16px;display:block}.hf{display:flex;gap:2px;height:100%;min-width:3px}.hf span{border-radius:0}.hf span:last-child{border-radius:0 4px 4px 0}.hv{font-size:13px;white-space:nowrap}
 .vb{display:flex;gap:10px;align-items:flex-end;height:200px;border-bottom:1px solid var(--line);padding-top:6px}.vg{flex:1;display:flex;flex-direction:column;height:100%;min-width:0}.vbars{flex:1;display:flex;gap:2px;align-items:flex-end;justify-content:center}.vbar{flex:0 1 22px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}.vbar span{width:100%;border-radius:4px 4px 0 0;min-height:0}.vbar small{font-size:11px;color:var(--mute)}.vg>b{font-size:12px;text-align:center;padding:6px 0 0;color:var(--mute);font-weight:600;position:relative;top:22px;margin-top:-16px}
 .vb{margin-bottom:24px}
+/* cabeçalho */
+header{padding:10px 0 0}
+.hd1{display:flex!important;align-items:center;justify-content:space-between;gap:16px;padding-bottom:10px;flex-wrap:nowrap!important}
+.hd1 .brand{flex-wrap:nowrap;min-width:0}.hd1 .logo{margin-bottom:0;flex:none}.hd1 h1{white-space:nowrap}.hd1 small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hd1 small{margin-bottom:0;margin-top:2px}
+header .acct{margin:0;gap:8px;align-items:center;flex:none}
+header .acct button{min-height:34px;border-radius:999px;font-size:13px;background:#ffffff14;border-color:#ffffff2e}
+header .acct button:hover{background:#ffffff26}
+header .acct .user{display:inline-flex;align-items:center;gap:8px;padding:0 14px 0 4px}
+header .acct .user i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--navy);font-weight:800;font-size:12px}
+header .acct .sair{background:transparent;border-color:transparent;opacity:.8}
+#nav{display:flex;gap:2px;align-items:flex-end;overflow:visible}
+#nav a{display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border-radius:10px 10px 0 0;opacity:.78;font-size:13.5px}
+#nav a i{font-style:normal;font-size:15px;line-height:1}
+#nav a:hover{opacity:1;background:#ffffff12}
+#nav a.on{opacity:1;background:var(--bg);color:var(--brand)}
+.nmore{position:relative;margin-left:auto}
+#nMore{background:transparent;border:0;color:#fff;opacity:.85;font-weight:600;font-size:13.5px;min-height:40px;border-radius:10px 10px 0 0;padding:0 16px}
+#nMore:hover{opacity:1;background:#ffffff12}#nMore.on{background:var(--bg);color:var(--brand);opacity:1}#nMore span{font-size:10px;margin-left:2px}
+.nmenu{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:250px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px #0004;padding:6px;gap:2px}
+.nmenu.on{display:grid}
+#nav .nmenu a{color:var(--ink);opacity:1;border-radius:8px;padding:10px 12px;font-size:14px}
+#nav .nmenu a:hover{background:var(--soft)}#nav .nmenu a.on{background:var(--soft);color:var(--brand)}
+@media(max-width:1000px){#nav a{padding:10px 11px}#nav a i{display:none}}
 .mob,.bnav{display:none}
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--navy);padding:4px 4px calc(4px + env(safe-area-inset-bottom));justify-content:space-around;border-top:1px solid #ffffff26;box-shadow:0 -6px 20px #0003}
 .bnav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;color:#fff;opacity:.72;text-decoration:none;font-size:10.5px;font-weight:600;padding:5px 2px;border-radius:9px;min-width:0}
@@ -233,23 +256,27 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header><div class="wrap">
-  <div class="brand"><span class="logo"><img src="logo.png" alt="TECSAÚDE"></span><div><h1>Controle de OS<span class="hm"> · Engenharia Clínica</span></h1><small><span id="sub">Carregando…</span></small></div></div>
-  <nav id="nav">
-    <a href="#registrar" data-v="registrar">Registrar</a>
-    <a href="#geral" data-v="geral">Visão geral</a>
-    <a href="#painel" data-v="painel">📊 Painel</a>
-    <a href="#horas" data-v="horas">Minhas horas</a>
-    <a href="#ocorr" data-v="ocorr">✍️ Assinaturas</a>
-    <a href="#fech" data-v="fech">📅 Fechamento</a>
-    <a href="#corr" data-v="corr">🔧 Corretivas</a>
-    <a href="#fechadas" data-v="fechadas">✅ Fechadas</a>
-    <a href="#avulsos" data-v="avulsos">➕ Avulsos</a>
-    <a href="#procs" data-v="procs">Procedimentos</a>
-    <a href="#importar" data-v="importar">Importar relatório</a>
-  </nav>
-  <div id="acct" class="acct hide"><button class="ghost hide" id="bInst" title="Instalar como aplicativo">📲 Instalar app</button><button class="ghost" id="bPerfil" title="Trocar quem está usando">👤 <span id="who"></span> · trocar</button><button class="ghost" id="bSair">Sair</button></div>
-</div></header>
+<header>
+  <div class="wrap hd1">
+    <div class="brand"><span class="logo"><img src="logo.png" alt="TECSAÚDE"></span><div><h1>Controle de OS<span class="hm"> · Engenharia Clínica</span></h1><small><span id="sub">Carregando…</span></small></div></div>
+    <div id="acct" class="acct hide"><button class="ghost hide" id="bInst" title="Instalar como aplicativo">📲 Instalar app</button><button class="ghost user" id="bPerfil" title="Trocar quem está usando"><i id="whoI">?</i><span id="who"></span></button><button class="ghost sair" id="bSair" title="Sair da conta">Sair</button></div>
+  </div>
+  <div class="wrap"><nav id="nav">
+    <a href="#registrar" data-v="registrar"><i>📝</i>Registrar</a>
+    <a href="#painel" data-v="painel"><i>📊</i>Painel</a>
+    <a href="#ocorr" data-v="ocorr"><i>✍️</i>Assinaturas</a>
+    <a href="#fech" data-v="fech"><i>📅</i>Fechamento</a>
+    <a href="#corr" data-v="corr"><i>🔧</i>Corretivas</a>
+    <a href="#geral" data-v="geral"><i>📋</i>Visão geral</a>
+    <div class="nmore"><button type="button" id="nMore" aria-haspopup="true">Mais <span>▾</span></button><div class="nmenu" id="nMenu">
+      <a href="#horas" data-v="horas"><i>⏱</i>Minhas horas</a>
+      <a href="#fechadas" data-v="fechadas"><i>✅</i>OS fechadas no Neovero</a>
+      <a href="#avulsos" data-v="avulsos"><i>➕</i>Registros avulsos</a>
+      <a href="#procs" data-v="procs"><i>📑</i>Procedimentos</a>
+      <a href="#importar" data-v="importar"><i>⬆</i>Importar relatório</a>
+    </div></div>
+  </nav></div>
+</header>
 <section class="status" id="status"><div class="wrap"><div><b id="stT">Conectando…</b><p id="stP"></p></div><button id="stB" class="hide">Ver o que falta lançar</button></div></section>
 
 <main class="wrap">
@@ -585,7 +612,7 @@ function sibs(os,all){const r=RELMAP.get(os);if(!r)return[];return(SIB.get(eqKey
 const tipoTag=r=>{const k=tipoK(r);return`<span class="tg tp ${k}">${TIPOS[k].sh}</span>`};
 const DSEM=['dom','seg','ter','qua','qui','sex','sáb'];
 const exeOf=c=>c.exe||c.por||'';
-function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'registrar';VIEWS.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));document.querySelectorAll('#nav a,#bnav a[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v===v));$('bMais').classList.toggle('on',!['registrar','painel','ocorr','fech'].includes(v));
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'registrar';VIEWS.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));document.querySelectorAll('#nav a,#bnav a[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v===v));$('nMore').classList.toggle('on',['horas','fechadas','avulsos','procs','importar'].includes(v));$('nMenu').classList.remove('on');$('bMais').classList.toggle('on',!['registrar','painel','ocorr','fech'].includes(v));
   let al=false;try{al=fechAlerta()}catch(e){}document.querySelectorAll('[data-v=fech]').forEach(a=>a.classList.toggle('alert',al));$('mais').classList.remove('on');render()}
 addEventListener('hashchange',route);
 
@@ -1402,13 +1429,14 @@ $('lLink').onclick=async()=>{const em=$('lEmail').value.trim();if(!em){$('lMsg')
   const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});$('lMsg').textContent=error?'Não consegui enviar. Fale com o responsável pelo sistema.':'Enviamos um link para esse e-mail. Ao abrir, você poderá criar uma nova senha.'};
 $('bSair').onclick=async()=>{await sb.auth.signOut();try{localStorage.removeItem('tec_quem')}catch(e){}location.reload()};
 $('bPerfil').onclick=()=>openQuem();
+$('nMore').onclick=e=>{e.stopPropagation();$('nMenu').classList.toggle('on')};document.addEventListener('click',e=>{if(!e.target.closest('.nmore'))$('nMenu').classList.remove('on')});document.addEventListener('keydown',e=>{if(e.key==='Escape')$('nMenu').classList.remove('on')});
 $('bMais').onclick=e=>{e.preventDefault();$('mWho').textContent=uid||'—';$('mInst').classList.toggle('hide',$('bInst').classList.contains('hide'));$('mais').classList.add('on')};
 $('mX').onclick=()=>$('mais').classList.remove('on');$('mais').onclick=e=>{if(e.target.id==='mais')$('mais').classList.remove('on')};
 $('mPerfil').onclick=()=>{$('mais').classList.remove('on');openQuem()};$('mSair').onclick=()=>$('bSair').click();$('mInst').onclick=()=>{$('mais').classList.remove('on');$('bInst').click()};
 $('fMais').onclick=()=>document.body.classList.toggle('showf');
 let EQUIPE=[];
 const getQuem=()=>{try{return localStorage.getItem('tec_quem')||''}catch(e){return''}};
-function setQuem(n){uid=n;try{localStorage.setItem('tec_quem',n)}catch(e){}$('who').textContent=n;$('quem').classList.remove('on');toast('Olá, '+n.split(' ')[0]+'!');render()}
+function setQuem(n){uid=n;try{localStorage.setItem('tec_quem',n)}catch(e){}$('who').textContent=n;$('whoI').textContent=(n||'?')[0].toUpperCase();$('quem').classList.remove('on');toast('Olá, '+n.split(' ')[0]+'!');render()}
 async function loadEquipe(){const {data}=await sb.from('equipe').select('nome').order('nome');EQUIPE=(data||[]).map(x=>x.nome)}
 let qGer=false;function openQuem(){$('qLista').innerHTML=EQUIPE.length?EQUIPE.map(n=>qGer?`<div class="qrow"><button type="button" data-quem="${esc(n)}" class="${n===uid?'on':''}">${esc(n)}</button><button type="button" class="qdel" data-qdel="${esc(n)}" aria-label="Remover ${esc(n)}">Remover</button></div>`:`<button type="button" data-quem="${esc(n)}" class="${n===uid?'on':''}">${esc(n)}${n===uid?' <small>(último a usar este aparelho)</small>':''}</button>`).join(''):'<p class="note">Ninguém cadastrado ainda. Adicione seu nome abaixo.</p>';
   $('qNovo').value='';$('quem').classList.add('on')}
@@ -1423,7 +1451,7 @@ let started=false;
 async function start(session){if(started)return;started=true;$('login').classList.remove('on');db=true;canImp=true;$('acct').classList.remove('hide');
   $('stT').textContent='Carregando…';
   try{await loadEquipe();await loadAll()}catch(e){$('stT').textContent='Sem conexão com os dados';$('status').className='status alarm';return}
-  const q=getQuem();if(q){uid=q;$('who').textContent=q}openQuem();
+  const q=getQuem();if(q){uid=q;$('who').textContent=q;$('whoI').textContent=q[0].toUpperCase()}openQuem();
   sb.channel('tec').on('postgres_changes',{event:'*',schema:'public',table:'os_ctl'},pl=>{const os=(pl.new&&pl.new.os)||(pl.old&&pl.old.os);if(String(os).startsWith('SIG:'))return;if(!os||LOCAL.has(os))return;if(pl.eventType==='DELETE')CTL.delete(os);else CTL.set(os,pl.new.data);render()})
     .on('postgres_changes',{event:'*',schema:'public',table:'rel_meta'},()=>loadAll())
     .subscribe();
