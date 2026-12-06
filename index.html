@@ -136,8 +136,8 @@ button.ghost{background:transparent;color:var(--ink)}button:disabled{opacity:.45
 .hrow .hm{font:700 14px "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}.hrow .hm.zero{color:var(--red);font-weight:600}
 .qrow{display:flex;gap:6px;align-items:stretch}.qrow>button:first-child{flex:1}.qrow .qdel{flex:none;background:transparent;color:var(--red);border:1px solid var(--line);padding:0 10px}.tg.co{background:light-dark(#fbe3df,#4a1f1a);color:light-dark(#a32a1c,#f3a497)}
 .os .t .corr{font-size:11px;margin-top:2px;color:light-dark(#a32a1c,#f3a497);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fcorr{min-height:38px;border-radius:8px;background:var(--panel);color:#c0392b;border:1px solid var(--line);font-size:12px}
-.fcorr.on{background:#c0392b;color:#fff;border-color:#c0392b}
+.fcorr{min-height:38px;border-radius:8px;background:var(--panel);color:light-dark(var(--fc,#c0392b),color-mix(in srgb,var(--fc,#c0392b) 55%,#fff));border:1px solid var(--line);font-size:12px}
+.fcorr.on{background:var(--fc,#c0392b)!important;color:#fff!important;border-color:var(--fc,#c0392b)!important}
 .modal{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:11;padding:12px}
 .modal.on{display:flex}.modal>div{background:var(--panel);border-radius:12px;width:min(560px,100%);max-height:94vh;overflow:auto;padding:20px;border-top:6px solid #c0392b}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.chips button{min-height:30px;font-size:11px;background:var(--soft);color:var(--ink);border:1px solid var(--line);font-weight:500;padding:0 10px}
@@ -293,17 +293,17 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
       <input id="fBusca" type="search" placeholder="🔎 TAG / IDEC (ex.: UTIN0265) — pode colar várias" autocomplete="off" enterkeyhint="search">
       <select id="fEquip"></select>
       <select id="fSetor"></select>
-      <button class="fcorr hide" id="fInv" style="color:#b54708">🔎 Investigar</button>
-      <button class="fcorr mfilt hide" id="fOut" style="color:#4b35b0">🗂 Outra OS aberta</button>
+      <button class="fcorr hide" id="fInv" style="--fc:#b54708">🔎 Investigar</button>
+      <button class="fcorr mfilt hide" id="fOut" style="--fc:#4b35b0">🗂 Outra OS aberta</button>
       <button class="ghost mob" id="fMais">⚙ Mais filtros</button>
       <button class="flanc" id="fLanc" title="Mostrar só as OS feitas que faltam lançar no Neovero">🚀 Só a lançar</button>
       <button class="ghost" id="bDispo" title="Planilha para imprimir só os pendentes que dá para executar">🖨 Pendentes disponíveis</button>
       <button class="fcorr mfilt" id="fCorr">⚠ Corretivas</button>
-      <button class="fcorr mfilt" id="fTent" style="color:#5b2d91">📋 NL/ND no mês</button>
+      <button class="fcorr mfilt" id="fTent" style="--fc:#5b2d91">📋 NL/ND no mês</button>
     </div>
     <div class="bar" id="bar2">
       <div class="seg" id="segTipo"></div>
-      <button class="fcorr" id="fMulti" style="color:#c2410c">🔗 Mesmo equipamento</button>
+      <button class="fcorr" id="fMulti" style="--fc:#c2410c">🔗 Mesmo equipamento</button>
       <div class="seg" id="segMan"></div>
     </div>
     <div class="pmbar hide" id="pmBar"></div>
@@ -674,8 +674,8 @@ function renderRegistrar(k){renderPipe(k);opts('fEquip','equip','Todos os equipa
    {const ne=RELALL.filter(extDe).length;$('segMan').innerHTML=[['int','Internas',RELALL.length-ne],['ext','🏭 Externas',ne],['todas','Todas',RELALL.length]].map(([v,l,n])=>`<button data-man="${v}" class="${fMan===v?'on':''}">${l}<b>${n}</b></button>`).join('')}
    {const fo=$('fOut'),no=REL.filter(r=>pendente(r.os)&&outrasDe(r).length).length;fo.classList.toggle('hide',!no&&!fOut);fo.textContent=`🗂 Outra OS aberta (${no})`;fo.classList.toggle('on',fOut);}
    {const fi=$('fInv');fi.classList.toggle('hide',!INV.size&&!fInv);fi.textContent=`🔎 Investigar (${INV.size})`;fi.classList.toggle('on',fInv);$('invAviso').classList.toggle('hide',!INV.size||fInv);$('invAvisoN').textContent=INV.size;}
-   {const nt=REL.filter(r=>tentMes(r.os,mesAtual()).some(a=>a.st!=='OK')).length,ft=$('fTent');ft.textContent=`📋 NL/ND em ${mesLabel(mesAtual())} (${nt})`;ft.style.background=fTent?'#5b2d91':'';ft.style.color=fTent?'#fff':'#5b2d91'}
-   let nm=0;for(const v of SIB.values())if(v.length>1)nm++;const fm=$('fMulti');fm.textContent=`🔗 Mesmo equipamento (${nm})`;fm.classList.toggle('on',fMulti);if(fMulti){fm.style.background='#e8590c';fm.style.color='#fff'}else{fm.style.background='';fm.style.color='#c2410c'}}
+   {const nt=REL.filter(r=>tentMes(r.os,mesAtual()).some(a=>a.st!=='OK')).length,ft=$('fTent');ft.textContent=`📋 NL/ND em ${mesLabel(mesAtual())} (${nt})`;ft.classList.toggle('on',fTent);ft.style.color=fTent?'#fff':'#5b2d91'}
+   let nm=0;for(const v of SIB.values())if(v.length>1)nm++;const fm=$('fMulti');fm.textContent=`🔗 Mesmo equipamento (${nm})`;fm.classList.toggle('on',fMulti);fm.classList.toggle('on',fMulti)}
   $('segSit').innerHTML=[['','Todas',ns.length],['Aberta','Abertas',nA],['Pendente','Pendentes',nP]].map(([v,l,n])=>`<button data-sit="${v}" class="${fSit===v?'on':''}">${l}<b>${n}</b></button>`).join('');
   const want=searching()||fCorr||fMulti||fTent||fInv||fOut?STG.todas:STG[fStage],L=base.filter(r=>want.includes(stage(r.os))).sort((a,b)=>abKey(a.abert).localeCompare(abKey(b.abert)));
   const pb=$('pmBar');pb.classList.toggle('hide',fSit!=='Pendente');if(fSit==='Pendente'){const cnt={};const P2=REL.filter(r=>{if(r.sit!=='Pendente')return false;const T=terms(),eq=$('fEquip').value,se=$('fSetor').value;if(eq&&r.equip!==eq)return false;if(se&&r.setor!==se)return false;if(fCorr&&!emCorr(r))return false;if(fInv&&!INV.has(r.os))return false;if(fOut&&!outrasDe(r).length)return false;if(T.length&&!hit(r,T))return false;return true});for(const r of P2){const k=pmOf(r.os)||'sem';cnt[k]=(cnt[k]||0)+1}
