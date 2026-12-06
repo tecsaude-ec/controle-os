@@ -99,6 +99,9 @@ button.ghost{background:transparent;color:var(--ink)}button:disabled{opacity:.45
 .flanc{min-height:38px;border-radius:8px;background:var(--panel);color:var(--green);border:1px solid var(--green);font-size:13px}.flanc.on{background:var(--green);color:#fff}
 .lancaj{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:light-dark(#e6f6ec,#123222);border:1px solid var(--green);border-radius:10px;padding:10px 12px;margin:0 0 10px}
 .ghd{display:inline-flex;align-items:center;gap:6px}.gprt{min-height:30px;padding:0 9px;background:transparent;color:var(--ink);border:1px solid var(--line);font-size:14px}.gprt:hover{background:var(--soft)}
+.ttlw{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px}.ttl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line);font-size:13px}.ttl:last-child{border-bottom:0}.ttle small{display:block;color:var(--mute);font-size:11px}
+.ttlb{display:inline-flex;gap:3px}.ttlb button{min-height:28px;padding:0 9px;font-size:12px;background:var(--soft);color:var(--ink);border:1px solid var(--line)}.ttlb button.on.NL{background:var(--c-nl);color:#fff;border-color:transparent}.ttlb button.on.ND{background:var(--c-nd);color:#fff;border-color:transparent}.ttlb button.on.OK{background:var(--c-ok);color:#fff;border-color:transparent}
+.gtx{}@media(max-width:700px){.gtx{display:none}}.gtt{min-height:30px;padding:0 9px;background:transparent;color:#5b2d91;border:1px solid light-dark(#d6c6ee,#4a3866);font-size:12px;font-weight:700}
 .ttrec{width:100%;margin:0 0 12px;background:transparent;color:#b42318;border:1px dashed #e4a49b;min-height:40px;font-weight:700}.ttrec.on{background:#b42318;color:#fff;border-style:solid}
 .tg.sg{background:#5b2d91;color:#fff}.tg.sg.r{background:var(--red)}.tg.sg.g{background:var(--green)}.tg.sg0{background:light-dark(#efe7f8,#2c1f3d);color:light-dark(#5b2d91,#cdb5f0)}
 .os .t{cursor:pointer}
@@ -510,7 +513,8 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
 <div class="modal" id="tt"><div style="border-top-color:#5b2d91;max-width:560px">
   <div class="dh"><h2 id="ttT" style="margin:0">Tentativa</h2><button class="ghost" id="ttX">Fechar</button></div>
   <p class="note" id="ttS"></p>
-  <div class="f"><label>Status</label><div class="pmopts" id="ttSt"></div></div>
+  <div class="f"><label id="ttStL">Status</label><div class="pmopts" id="ttSt"></div></div>
+  <div class="f hide" id="ttLstF"><label>Equipamentos desta assinatura — <b id="ttLstC"></b>. Toque em NL / ND / OK para mudar só um.</label><div class="ttlw" id="ttLst"></div></div>
   <div class="f hide" id="ttMotF"><label>Por que o setor não liberou? <b style="color:var(--red)">obrigatório</b></label><div class="chips" id="ttMot"></div></div>
   <div class="f hide" id="ttLocF"><label>Onde o equipamento foi procurado? <b style="color:var(--red)">marque pelo menos um</b></label><div class="chips" id="ttLoc"></div></div>
   <div class="f hide" id="ttDetF"><label id="ttDetL">Detalhe (opcional)</label><input id="ttDet" style="width:100%" maxlength="160"></div>
@@ -695,7 +699,7 @@ function renderRegistrar(k){renderPipe(k);opts('fEquip','equip','Todos os equipa
   const auto=L.length<=40||$('fBusca').value.trim()!=='';
   const allBySetor=new Map();for(const r of REL){const g=r.setor||'(sem setor)';const o=allBySetor.get(g)||{t:0,afazer:0,andamento:0,feita:0,lancada:0,atr:0};o.t++;o[stage(r.os)]++;if(atrasada(r.os))o.atr++;allBySetor.set(g,o)}
   $('lista').innerHTML=[...G].sort((a,b)=>b[1].length-a[1].length).map(([g,rs])=>{const o=allBySetor.get(g),isOpen=auto||open.has(g),allSel=rs.every(r=>sel.has(r.os));
-    return`<div class="grp${isOpen?' open':''}"><div class="gh" data-grp="${esc(g)}"><input type="checkbox" class="ck" data-gsel="${esc(g)}"${allSel?' checked':''} aria-label="Selecionar todas de ${esc(g)}"><div><h3>${esc(g)}</h3><div class="meta">${rs.length} OS aqui · ${o.lancada+o.feita} de ${o.t} feitas no setor</div><div class="prog">${['lancada','feita'].map(s=>`<i style="width:${o[s]/o.t*100}%;background:${ST[s].c}"></i>`).join('')}</div></div>${o.atr?`<button type="button" class="pend r" data-lanc="${esc(g)}" title="Mostrar só as que faltam lançar neste setor">${o.atr} atrasada${o.atr>1?'s':''} · lançar</button>`:o.feita?`<button type="button" class="pend" data-lanc="${esc(g)}" title="Mostrar só as que faltam lançar neste setor">${o.feita} a lançar</button>`:'<span></span>'}<span class="ghd"><button type="button" class="gprt" data-gprint="${esc(g)}" title="Imprimir a relação de equipamentos deste setor (como está filtrada)">🖨</button><span class="chev">▶</span></span></div>${isOpen?`<div class="rows">${rs.map(rowHTML).join('')}</div>`:''}</div>`}).join('');
+    return`<div class="grp${isOpen?' open':''}"><div class="gh" data-grp="${esc(g)}"><input type="checkbox" class="ck" data-gsel="${esc(g)}"${allSel?' checked':''} aria-label="Selecionar todas de ${esc(g)}"><div><h3>${esc(g)}</h3><div class="meta">${rs.length} OS aqui · ${o.lancada+o.feita} de ${o.t} feitas no setor</div><div class="prog">${['lancada','feita'].map(s=>`<i style="width:${o[s]/o.t*100}%;background:${ST[s].c}"></i>`).join('')}</div></div>${o.atr?`<button type="button" class="pend r" data-lanc="${esc(g)}" title="Mostrar só as que faltam lançar neste setor">${o.atr} atrasada${o.atr>1?'s':''} · lançar</button>`:o.feita?`<button type="button" class="pend" data-lanc="${esc(g)}" title="Mostrar só as que faltam lançar neste setor">${o.feita} a lançar</button>`:'<span></span>'}<span class="ghd"><button type="button" class="gtt" data-gtt="${esc(g)}" title="Registrar tentativa NL/ND/OK de todos os pendentes deste setor com uma assinatura só">✍️<span class="gtx"> Assinar setor</span></button><button type="button" class="gprt" data-gprint="${esc(g)}" title="Imprimir a relação de equipamentos deste setor (como está filtrada)">🖨</button><span class="chev">▶</span></span></div>${isOpen?`<div class="rows">${rs.map(rowHTML).join('')}</div>`:''}</div>`}).join('');
   flash.clear();renderLote()}
 function renderLote(){$('lote').classList.toggle('on',sel.size>0&&canWrite);$('lN').textContent=`${sel.size} selecionada${sel.size>1?'s':''}`}
 
@@ -743,6 +747,7 @@ const LBL={andamento:'em andamento',feita:'feita',lancada:'lançada no Neovero'}
 
 /* ---------- eventos ---------- */
 document.addEventListener('click',e=>{const t=e.target;
+  const gtt=t.closest('[data-gtt]');if(gtt){e.stopPropagation();const L=(LASTG.get(gtt.dataset.gtt)||[]).filter(r=>pendente(r.os)).map(r=>r.os);if(!L.length){toast('Nenhuma OS pendente neste setor');return}openTt(L,'NL');return}
   const gpr=t.closest('[data-gprint]');if(gpr){e.stopPropagation();imprimirRelacao(LASTG.get(gpr.dataset.gprint)||[],gpr.dataset.gprint);return}
   const lc=t.closest('[data-lanc]');if(lc){e.stopPropagation();fStage='feita';sel.clear();$('fSetor').value=lc.dataset.lanc;render();$('lancAj').scrollIntoView({block:'start',behavior:'smooth'});return}
   const st=t.closest('[data-stage]');if(st){const s=st.dataset.stage;fStage=fStage===s?'fazer':s;sel.clear();render();return}
@@ -907,12 +912,12 @@ function mkPad(cv){const P={drawn:false};const ctx=cv.getContext('2d');let last=
   cv.addEventListener('pointermove',e=>{if(!last)return;const p=pt(e);ctx.beginPath();ctx.moveTo(...last);ctx.lineTo(...p);ctx.stroke();last=p;P.drawn=true});
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>cv.addEventListener(ev,()=>{last=null}));
   P.img=()=>{const o=document.createElement('canvas');o.width=480;o.height=144;const x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,480,144);x.drawImage(cv,0,0,480,144);return o.toDataURL('image/png')};return P}
-let ttList=[],ttSt='NL',PAD=null;
+let ttList=[],ttSt='NL',PAD=null,ttPer=new Map();const stOf2=os=>ttPer.get(os)||ttSt;const ttHas=k=>ttList.some(os=>stOf2(os)===k);const ttAllOK=()=>ttList.every(os=>stOf2(os)==='OK');
 function openTt(list,st){closeD();if(!uid){openQuem();toast('Escolha quem está usando');return}
   const m=mesAtual();ttList=list.filter(os=>RELMAP.has(os));if(!ttList.length)return;
-  ttSt=st||'NL';const one=ttList.length===1,r=RELMAP.get(ttList[0]),prev=one?tentMes(ttList[0],m):[];
+  ttSt=st||'NL';ttPer=new Map();const one=ttList.length===1,r=RELMAP.get(ttList[0]),prev=one?tentMes(ttList[0],m):[];
   $('ttT').textContent=one?`Tentativa ${prev.length+1}${prev.length>=3?' (além das 3 — continua registrando)':' de 3'} — ${r.tag||'OS '+ttList[0]}`:`Tentativa em ${ttList.length} equipamentos`;
-  $('ttS').innerHTML=one?`${esc(r.equip)} · ${esc(r.setor)} · OS ${esc(ttList[0])} · ${esc(mesLabel(m))}${prev.length?'<br>'+prev.map(a=>`${tn(a.n)} · ${esc(brDT(a.em))} · <b>${a.st}</b> · ${esc(a.nome||'')}`).join('<br>'):''}`:`${esc([...new Set(ttList.map(os=>RELMAP.get(os).setor))].join(', '))} · a mesma assinatura vale para cada linha da planilha.`;
+  $('ttS').innerHTML=one?`${esc(r.equip)} · ${esc(r.setor)} · OS ${esc(ttList[0])} · ${esc(mesLabel(m))}${prev.length?'<br>'+prev.map(a=>`${tn(a.n)} · ${esc(brDT(a.em))} · <b>${a.st}</b> · ${esc(a.nome||'')}`).join('<br>'):''}`:`<b>${esc([...new Set(ttList.map(os=>RELMAP.get(os).setor))].join(', '))}</b> · ${esc(mesLabel(m))} · <b>uma assinatura só</b> vale para todos os equipamentos da lista abaixo (cada um fica registrado separado, com o seu texto e a sua linha na planilha).`;
   $('ttNome').value='';$('ttReg').value='';$('ttDet').value='';ttRec=false;ttCargo='';ttMot='';ttLoc=[];$('ttTest').innerHTML='<option value="">Sem testemunha</option>'+EQUIPE.filter(n=>n!==uid).map(n=>`<option>${esc(n)}</option>`).join('');renderTtSt();$('tt').classList.add('on');setTimeout(()=>{PAD=PAD||mkPad($('ttSig'));PAD.reset();PAD2=PAD2||mkPad($('ttSig2'));PAD2.reset()},60)}
 let ttRec=false,ttCargo='',PAD2=null,ttMot='',ttLoc=[];
 const ND_MOT=['equipamento em uso no paciente','paciente em precaução/isolamento','setor sem equipamento reserva para substituir','alta demanda/lotação do setor no momento','equipamento reservado para procedimento ou cirurgia','responsável ausente ou não autorizou a liberação','Outro motivo'];
@@ -926,21 +931,22 @@ function textoTent(os,a){const r=RELMAP.get(os)||arqAll().get(os)||ctl(os)||{},e
   if(a.st==='NL')return`${ida} ${a.recusa?`O equipamento não foi localizado no setor (responsável: ${resp}).`:`Junto com ${resp}, o equipamento não foi localizado no setor.`}${a.locais&&a.locais.length?' Locais verificados: '+listaPt(a.locais)+'.':''}${det}${rc}${tt}`;
   const mot=a.mot==='Outro motivo'?(a.det||'motivo não informado'):a.mot||'motivo não informado';
   return`${ida} ${a.recusa?`O setor não liberou o equipamento devido a: ${mot} (responsável: ${resp}).`:`O equipamento não foi liberado pelo setor devido a: ${mot}, conforme informado por ${resp}.`}${a.mot==='Outro motivo'?'':det}${rc}${tt}`}
-function ttDraft(){const os=ttList[0];return{n:tentMes(os,mesAtual()).length+1,st:ttSt,em:agoraLocal(),nome:$('ttNome').value.trim()||'[nome]',reg:$('ttReg').value.trim(),tec:uid,cargo:ttSt!=='OK'?ttCargo:'',recusa:ttRec&&ttSt!=='OK',test:ttRec?$('ttTest').value:'',mot:ttSt==='ND'?ttMot:'',locais:ttSt==='NL'?ttLoc:[],det:$('ttDet').value.trim()}}
+function ttDraft(){const os=ttList.find(o=>stOf2(o)!=='OK')||ttList[0],st0=stOf2(os);return{n:tentMes(os,mesAtual()).length+1,st:st0,em:agoraLocal(),nome:$('ttNome').value.trim()||'[nome]',reg:$('ttReg').value.trim(),tec:uid,cargo:st0!=='OK'?ttCargo:'',recusa:ttRec&&st0!=='OK',test:ttRec?$('ttTest').value:'',mot:st0==='ND'?ttMot:'',locais:st0==='NL'?ttLoc:[],det:$('ttDet').value.trim()}}
 function renderTtTxt(){if(!ttList.length)return;$('ttTxt').textContent=textoTent(ttList[0],ttDraft())+(ttList.length>1?`  (e o mesmo texto para os outros ${ttList.length-1} equipamentos, com os dados de cada um)`:'')}const CARGOS=['Enfermeiro(a)','Técnico(a) de enfermagem','Coordenador(a)','Administrativo / recepção','Outro'];
 const nivelProva=a=>a.recusa?(a.test?'Recusa do setor — declarada pelo técnico, com testemunha':'Recusa do setor — declarada pelo técnico, sem testemunha'):a.st==='OK'?'Técnico (recebimento)':a.reg?'Assinado pelo setor, com registro':a.cargo?'Assinado pelo setor (nome + cargo)':'Assinado pelo setor';
-function renderTtSt(){$('ttSt').innerHTML=Object.entries(OCM).map(([k,l])=>`<button type="button" data-tts="${k}" class="${ttSt===k?'on':''}"><b>${k}</b> · ${l}</button>`).join('');
-  const ok=ttSt==='OK';if(ok)ttRec=false;$('ttRec').classList.toggle('hide',ok);$('ttRec').classList.toggle('on',ttRec);$('ttRec').textContent=ttRec?'🚫 Recusa do setor — toque para desfazer':'🚫 O setor se recusou a assinar';
+function renderTtSt(){$('ttStL').textContent=ttList.length>1?'Status (aplica a todos — depois ajuste um por um na lista)':'Status';$('ttSt').innerHTML=Object.entries(OCM).map(([k,l])=>`<button type="button" data-tts="${k}" class="${ttSt===k?'on':''}"><b>${k}</b> · ${l}</button>`).join('');
+  const ok=ttAllOK();if(ok)ttRec=false;$('ttRec').classList.toggle('hide',ok);$('ttRec').classList.toggle('on',ttRec);$('ttRec').textContent=ttRec?'🚫 Recusa do setor — toque para desfazer':'🚫 O setor se recusou a assinar';
   $('ttQuem').textContent=ok?'Técnico que recebeu o equipamento':ttRec?'Quem do setor se recusou':'Responsável do setor que confirma';
   $('ttNome').placeholder=ok?'Nome do técnico':ttRec?'Nome ou descrição (ex.: enfermeira do plantão da manhã)':'Nome';$('ttReg').placeholder=ok?'Opcional':'COREN / matrícula (opcional)';
   $('ttCargoF').classList.toggle('hide',ok);$('ttCargoL').textContent=ttRec?'Cargo de quem se recusou (se souber)':'Cargo de quem assina';
   $('ttCargo').innerHTML=CARGOS.map(c=>`<button type="button" data-ttc="${esc(c)}" class="${ttCargo===c?'on':''}">${esc(c)}</button>`).join('');
   $('ttSigL').textContent=ok?'Assinatura do técnico':ttRec?`Assinatura do técnico que declara a recusa (${uid||'técnico'})`:'Assinatura do responsável do setor';
   $('ttTestF').classList.toggle('hide',!ttRec);$('ttSig2W').classList.toggle('hide',!$('ttTest').value);
-  $('ttMotF').classList.toggle('hide',ttSt!=='ND');$('ttLocF').classList.toggle('hide',ttSt!=='NL');$('ttDetF').classList.remove('hide');
+  $('ttMotF').classList.toggle('hide',!ttHas('ND'));$('ttLocF').classList.toggle('hide',!ttHas('NL'));
+  {const multi=ttList.length>1;$('ttLstF').classList.toggle('hide',!multi);if(multi){const c={NL:0,ND:0,OK:0};ttList.forEach(os=>c[stOf2(os)]++);$('ttLstC').textContent=`${ttList.length} equipamentos · ${c.NL} NL · ${c.ND} ND · ${c.OK} OK`;$('ttLst').innerHTML=ttList.map(os=>{const r=RELMAP.get(os)||{},k0=stOf2(os);return`<div class="ttl"><span class="tagid">${esc(r.tag||'—')}</span><span class="ttle">${esc(r.equip||'')}<small>OS ${esc(os)}${r.serie?' · série '+esc(r.serie):''}</small></span><span class="ttlb">${['NL','ND','OK'].map(k=>`<button type="button" data-ttp="${esc(os)}|${k}" class="${k0===k?'on '+k:''}">${k}</button>`).join('')}</span></div>`}).join('')}}$('ttDetF').classList.remove('hide');
   $('ttMot').innerHTML=ND_MOT.map(m=>`<button type="button" data-ttm="${esc(m)}" class="${ttMot===m?'on':''}">${esc(m[0].toUpperCase()+m.slice(1))}</button>`).join('');
   $('ttLoc').innerHTML=NL_LOC.map(m=>`<button type="button" data-ttl="${esc(m)}" class="${ttLoc.includes(m)?'on':''}">${ttLoc.includes(m)?'✓ ':''}${esc(m[0].toUpperCase()+m.slice(1))}</button>`).join('');
-  const outro=ttSt==='ND'&&ttMot==='Outro motivo';$('ttDetL').innerHTML=outro?'Descreva o motivo <b style="color:var(--red)">obrigatório</b>':'Detalhe (opcional — ex.: leito 5, paciente em VM, plantão noturno)';$('ttDet').placeholder=outro?'Ex.: equipamento aguardando higienização pela enfermagem':'';
+  const outro=ttHas('ND')&&ttMot==='Outro motivo';$('ttDetL').innerHTML=outro?'Descreva o motivo <b style="color:var(--red)">obrigatório</b>':'Detalhe (opcional — ex.: leito 5, paciente em VM, plantão noturno)';$('ttDet').placeholder=outro?'Ex.: equipamento aguardando higienização pela enfermagem':'';
   renderTtTxt();
   if(ok&&!$('ttNome').value)$('ttNome').value=uid}
 $('ttMot').onclick=e=>{const b=e.target.closest('[data-ttm]');if(b){ttMot=ttMot===b.dataset.ttm?'':b.dataset.ttm;renderTtSt()}};
@@ -950,21 +956,22 @@ $('ttRec').onclick=()=>{ttRec=!ttRec;if(ttRec&&$('ttNome').value===uid)$('ttNome
 $('ttCargo').onclick=e=>{const b=e.target.closest('[data-ttc]');if(b){ttCargo=ttCargo===b.dataset.ttc?'':b.dataset.ttc;renderTtSt()}};
 $('ttTest').onchange=()=>{$('ttSig2W').classList.toggle('hide',!$('ttTest').value);setTimeout(()=>{PAD2=PAD2||mkPad($('ttSig2'));PAD2.reset()},30)};
 $('ttLim2').onclick=()=>PAD2&&PAD2.reset();
-$('ttSt').onclick=e=>{const b=e.target.closest('[data-tts]');if(b){ttSt=b.dataset.tts;renderTtSt()}};
+$('ttSt').onclick=e=>{const b=e.target.closest('[data-tts]');if(b){ttSt=b.dataset.tts;ttPer=new Map();renderTtSt()}};
+$('ttLst').onclick=e=>{const b=e.target.closest('[data-ttp]');if(b){const[os,k]=b.dataset.ttp.split('|');k===ttSt?ttPer.delete(os):ttPer.set(os,k);renderTtSt()}};
 $('ttLim').onclick=()=>PAD&&PAD.reset();
 const closeTt=()=>$('tt').classList.remove('on');$('ttX').onclick=closeTt;
 $('ttOk').onclick=async()=>{const nome=$('ttNome').value.trim(),reg=$('ttReg').value.trim();
-  const rec=ttRec&&ttSt!=='OK',test=rec?$('ttTest').value:'';
+  const rec=ttRec&&!ttAllOK(),test=rec?$('ttTest').value:'';
   if(!nome){toast(rec?'Descreva quem se recusou (nome ou função/plantão)':'Informe o nome de quem assina');$('ttNome').focus();return}
-  if(ttSt!=='OK'&&!rec&&!ttCargo){toast('Toque no cargo de quem assina');return}
-  const det=$('ttDet').value.trim();if(ttSt==='ND'&&!ttMot){toast('Escolha o motivo de o setor não ter liberado');$('ttMotF').scrollIntoView({block:'center'});return}
-  if(ttSt==='ND'&&ttMot==='Outro motivo'&&det.length<5){toast('Descreva o motivo no campo de detalhe');$('ttDet').focus();return}
-  if(ttSt==='NL'&&!ttLoc.length){toast('Marque onde o equipamento foi procurado');$('ttLocF').scrollIntoView({block:'center'});return}
+  if(!ttAllOK()&&!rec&&!ttCargo){toast('Toque no cargo de quem assina');return}
+  const det=$('ttDet').value.trim();if(ttHas('ND')&&!ttMot){toast('Escolha o motivo de o setor não ter liberado');$('ttMotF').scrollIntoView({block:'center'});return}
+  if(ttHas('ND')&&ttMot==='Outro motivo'&&det.length<5){toast('Descreva o motivo no campo de detalhe');$('ttDet').focus();return}
+  if(ttHas('NL')&&!ttLoc.length){toast('Marque onde o equipamento foi procurado');$('ttLocF').scrollIntoView({block:'center'});return}
   if(!PAD.drawn){toast(rec?'Falta a assinatura do técnico':'Falta a assinatura');return}if(test&&!(PAD2&&PAD2.drawn)){toast('Falta a assinatura da testemunha (ou escolha “Sem testemunha”)');return}
   const imgS=PAD.img(),imgT=test?PAD2.img():'',img=imgS+(imgT?'|T|'+imgT:''),m=mesAtual(),em=agoraLocal(),ua=devInfo(),L=ttList;$('ttOk').disabled=true;
   try{const ops=[];for(const os of L){const n=tentMes(os,m).length+1;const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-      const a={id,n,mes:m,st:ttSt,em,nome,reg,tec:uid,ua,sig:'SIG:'+os+':'+id,...(ttSt!=='OK'&&ttCargo?{cargo:ttCargo}:{}),...(rec?{recusa:true,test}:{}),...(ttSt==='ND'?{mot:ttMot}:{}),...(ttSt==='NL'?{locais:[...ttLoc]}:{}),...(det?{det}:{})};a.texto=textoTent(os,a);a.hash=await sha256(hashBase(os,a,img));
-      if(!(await writeCtl(a.sig,{img:imgS,...(imgT?{imgT}:{}),os,hash:a.hash})))throw new Error('sig');ops.push([os,{tent:[...(ctl(os).tent||[]),a],...(ttSt==='NL'?{pmot:'naoloc'}:ttSt==='ND'?{pmot:'setor'}:{})}])}
+      const stI=stOf2(os),a={id,n,mes:m,st:stI,em,nome,reg,tec:uid,ua,sig:'SIG:'+os+':'+id,...(stI!=='OK'&&ttCargo?{cargo:ttCargo}:{}),...(rec&&stI!=='OK'?{recusa:true,test}:{}),...(stI==='ND'?{mot:ttMot}:{}),...(stI==='NL'?{locais:[...ttLoc]}:{}),...(det?{det}:{}),...(L.length>1?{lote:L.length}:{})};a.texto=textoTent(os,a);a.hash=await sha256(hashBase(os,a,img));
+      if(!(await writeCtl(a.sig,{img:imgS,...(imgT?{imgT}:{}),os,hash:a.hash})))throw new Error('sig');ops.push([os,{tent:[...(ctl(os).tent||[]),a],...(stI==='NL'?{pmot:'naoloc'}:stI==='ND'?{pmot:'setor'}:{})}])}
     closeTt();sel.clear();apply(ops,`Tentativa registrada e assinada${ops.length>1?' em '+ops.length+' equipamentos':''}`)}
   catch(e){toast('Não consegui salvar a assinatura. Confira a internet e tente de novo.')}finally{$('ttOk').disabled=false}};
 /* aba Ocorrências: planilha do mês */
