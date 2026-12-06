@@ -89,6 +89,9 @@ button.ghost{background:transparent;color:var(--ink)}button:disabled{opacity:.45
 .etvg{display:grid;gap:14px}.etvc{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--soft)}.etvh{margin-bottom:8px}.etvw{display:flex;justify-content:center;overflow-x:auto}.etvw .etq{width:78mm;height:37mm;flex:none;border-style:solid;border-color:#bbb;box-shadow:0 2px 8px #0002}@media(max-width:430px){.etvc{padding:10px 6px}.etvw .etq{zoom:.88}}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{flex:0 1 auto;width:auto;min-height:34px;padding:0 12px;font-size:13px;background:var(--soft);color:var(--ink);border:1px solid var(--line)}.chips button.on{background:#5b2d91;color:#fff;border-color:#5b2d91}
 .ttxt{background:light-dark(#f6f2fb,#241a33);border:1px solid light-dark(#dccdf0,#4a3866);border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.45}.cpb{min-height:24px!important;padding:0 8px!important;font-size:11.5px!important}
+.avc{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--amber);border-radius:10px;padding:12px;margin-bottom:10px}.avc.ok{border-left-color:var(--green)}.avh{margin-bottom:8px}
+.avp{display:flex;flex-wrap:wrap;gap:6px}.avs{display:flex;align-items:center;gap:8px;flex:1 1 150px;min-height:44px;padding:6px 10px;text-align:left;background:var(--soft);color:var(--ink);border:1px solid var(--line);font-size:13px;line-height:1.2}.avs i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);font-weight:700;flex:none}.avs.on{background:light-dark(#e3f5e8,#13301e);border-color:var(--green)}.avs.on i{background:var(--green);color:#fff;border-color:var(--green)}.avs small{display:block;font-size:11px;color:var(--mute)}
+.avbar{height:5px;background:var(--soft);border-radius:3px;margin-top:8px;overflow:hidden}.avbar span{display:block;height:100%;background:var(--green)}
 .ttrec{width:100%;margin:0 0 12px;background:transparent;color:#b42318;border:1px dashed #e4a49b;min-height:40px;font-weight:700}.ttrec.on{background:#b42318;color:#fff;border-style:solid}
 .tg.sg{background:#5b2d91;color:#fff}.tg.sg.r{background:var(--red)}.tg.sg.g{background:var(--green)}.tg.sg0{background:light-dark(#efe7f8,#2c1f3d);color:light-dark(#5b2d91,#cdb5f0)}
 .os .t{cursor:pointer}
@@ -238,6 +241,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
     <a href="#fech" data-v="fech">📅 Fechamento</a>
     <a href="#corr" data-v="corr">🔧 Corretivas</a>
     <a href="#fechadas" data-v="fechadas">✅ Fechadas</a>
+    <a href="#avulsos" data-v="avulsos">➕ Avulsos</a>
     <a href="#procs" data-v="procs">Procedimentos</a>
     <a href="#importar" data-v="importar">Importar relatório</a>
   </nav>
@@ -349,6 +353,13 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
     <div class="bar"><input id="fcBusca" type="search" placeholder="🔍 IDEC/TAG, OS, nº série, patrimônio, equipamento ou setor" style="flex:2 1 260px"><select id="fcLote" style="flex:1 1 230px"></select><button class="ghost" id="fcXls">⬇ Excel</button></div>
     <div class="kpis okp" id="fcSt"></div>
     <div class="card" style="padding:6px 14px"><div id="fcLista"></div></div>
+  </section>
+
+  <section id="v-avulsos" class="hide">
+    <p class="note">Para equipamento encontrado em uso e executado <b>sem OS no Neovero</b> (inativado, sem cadastro ou sem OS aberta). O registro acompanha cada passo até a OS ser aberta, o certificado anexado e a <b>execução lançada no Neovero</b>.</p>
+    <div class="bar"><button class="b-lanc" id="avNovo">➕ Novo registro avulso</button><button class="ghost" id="avXls">⬇ Excel</button></div>
+    <div class="kpis okp" id="avSt"></div>
+    <div id="avLista"></div>
   </section>
 
   <section id="v-procs" class="hide">
@@ -473,6 +484,19 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
 </div></div>
 <div id="print"></div>
 <nav class="bnav" id="bnav"><a href="#registrar" data-v="registrar"><i>📝</i>Registrar</a><a href="#painel" data-v="painel"><i>📊</i>Painel</a><a href="#ocorr" data-v="ocorr"><i>✍️</i>Assinaturas</a><a href="#fech" data-v="fech"><i>📅</i>Fechamento</a><a href="#" id="bMais"><i>☰</i>Mais</a></nav>
+<div class="modal" id="avm"><div style="max-width:560px">
+  <div class="dh"><h2 id="avmT" style="margin:0">➕ Registro avulso</h2><button class="ghost" id="avmX">Fechar</button></div>
+  <div class="f"><label>Situação no Neovero</label><div class="chips" id="av_sit"></div></div>
+  <div class="f"><label>Tipo do que foi executado</label><div class="chips" id="av_tipo"></div></div>
+  <div class="f"><label>IDEC / TAG</label><input id="av_tag" placeholder="Ex.: UTIN0412 — se já existir, completa sozinho" style="width:100%"></div>
+  <div class="f"><label>Equipamento</label><input id="av_equip" style="width:100%"></div>
+  <div class="acts" style="justify-content:flex-start;flex-wrap:wrap;gap:8px"><div class="f" style="flex:1 1 160px"><label>Modelo / fabricante</label><input id="av_modelo" style="width:100%"></div><div class="f" style="flex:1 1 140px"><label>Nº de série</label><input id="av_serie" style="width:100%"></div><div class="f" style="flex:1 1 110px"><label>Patrimônio</label><input id="av_pat" style="width:100%"></div></div>
+  <div class="f"><label>Setor onde estava</label><input id="av_setor" list="av_setores" style="width:100%"><datalist id="av_setores"></datalist></div>
+  <div class="acts" style="justify-content:flex-start;flex-wrap:wrap;gap:8px"><div class="f" style="flex:1 1 140px"><label>Encontrado em</label><input type="date" id="av_achado" style="width:100%"></div><div class="f" style="flex:1 1 140px"><label>Executado em</label><input type="date" id="av_exec" style="width:100%"></div><div class="f" style="flex:1 1 140px"><label>Técnico</label><select id="av_tec" style="width:100%"></select></div><div class="f" style="flex:0 1 110px"><label>Tempo (min)</label><input type="number" id="av_min" min="0" style="width:100%"></div></div>
+  <div class="f"><label>Observação</label><input id="av_obs" placeholder="Ex.: etiqueta vencida em 08/2025, em uso no leito 3" style="width:100%"></div>
+  <div class="acts" style="justify-content:flex-start"><button id="avmOk" class="b-lanc">Salvar</button></div>
+</div></div>
+<div class="modal" id="avOs"><div style="max-width:380px"><h2 style="margin:0 0 8px">Nº da OS aberta no Neovero</h2><input id="avOsN" inputmode="numeric" placeholder="Ex.: 202612345" style="width:100%"><p class="note">Se essa OS já estiver no relatório importado, ela é marcada como feita com a data do registro avulso.</p><div class="acts" style="justify-content:flex-start"><button id="avOsOk" class="b-lanc">Confirmar</button><button class="ghost" id="avOsX">Cancelar</button></div></div></div>
 <div class="modal" id="etv"><div>
   <h2 style="margin:0 0 4px">🏷 Como preencher a etiqueta</h2><p class="note" style="margin:0 0 12px" id="etvS"></p>
   <div class="etvg" id="etvG"></div>
@@ -487,7 +511,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
   <p id="dpRes" style="margin:8px 0 4px"></p><div id="dpPrev" style="margin-bottom:10px"></div>
   <div class="acts" style="justify-content:flex-start;flex-wrap:wrap"><button id="dpPdf" style="background:#5b2d91;border-color:#5b2d91">🖨 Gerar planilha (PDF)</button><button class="ghost" id="dpXls">⬇ Excel</button><button class="ghost" id="dpX">Fechar</button></div>
 </div></div>
-<div class="modal sheet" id="mais"><div><div class="mlist"><a href="#corr">🔧 Corretivas</a><a href="#fechadas">✅ OS fechadas no Neovero</a><a href="#geral">📋 Visão geral</a><a href="#horas">⏱ Minhas horas</a><a href="#procs">📑 Procedimentos</a><a href="#importar">⬆ Importar relatório</a><button id="mPerfil">👤 <span id="mWho"></span> · trocar quem está usando</button><button id="mInst" class="hide">📲 Instalar app</button><button id="mSair">Sair da conta</button><button class="ghost" id="mX">Fechar</button></div></div></div>
+<div class="modal sheet" id="mais"><div><div class="mlist"><a href="#corr">🔧 Corretivas</a><a href="#fechadas">✅ OS fechadas no Neovero</a><a href="#avulsos">➕ Registros avulsos (fora do Neovero)</a><a href="#geral">📋 Visão geral</a><a href="#horas">⏱ Minhas horas</a><a href="#procs">📑 Procedimentos</a><a href="#importar">⬆ Importar relatório</a><button id="mPerfil">👤 <span id="mWho"></span> · trocar quem está usando</button><button id="mInst" class="hide">📲 Instalar app</button><button id="mSair">Sair da conta</button><button class="ghost" id="mX">Fechar</button></div></div></div>
 <div class="toast" id="toast"><span id="toastT"></span><button id="toastU" class="hide">Desfazer</button></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -534,7 +558,7 @@ const atrasada=os=>{const c=ctl(os);return stage(os)==='feita'&&today()>sextaDe(
 let tT;function toast(t,undo){$('toastT').textContent=t;const u=$('toastU');u.classList.toggle('hide',!undo);u.onclick=()=>{$('toast').classList.remove('on');undo()};$('toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('toast').classList.remove('on'),undo?12000:3500)}
 
 /* ---------- rotas ---------- */
-const VIEWS=['registrar','geral','painel','horas','ocorr','fech','corr','fechadas','procs','importar'];
+const VIEWS=['registrar','geral','painel','horas','ocorr','fech','corr','fechadas','avulsos','procs','importar'];
 const fmtMin=m=>{m=+m||0;if(!m)return'';const h=Math.floor(m/60),r=m%60;return h?(h+'h'+(r?String(r).padStart(2,'0'):'')):r+'min'};
 function parseTempo(t){t=String(t||'').trim().toLowerCase().replace(',','.');if(!t)return 0;let m;
   if(m=/^(\d+):(\d{1,2})$/.exec(t))return +m[1]*60+ +m[2];
@@ -642,7 +666,7 @@ function renderImport(){$('impBox').classList.toggle('hide',!canImp);$('impNo').
   const H=(META&&META.hist)||[];$('tHist').innerHTML=H.length?'<thead><tr><th>Data</th><th>Tipo</th><th>Arquivo</th><th class="n">OS</th><th class="n">Novas</th><th class="n">Fechadas</th><th>Por</th></tr></thead><tbody>'+H.slice().reverse().map(h=>`<tr><td>${esc(br(h.em))}</td><td>${esc(h.tipo?TIPOS[h.tipo].l:'Calibração')}</td><td>${esc(h.arquivo)}</td><td class="n">${h.total}</td><td class="n">${h.novas}</td><td class="n">${h.sairam}</td><td>${esc(h.por||'')}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td>Nenhuma importação ainda.</td></tr></tbody>'}
 
 function render(){const k=counts();renderStatus(k);const v=location.hash.slice(1)||'registrar';if(v!=='registrar')sel.clear();renderLote();
-  if(v==='geral')renderGeral();else if(v==='importar')renderImport();else if(v==='horas')renderHoras();else if(v==='procs')renderProcs();else if(v==='ocorr')renderOcorr();else if(v==='painel')renderPainel();else if(v==='fech')renderFech();else if(v==='corr')renderCorr();else if(v==='fechadas')renderFechadas();else renderRegistrar(k);
+  if(v==='geral')renderGeral();else if(v==='importar')renderImport();else if(v==='horas')renderHoras();else if(v==='procs')renderProcs();else if(v==='ocorr')renderOcorr();else if(v==='painel')renderPainel();else if(v==='fech')renderFech();else if(v==='corr')renderCorr();else if(v==='fechadas')renderFechadas();else if(v==='avulsos')renderAvulsos();else renderRegistrar(k);
   if(v!=='registrar')$('lote').classList.remove('on');
   $('sub').textContent=META?`Atualizado em ${br(META.em)} · ${RELALL.filter(r=>!extDe(r)).length} OS internas${RELALL.some(extDe)?' + '+RELALL.filter(extDe).length+' externas':''} · lançamento no Neovero toda sexta`:(db?'Nenhum relatório importado ainda':'Conectando…')}
 
@@ -674,6 +698,11 @@ document.addEventListener('click',e=>{const t=e.target;
   const cvm=t.closest('[data-cvman]');if(cvm){cvMan=cvm.dataset.cvman;renderCorr();return}
   const cvs=t.closest('[data-cvst]');if(cvs){cvSt=cvs.dataset.cvst;renderCorr();return}
   const clb=t.closest('[data-clib]');if(clb){const os=clb.dataset.clib;if(cvConf!==os){cvConf=os;renderCorr();setTimeout(()=>{if(cvConf===os){cvConf='';renderCorr()}},4000);return}cvConf='';const c=ctl(os);apply([[os,{corrLib:{data:today(),por:uid||''},...(c.pmot==='corretiva'?{pmot:''}:{})}]],`Corretiva concluída: ${RELMAP.get(os)?.tag||'OS '+os} liberado para ${['feita','lancada'].includes(stage(os))?'seguir':'calibração/preventiva'}`);return}
+  const avs=t.closest('[data-avst]');if(avs){avSt=avs.dataset.avst;renderAvulsos();return}
+  const avp=t.closest('[data-avp]');if(avp){const[k,p]=avp.dataset.avp.split('|');avPasso(k,p);return}
+  const avt=t.closest('[data-avtxt]');if(avt){copiar(avTexto(ctl(avt.dataset.avtxt)));return}
+  const ave=t.closest('[data-avetq]');if(ave){openEtq([ave.dataset.avetq]);return}
+  const avd=t.closest('[data-aved]');if(avd){openAv(avd.dataset.aved);return}
   const fcs=t.closest('[data-fcst]');if(fcs){fcSt=fcs.dataset.fcst;renderFechadas();return}
   const fhm=t.closest('[data-fhman]');if(fhm){fhMan=fhm.dataset.fhman;renderFech();return}
   const ptp=t.closest('[data-ptipo]');if(ptp){pTipo=ptp.dataset.ptipo;renderPainel();return}
@@ -980,6 +1009,50 @@ function exportRel(){if(typeof XLSX==='undefined'){toast('O gerador de Excel nã
   const it=recItens(m).filter(x=>B.includes(x.r));XLSX.utils.book_append_sheet(wb,xSheet(tentRows(it,m),TENT_COLS),'Tentativas '+mesLabel(m).replace('/','-'));
   salvarXlsx(wb,`Relatorio_OS_${pTipo?TIPOS[pTipo].sh:'TODAS'}_${pMan}_${today()}.xlsx`)}
 $('pXls').onclick=exportRel;$('oXls').onclick=exportTent;
+/* ---------- registros avulsos: equipamento fora do Neovero (inativado, sem cadastro, sem OS) já executado ---------- */
+const AV_SIT={inativado:'Inativado no Neovero',semcad:'Sem cadastro no Neovero',semos:'Cadastro ativo, mas sem OS aberta',outro:'Outra situação'};
+const avPassos=v=>[...(v.sit==='semos'?[]:[['sol',v.sit==='semcad'?'Cadastro solicitado':'Reativação solicitada'],['reat',v.sit==='semcad'?'Cadastrado no Neovero':'Reativado no Neovero']]),['os','OS aberta no Neovero'],['cert','Certificado anexado'],['lanc','Lançada no Neovero']];
+const avOk=v=>!!(v.passos&&v.passos.lanc);
+const avProx=v=>{const p=avPassos(v).find(([k])=>!(v.passos||{})[k]);return p?p[1]:''};
+const avLista=()=>[...CTL].filter(([k])=>k.startsWith('AV:')).map(([k,v])=>({k,...v})).sort((a,b)=>(avOk(a)-avOk(b))||b.criadoEm.localeCompare(a.criadoEm));
+let avSt='pend',avEd=null,avTipo='cal',avSit='inativado';
+function avTexto(v){const tp=(TIPOS[v.tipo]?.l||'manutenção').toLowerCase(),id=[v.tag?'IDEC '+v.tag:'',v.serie?'nº de série '+v.serie:'',v.pat?'patrimônio '+v.pat:''].filter(Boolean).join(', ');
+  const sit=v.sit==='inativado'?'porém se encontra inativado no Neovero':v.sit==='semcad'?'porém não possui cadastro no Neovero':v.sit==='semos'?'porém não havia OS de '+tp+' aberta no Neovero':'porém sem registro regular no Neovero';
+  const ped=v.sit==='semos'?`Solicitamos a abertura de OS de ${tp} para registro da execução e anexação do certificado.`:v.sit==='semcad'?`Solicitamos o cadastro do equipamento e a abertura de OS de ${tp} para registro da execução e anexação do certificado.`:`Solicitamos a reativação do cadastro e a abertura de OS de ${tp} para registro da execução e anexação do certificado.`;
+  return`Em ${br(v.achado||v.exec)}, o equipamento ${v.equip}${v.modelo?' '+v.modelo:''}${id?' ('+id+')':''} foi localizado em uso no setor ${v.setor}, ${sit}. Para garantir a segurança do paciente, a ${tp} foi realizada pelo técnico ${v.tec} em ${br(v.exec)}. ${ped}${v.obs?' Observação: '+v.obs.replace(/\.$/,'')+'.':''}`}
+function renderAvulsos(){const A=avLista(),ok=(v,k)=>k==='todos'||k==='pend'&&!avOk(v)||k==='reat'&&!avOk(v)&&v.sit!=='semos'&&!(v.passos||{}).reat||k==='os'&&!avOk(v)&&!(v.passos||{}).os||k==='lanc'&&!avOk(v)&&(v.passos||{}).os||k==='ok'&&avOk(v);
+  $('avSt').innerHTML=[['pend','Pendentes','ainda não lançados','var(--amber)'],['reat','Aguardando reativação','ou cadastro','var(--red)'],['os','Sem OS aberta','no Neovero','var(--c-nd)'],['lanc','OS aberta, falta lançar','certificado / lançamento','var(--blue)'],['ok','Concluídos','lançados no Neovero','var(--green)']].map(([k,l,s,c])=>`<button class="kp${avSt===k?' on':''}" data-avst="${k}" style="--c:${c}"><small>${l}</small><b>${A.filter(v=>ok(v,k)).length}</b><span>${s}</span></button>`).join('');
+  const L=A.filter(v=>ok(v,avSt));
+  $('avLista').innerHTML=L.length?L.map(v=>{const P=v.passos||{},ps=avPassos(v),feitos=ps.filter(([k])=>P[k]).length;return`<div class="avc${avOk(v)?' ok':''}"><div class="avh"><span class="tagid">${esc(v.tag||'—')}</span> <b>${esc(v.equip)}</b> <span class="tg tp ${v.tipo}">${TIPOS[v.tipo].sh}</span> <span class="tg ${avOk(v)?'g':'w'}">${avOk(v)?'✓ Concluído':esc(AV_SIT[v.sit])}</span>
+    <div class="sub" style="font-size:12px">${esc(v.setor)}${v.serie?' · série '+esc(v.serie):''}${v.pat?' · pat. '+esc(v.pat):''} · executado em ${esc(br(v.exec))} por ${esc(v.tec)}${v.min?' · '+fmtMin(v.min):''}${v.osn?' · <b>OS '+esc(v.osn)+'</b>':''}</div>${v.obs?`<div class="sub" style="font-size:12px">📝 ${esc(v.obs)}</div>`:''}</div>
+    <div class="avp">${ps.map(([k,l],i)=>`<button type="button" class="avs${P[k]?' on':''}" data-avp="${esc(v.k)}|${k}"><i>${P[k]?'✓':i+1}</i><span>${esc(l)}${k==='os'&&v.osn?' · '+esc(v.osn):''}${P[k]?`<small>${esc(br(P[k].em))} · ${esc(P[k].por||'')}</small>`:''}</span></button>`).join('')}</div>
+    <div class="avbar"><span style="width:${feitos*100/ps.length}%"></span></div>${avOk(v)?'':`<div class="sub" style="font-size:12px;margin:6px 0">Próximo passo: <b>${esc(avProx(v))}</b></div>`}
+    <div class="acts" style="justify-content:flex-start;flex-wrap:wrap"><button class="ghost cpb" data-avtxt="${esc(v.k)}">📋 Texto para patrimônio / Qualidade</button><button class="ghost cpb" data-avetq="${esc(v.k)}">🏷 Etiqueta</button><button class="ghost cpb" data-aved="${esc(v.k)}">✎ Editar</button></div></div>`}).join(''):`<div class="empty">${A.length?'Nada nesse filtro.':'Nenhum registro avulso. Use quando executar um equipamento que está inativado, sem cadastro ou sem OS no Neovero.'}</div>`}
+function openAv(k){avEd=k||null;const v=k?ctl(k):{};$('avmT').textContent=k?'Editar registro avulso':'➕ Registro avulso';
+  for(const f of['tag','equip','modelo','serie','pat','setor','obs'])$('av_'+f).value=v[f]||'';$('av_exec').value=v.exec||today();$('av_achado').value=v.achado||v.exec||today();$('av_min').value=v.min||'';
+  avTipo=v.tipo||'cal';avSit=v.sit||'inativado';$('av_tec').innerHTML=EQUIPE.map(n=>`<option${n===(v.tec||uid)?' selected':''}>${esc(n)}</option>`).join('');
+  $('av_setores').innerHTML=[...new Set(RELALL.map(r=>r.setor).filter(Boolean))].sort().map(x=>`<option value="${esc(x)}">`).join('');renderAvm();$('avm').classList.add('on')}
+function renderAvm(){$('av_tipo').innerHTML=Object.entries(TIPOS).map(([k,t])=>`<button type="button" data-avtp="${k}" class="${avTipo===k?'on':''}">${esc(t.l)}</button>`).join('');
+  $('av_sit').innerHTML=Object.entries(AV_SIT).map(([k,l])=>`<button type="button" data-avsit="${k}" class="${avSit===k?'on':''}">${esc(l)}</button>`).join('')}
+$('av_tag').addEventListener('change',()=>{const q=norm($('av_tag').value);if(!q)return;const r=[...RELALL,...arqAll().values()].find(x=>norm(x.tag)===q);if(r){for(const f of['equip','modelo','serie','pat','setor'])if(!$('av_'+f).value)$('av_'+f).value=f==='modelo'?[r.modelo,r.fab].filter(Boolean).join(' · '):(r[f]||'');toast('Dados preenchidos a partir do cadastro conhecido')}});
+$('avm').addEventListener('click',e=>{const t=e.target;if(t.id==='avm'||t.id==='avmX'){$('avm').classList.remove('on');return}const a=t.closest('[data-avtp]');if(a){avTipo=a.dataset.avtp;renderAvm();return}const b=t.closest('[data-avsit]');if(b){avSit=b.dataset.avsit;renderAvm()}});
+$('avmOk').onclick=async()=>{const g=f=>$('av_'+f).value.trim();if(!g('equip')||!g('setor')){toast('Preencha pelo menos equipamento e setor');return}if(!g('tag')&&!g('serie')){toast('Informe o IDEC ou o nº de série');return}
+  const old=avEd?ctl(avEd):{},k=avEd||'AV:'+Date.now().toString(36),v={...old,tag:g('tag').toUpperCase(),equip:g('equip').toUpperCase(),modelo:g('modelo'),serie:g('serie'),pat:g('pat'),setor:g('setor').toUpperCase(),obs:g('obs'),exec:$('av_exec').value||today(),achado:$('av_achado').value||$('av_exec').value||today(),min:+$('av_min').value||0,tec:$('av_tec').value||uid,tipo:avTipo,sit:avSit,passos:old.passos||{},criadoEm:old.criadoEm||agoraLocal(),por:old.por||uid};
+  CTL.set(k,v);if(!(await writeCtl(k,v))){toast('Não consegui salvar — confira a internet');return}$('avm').classList.remove('on');toast(avEd?'Registro atualizado':'Registro avulso criado');renderAvulsos()};
+async function avPasso(k,p){const v={...ctl(k)},P={...(v.passos||{})};
+  if(P[p]){delete P[p];if(p==='os')v.osn=''}else{if(p==="os"){const osn=($('avOsN').value||'').trim();if(!osn){$('avOs').dataset.k=k;$('avOsN').value=v.osn||'';$('avOs').classList.add('on');setTimeout(()=>$('avOsN').focus(),50);return}v.osn=osn}P[p]={em:today(),por:uid||''};
+    const ps=avPassos(v);for(const[q]of ps){if(q===p)break;if(!P[q])P[q]={em:today(),por:uid||'',auto:1}}}
+  v.passos=P;CTL.set(k,v);await writeCtl(k,v);
+  if(p==='os'&&v.osn&&RELMAP.has(v.osn)&&!['feita','lancada'].includes(stage(v.osn)))apply([[v.osn,{and:'Concluído',exec:v.exec,exe:v.tec,min:v.min||0,obs:[ctl(v.osn).obs,'Executada antes da abertura da OS (registro avulso: '+AV_SIT[v.sit].toLowerCase()+')'].filter(Boolean).join(' · ')}]],`OS ${v.osn} marcada como feita com a data do registro avulso`);
+  if(P.lanc&&v.osn&&RELMAP.has(v.osn)&&!ctl(v.osn).lanc)apply([[v.osn,{lanc:true,dlanc:today()}]],`OS ${v.osn} marcada como lançada`);
+  renderAvulsos()}
+$('avOsOk').onclick=()=>{const k=$('avOs').dataset.k,osn=$('avOsN').value.trim();if(!/^\d{5,}$/.test(osn)){toast('Digite o número da OS (só números)');return}$('avOs').classList.remove('on');avPasso(k,'os').then(()=>{$('avOsN').value=''})};
+$('avOsX').onclick=()=>{$('avOs').classList.remove('on');$('avOsN').value=''};
+$('avNovo').onclick=()=>openAv();
+$('avXls').onclick=()=>{if(typeof XLSX==='undefined'){toast('O gerador de Excel não carregou. Recarregue a página.');return}const L=avLista();if(!L.length){toast('Nenhum registro avulso');return}const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,xSheet(L,[['Situação',v=>avOk(v)?'Concluído':AV_SIT[v.sit],26],['Próximo passo',v=>avProx(v),26],['Setor',v=>v.setor,24],['IDEC / TAG',v=>v.tag,13],['Equipamento',v=>v.equip,28],['Modelo',v=>v.modelo,20],['Nº série',v=>v.serie,16],['Patrimônio',v=>v.pat,11],['Tipo',v=>TIPOS[v.tipo].l,12],['Encontrado em',v=>br(v.achado||v.exec),13],['Executado em',v=>br(v.exec),13],['Técnico',v=>v.tec,14],['Tempo',v=>fmtMin(v.min),9],['OS aberta',v=>v.osn,13],...['sol','reat','os','cert','lanc'].map(p=>[{sol:'Solicitado',reat:'Reativado/cadastrado',os:'OS aberta em',cert:'Certificado anexado',lanc:'Lançada em'}[p],v=>(v.passos||{})[p]?br(v.passos[p].em):'',14]),['Observação',v=>v.obs,40],['Texto padrão',v=>avTexto(v),90]]),'Registros avulsos');
+  salvarXlsx(wb,`Registros_avulsos_${today()}.xlsx`)};
+
 
 /* ---------- visualização da etiqueta (não imprime: mostra como preencher a etiqueta física) ---------- */
 let etvList=[];
@@ -987,7 +1060,7 @@ function openEtq(list){closeD();etvList=list.filter(os=>RELMAP.has(os)||CTL.has(
 function renderEtv(){if(!document.getElementById('etqcss')){const st=document.createElement('style');st.id='etqcss';st.textContent=ETIQ_CSS;document.head.appendChild(st)}
   const pend=etvList.filter(os=>!['feita','lancada'].includes(stage(os))).length;
   $('etvS').innerHTML=`Copie para a etiqueta do equipamento exatamente o que aparece abaixo: <b>certificado</b>, <b>mês/ano da execução</b> e <b>próxima</b>. A cor da etiqueta segue o tipo (branca = calibração, azul = preventiva, amarela = segurança elétrica).${pend?`<br><b style="color:var(--red)">${pend} OS ainda não marcada${pend>1?'s':''} como feita${pend>1?'s':''}: a execução aparece como este mês (prévia).</b>`:''}`;
-  $('etvG').innerHTML=etvList.map(os=>{const r={...(RELMAP.get(os)||ctl(os)),os},tk=tipoK(r),c=ctl(os),cl=c.classe||'I',ex=c.exec||today();
+  $('etvG').innerHTML=etvList.map(os0=>{const av=os0.startsWith('AV:')?ctl(os0):null,os=av?(av.osn||'________'):os0,r=av?{...av}:{...(RELMAP.get(os0)||ctl(os0)),os},tk=av?av.tipo:tipoK(r),c=av?{exec:av.exec,classe:av.classe}:ctl(os0),cl=c.classe||'I',ex=c.exec||today();
     return`<div class="etvc"><div class="etvh"><span class="tagid">${esc(r.tag||'—')}</span> <b>${esc(r.equip||'')}</b><div class="sub" style="font-size:12px">${esc(r.setor||'')} · OS ${esc(os)}${c.exec?'':' · <b>prévia</b>'}</div>${tk==='se'?`<div class="seg" style="margin-top:6px"><button type="button" data-etcl="${esc(os)}|I" class="${cl==='I'?'on':''}">Classe I · próxima 12 meses</button><button type="button" data-etcl="${esc(os)}|II" class="${cl==='II'?'on':''}">Classe II · deixar em branco</button></div>`:''}</div><div class="etvw">${etiquetaHTML({tipo:tk,os,exec:ex,classe:cl})}</div></div>`}).join('')}
 $('etv').addEventListener('click',e=>{const t=e.target;if(t.id==='etv'||t.id==='etvX'){$('etv').classList.remove('on');return}
   const b=t.closest('[data-etcl]');if(b){const[os,cl]=b.dataset.etcl.split('|');if(canWrite)apply([[os,{classe:cl}]],'Classe da segurança elétrica definida');else CTL.set(os,{...ctl(os),classe:cl});renderEtv()}});
@@ -1092,7 +1165,7 @@ function renderFech(){const ms=[...new Set([mesAtual(),mesAdd(mesAtual(),-1),mes
   $('fhSt').innerHTML=fechado?`<b>🔒 Levantamento fechado</b> em ${esc(brDT(R.fechadoEm))} por ${esc(R.fechadoPor||'')}. A lista abaixo é a foto das pendências naquele momento. O plano de ação continua editável.`:`<b>Prévia — mês ainda não fechado.</b> A lista mostra as pendências de agora. No último dia útil, toque em <b>Fechar o mês</b> para guardar a foto oficial das pendências de ${esc(mesLabel(m))}.`;
   $('fhFechar').textContent=fechado?(fhConf?'Toque de novo para atualizar':'↻ Atualizar levantamento'):(fhConf?'Toque de novo para confirmar':'🔒 Fechar o mês');
   const k=(l,v,s,c)=>`<div class="kp" style="--c:${c}"><small>${l}</small><b>${v}</b><span>${s}</span></div>`;
-  $('fhKpi').innerHTML=k('Pendentes',I.length,'equipamentos/OS','var(--gray)')+k('Não localizados',I.filter(x=>x.last==='NL').length,'último status NL','var(--c-nl)')+k('Não disponibilizados',I.filter(x=>x.last==='ND').length,'último status ND','var(--c-nd)')+k('3+ tentativas',I.filter(x=>x.nok>=3&&x.last!=='OK').length,'respaldo completo','var(--red)')+k('Sem tentativa',I.filter(x=>!x.nt).length,'nenhum recolhimento tentado','var(--brand)')+k('Setores',S.length,'com pendência','var(--blue)');
+  $('fhKpi').innerHTML=k('Pendentes',I.length,'equipamentos/OS','var(--gray)')+k('Não localizados',I.filter(x=>x.last==='NL').length,'último status NL','var(--c-nl)')+k('Não disponibilizados',I.filter(x=>x.last==='ND').length,'último status ND','var(--c-nd)')+k('3+ tentativas',I.filter(x=>x.nok>=3&&x.last!=='OK').length,'respaldo completo','var(--red)')+k('Sem tentativa',I.filter(x=>!x.nt).length,'nenhum recolhimento tentado','var(--brand)')+k('Setores',S.length,'com pendência','var(--blue)')+k('Avulsos pendentes',avLista().filter(v=>!avOk(v)).length,'fora do Neovero, falta lançar','var(--amber)');
   const pm=P.mot||{},ps=P.set||{},ed=(tipo,key,o,acaoPad,n)=>`<div class="pa" data-fht="${tipo}" data-fhk="${esc(key)}"><div class="pah"><b>${esc(tipo==='mot'?pmNome(key):key)}</b><span>${n}</span></div><textarea rows="2" data-f="acao" placeholder="Ação">${esc(o.acao??acaoPad)}</textarea><div class="par"><input data-f="resp" placeholder="Responsável" value="${esc(o.resp||'')}"><input type="date" data-f="prazo" value="${esc(o.prazo||prazoPad(m))}"><select data-f="st">${['Planejada','Em andamento','Concluída','Não realizada'].map(x=>`<option${(o.st||'Planejada')===x?' selected':''}>${x}</option>`).join('')}</select></div></div>`;
   $('fhMot').innerHTML=M.length?M.map(([key,xs])=>ed('mot',key,pm[key]||{},ACAO[key]||ACAO.outro,`${xs.length} OS`)).join(''):'<div class="empty">Nenhuma pendência. 👍</div>';
   $('fhSet').innerHTML=S.slice(0,8).map(x=>ed('set',x.s,ps[x.s]||{},`Mutirão no setor: ${x.xs.length} pendentes${x.nl?`, ${x.nl} não localizado${x.nl>1?'s':''}`:''}${x.nd?`, ${x.nd} não disponibilizado${x.nd>1?'s':''}`:''}. Combinar data com a coordenação.`,`${x.xs.length} pend.${x.nl?' · '+x.nl+' NL':''}${x.nd?' · '+x.nd+' ND':''}`)).join('')||'<div class="empty">—</div>';
