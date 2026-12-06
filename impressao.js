@@ -66,7 +66,7 @@ ${cab}<div class="grid">${secs.map(tab).join('')}</div>
 .etq{border:0.3mm dashed #999;border-radius:3mm;padding:2mm 2.6mm 1.4mm;display:flex;flex-direction:column;font-family:Arial,Helvetica,sans-serif;color:#0d2e4a;-webkit-print-color-adjust:exact;print-color-adjust:exact;overflow:hidden}
 .etq .top{display:flex;justify-content:space-between;align-items:center;height:9.5mm}
 .etq .lg img{height:6.2mm;display:block}.etq .lg small{display:block;font-size:6.4pt;color:#1f4f6b;margin-top:.3mm;padding-left:7.4mm}
-.etq .ti{font:800 12pt/1 Arial Narrow,Arial,sans-serif;text-align:right;letter-spacing:.2px}.etq .ti.se{font-size:9.4pt}
+.etq .ti{font:800 10.4pt/1 Arial Narrow,Arial,sans-serif;text-align:right;letter-spacing:0;white-space:nowrap}.etq .ti.se{font-size:9.4pt}
 .etq .bx{border:0.45mm solid #0d2e4a;border-radius:.6mm;padding:.5mm 1.2mm;position:relative}
 .etq .bx i{font-style:normal;font:700 5.6pt Arial,sans-serif;display:block}
 .etq .bx b{display:block;font:700 11pt/1.05 Arial,sans-serif;text-align:center;color:#111}

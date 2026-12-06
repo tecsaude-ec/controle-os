@@ -86,6 +86,7 @@ button.ghost{background:transparent;color:var(--ink)}button:disabled{opacity:.45
 .legc{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11.5px;color:var(--mute);margin:0 0 8px}.legc span{display:inline-flex;align-items:center;gap:4px}.legc i{width:14px;height:12px;border-radius:3px;border:1px solid var(--line);background:var(--panel)}
 #ttCargo{display:flex;flex-wrap:wrap;gap:6px}#ttCargo button{flex:0 1 auto;width:auto;min-height:34px;padding:0 12px;font-size:13px}
 #dpInc .chk{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:500;color:var(--ink);margin:8px 0;cursor:pointer}#dpInc .chk input{width:20px;height:20px;min-height:0;margin:0;flex:none}
+.etvg{display:grid;gap:14px}.etvc{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--soft)}.etvh{margin-bottom:8px}.etvw{display:flex;justify-content:center;overflow-x:auto}.etvw .etq{width:78mm;height:37mm;flex:none;border-style:solid;border-color:#bbb;box-shadow:0 2px 8px #0002}@media(max-width:430px){.etvc{padding:10px 6px}.etvw .etq{zoom:.88}}
 .ttrec{width:100%;margin:0 0 12px;background:transparent;color:#b42318;border:1px dashed #e4a49b;min-height:40px;font-weight:700}.ttrec.on{background:#b42318;color:#fff;border-style:solid}
 .tg.sg{background:#5b2d91;color:#fff}.tg.sg.r{background:var(--red)}.tg.sg.g{background:var(--green)}.tg.sg0{background:light-dark(#efe7f8,#2c1f3d);color:light-dark(#5b2d91,#cdb5f0)}
 .os .t{cursor:pointer}
@@ -370,6 +371,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
   <button class="b-done" data-bulk="feita">✓ Feitas</button>
   <button class="b-lanc" data-bulk="lancada">Lançadas no Neovero</button>
   <button style="background:#5b2d91;border-color:#5b2d91;color:#fff" data-bulk="pm">Motivo da pendência</button>
+  <button style="background:#fff;color:#111;border-color:#fff" data-bulk="etq">🏷 Etiquetas</button>
   <button style="background:#fff;color:#111;border-color:#fff" data-bulk="print">🖨 Imprimir</button>
   <button style="background:#5b2d91;border-color:#5b2d91;color:#fff" data-bulk="oc">📋 Tentativa NL/ND</button>
   <button class="x" data-bulk="limpar">Limpar</button>
@@ -378,7 +380,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
 <div class="drawer" id="drawer"><div>
   <div class="dh"><h2 id="dT" style="margin:0"></h2><button class="ghost" id="dX">Fechar</button></div>
   <dl id="dInfo"></dl>
-  <button class="ghost" id="dPrint" style="margin-bottom:12px">🖨 Imprimir check-list desta OS</button>
+  <div class="acts" style="justify-content:flex-start;flex-wrap:wrap;margin-bottom:12px"><button class="ghost" id="dEtq">🏷 Ver como preencher a etiqueta</button><button class="ghost" id="dPrint">🖨 Imprimir check-list desta OS</button></div>
   <div id="dSib"></div><div id="dOc"></div><div id="dCorr"></div><div id="dPm"></div>
   <div class="f"><label>Situação</label><div class="pick" id="dAnd"></div></div>
   <div class="f"><label for="dExec">Data em que foi feita</label><input type="date" id="dExec"></div>
@@ -434,7 +436,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
 <div class="modal" id="pr"><div style="border-top-color:var(--brand);max-width:520px">
   <h2 id="prT">Imprimir check-list</h2><p class="note" id="prS" style="margin-top:0"></p>
   <div id="prSib"></div>
-  <div class="f"><label>O que imprimir</label><label class="chk" style="min-height:28px"><input type="checkbox" class="ck" id="prCk" checked> Check-list do procedimento</label><label class="chk" style="min-height:28px"><input type="checkbox" class="ck" id="prEt"> Etiqueta (certificado UV1-nº da OS, execução e próxima)</label></div>
+  <div class="f"><label>O que imprimir</label><label class="chk" style="min-height:28px"><input type="checkbox" class="ck" id="prCk" checked> Check-list do procedimento</label><input type="checkbox" id="prEt" class="hide"></div>
   <div class="f" id="prProcBox"><label for="prProc">Procedimento de calibração</label><select id="prProc"></select><div class="ckl" id="prSecs"></div></div>
   <div class="f"><label class="chk" style="min-height:30px"><input type="checkbox" class="ck" id="prSE"> Adicionar folha de segurança elétrica (PTSE001)</label>
     <div id="prSEbox" class="hide"><div class="tchips" id="prClasse"></div><div class="ckl" id="prSEsecs"></div></div></div>
@@ -465,6 +467,11 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
 </div></div>
 <div id="print"></div>
 <nav class="bnav" id="bnav"><a href="#registrar" data-v="registrar"><i>📝</i>Registrar</a><a href="#painel" data-v="painel"><i>📊</i>Painel</a><a href="#ocorr" data-v="ocorr"><i>✍️</i>Assinaturas</a><a href="#fech" data-v="fech"><i>📅</i>Fechamento</a><a href="#" id="bMais"><i>☰</i>Mais</a></nav>
+<div class="modal" id="etv"><div>
+  <h2 style="margin:0 0 4px">🏷 Como preencher a etiqueta</h2><p class="note" style="margin:0 0 12px" id="etvS"></p>
+  <div class="etvg" id="etvG"></div>
+  <div class="acts" style="justify-content:flex-start;margin-top:12px"><button class="ghost" id="etvX">Fechar</button></div>
+</div></div>
 <div class="modal" id="dispo"><div>
   <h2 style="margin:0 0 4px">🖨 Planilha de pendentes disponíveis</h2><p class="note" style="margin:0 0 10px">Só os equipamentos pendentes que dá para executar. <b>Não entram:</b> em corretiva, assistência externa e baixa. Não localizados, setor não liberou e aguardando padrão só entram se você marcar.</p>
   <div class="f"><label>Tipo</label><div class="seg" id="dpTipo"></div></div>
@@ -581,6 +588,7 @@ function rowHTML(r){const s=stage(r.os),c=ctl(r.os),on=sel.has(r.os);let tags=(e
   let b='';if(canWrite){if(s==='afazer')b=`<button class="b-done" data-act="feita" data-os="${esc(r.os)}">✓ Feita</button>`;
     else if(s==='feita')b=`<button class="b-lanc" data-act="lancada" data-os="${esc(r.os)}">Lancei no Neovero</button>`;}
   if(canWrite)b+=`<button class="b-corr" data-corr="${esc(r.os)}" title="Precisa de corretiva" aria-label="Enviar para corretiva">⚠${c.corr?'':' Corretiva'}</button>`;
+  if(s==='feita'||s==='lancada')b+=`<button class="b-go" data-etq="${esc(r.os)}" title="Ver como preencher a etiqueta" aria-label="Ver etiqueta">🏷</button>`;
   b+=`<button class="b-go" data-print="${esc(r.os)}" title="Imprimir check-list" aria-label="Imprimir check-list">🖨</button>`;
   b+=`<button class="b-go" data-open="${esc(r.os)}" aria-label="Detalhes e observação">${c.obs?'📝':'⋯'}</button>`;
   return`<div class="os${on?' sel':''}${corLinha(r)}${flash.has(r.os)?' flash':''}" style="--c:${ST[s].c}"><input type="checkbox" class="ck" data-sel="${esc(r.os)}"${on?' checked':''} aria-label="Selecionar OS ${esc(r.os)}"><div class="t" data-open="${esc(r.os)}"><span class="tagid">${esc(r.tag||'sem TAG')}</span><b>${esc(r.equip)}</b><span class="tags">${tags}</span><div class="l2">OS ${esc(r.os)} · ${esc([r.modelo,r.fab].filter(Boolean).join(' '))}${r.serie?' · série '+esc(r.serie):''}${r.pat?' · pat. '+esc(r.pat):''} · aberta ${esc((r.abert||'').slice(0,10))}${(()=>{const d=dias(r.abert);return d!=null&&d>30?` <b style="color:${d>180?'var(--red)':'var(--amber)'}">(há ${d} dias)</b>`:''})()}</div>${c.corr?`<div class="corr">⚠ ${esc(c.corr.motivo)}</div>`:''}${c.obs?`<div class="obs">📝 ${esc(c.obs)}</div>`:''}</div><div class="acts">${b}</div></div>`}
@@ -656,7 +664,7 @@ document.addEventListener('click',e=>{const t=e.target;
   const tp=t.closest('[data-tipo]');if(tp){fTipo=tp.dataset.tipo;render();return}
   const si=t.closest('[data-sit]');if(si){fSit=si.dataset.sit;if(fSit!=='Pendente')fPm='';render();return}
   const ac=t.closest('[data-act]');if(ac){const os=ac.dataset.os,a=ac.dataset.act;if(a==='feita'){openFz([os]);return}if(a==='andamento'&&sibs(os).length){openSb(os);return}apply([[os,patchFor(a)]],`OS ${os} marcada como ${LBL[a]}`);return}
-  const bk=t.closest('[data-bulk]');if(bk){const a=bk.dataset.bulk,L=[...sel];if(a==='limpar'){sel.clear();render();return}if(a==='pm'){openPm([...sel]);return}if(a==='feita'){openFz([...sel]);return}if(a==='print'){openPr([...sel]);return}if(a==='oc'){openTt([...sel]);return}sel.clear();apply(L.map(os=>[os,patchFor(a)]),`${L.length} OS marcada${L.length>1?'s':''} como ${LBL[a]}`);return}
+  const bk=t.closest('[data-bulk]');if(bk){const a=bk.dataset.bulk,L=[...sel];if(a==='limpar'){sel.clear();render();return}if(a==='pm'){openPm([...sel]);return}if(a==='feita'){openFz([...sel]);return}if(a==='etq'){openEtq([...sel]);return}if(a==='print'){openPr([...sel]);return}if(a==='oc'){openTt([...sel]);return}sel.clear();apply(L.map(os=>[os,patchFor(a)]),`${L.length} OS marcada${L.length>1?'s':''} como ${LBL[a]}`);return}
   const cvm=t.closest('[data-cvman]');if(cvm){cvMan=cvm.dataset.cvman;renderCorr();return}
   const cvs=t.closest('[data-cvst]');if(cvs){cvSt=cvs.dataset.cvst;renderCorr();return}
   const clb=t.closest('[data-clib]');if(clb){const os=clb.dataset.clib;if(cvConf!==os){cvConf=os;renderCorr();setTimeout(()=>{if(cvConf===os){cvConf='';renderCorr()}},4000);return}cvConf='';const c=ctl(os);apply([[os,{corrLib:{data:today(),por:uid||''},...(c.pmot==='corretiva'?{pmot:''}:{})}]],`Corretiva concluída: ${RELMAP.get(os)?.tag||'OS '+os} liberado para ${['feita','lancada'].includes(stage(os))?'seguir':'calibração/preventiva'}`);return}
@@ -668,6 +676,7 @@ document.addEventListener('click',e=>{const t=e.target;
   const ost=t.closest('[data-ost]');if(ost){oSt=ost.dataset.ost;renderOcorr();return}
   const ttb=t.closest('[data-tt]');if(ttb){openTt([ttb.dataset.tt]);return}
   const opl=t.closest('[data-oplan]');if(opl){gerarDoc([opl.dataset.oplan],$('oMes').value||mesAtual(),false);return}
+  const eq=t.closest('[data-etq]');if(eq){openEtq([eq.dataset.etq]);return}
   const pr=t.closest('[data-print]');if(pr){openPr([pr.dataset.print]);return}
   const pb=t.closest('[data-pblank]');if(pb){printBlank(pb.dataset.pblank);return}
   const pmb=t.closest('[data-pm]');if(pmb){openPm([pmb.dataset.pm]);return}
@@ -751,7 +760,7 @@ function renderPrSE(){const temSE=$('prSE').checked||prAll().some(os=>tipoK(RELM
   $('prSEsecs').innerHTML=SE?SE.secoes.map((s,i)=>prClasse==='II'&&s.terra?'':`<label><input type="checkbox" class="ck" data-sesec="${i}" checked> ${esc(s.titulo)}</label>`).join(''):''}
 function openPr(list){closeD();prList=list.filter(os=>RELMAP.has(os)||CTL.has(os));if(!prList.length)return;const one=prList.length===1,r=RELMAP.get(prList[0])||ctl(prList[0]);
   {const sb=one?sibs(prList[0],true):[];$('prSib').innerHTML=sb.length?`<div class="sibbox"><b>🔗 Este equipamento tem mais ${sb.length} OS.</b> Imprimir junto:${sb.map(x=>sibLine(x,pendente(x),'prs')).join('')}</div>`:''}
-  $('prEt').checked=prList.every(os=>['feita','lancada'].includes(stage(os)));
+  $('prEt').checked=false;
   $('prT').textContent=one?`Imprimir — ${r.tag||'OS '+prList[0]}`:`Imprimir ${prList.length} check-lists`;
   const auto=prList.map(os=>{const x=RELMAP.get(os)||ctl(os);return tipoK(x)==='cal'?procPara(x.equip):null}),sem=prList.filter((os,i)=>!auto[i]&&tipoK(RELMAP.get(os)||{})==='cal').length;
   $('prS').textContent=one?`${r.equip||''} · ${r.setor||''} · OS ${prList[0]}`:`O procedimento é escolhido pelo tipo de cada equipamento.${sem?` ${sem} OS ainda sem procedimento na biblioteca (sai só a segurança elétrica, se marcada).`:''}`;
@@ -936,6 +945,19 @@ function exportRel(){if(typeof XLSX==='undefined'){toast('O gerador de Excel nã
   const it=recItens(m).filter(x=>B.includes(x.r));XLSX.utils.book_append_sheet(wb,xSheet(tentRows(it,m),TENT_COLS),'Tentativas '+mesLabel(m).replace('/','-'));
   salvarXlsx(wb,`Relatorio_OS_${pTipo?TIPOS[pTipo].sh:'TODAS'}_${pMan}_${today()}.xlsx`)}
 $('pXls').onclick=exportRel;$('oXls').onclick=exportTent;
+
+/* ---------- visualização da etiqueta (não imprime: mostra como preencher a etiqueta física) ---------- */
+let etvList=[];
+function openEtq(list){closeD();etvList=list.filter(os=>RELMAP.has(os)||CTL.has(os));if(!etvList.length)return;renderEtv();$('etv').classList.add('on')}
+function renderEtv(){if(!document.getElementById('etqcss')){const st=document.createElement('style');st.id='etqcss';st.textContent=ETIQ_CSS;document.head.appendChild(st)}
+  const pend=etvList.filter(os=>!['feita','lancada'].includes(stage(os))).length;
+  $('etvS').innerHTML=`Copie para a etiqueta do equipamento exatamente o que aparece abaixo: <b>certificado</b>, <b>mês/ano da execução</b> e <b>próxima</b>. A cor da etiqueta segue o tipo (branca = calibração, azul = preventiva, amarela = segurança elétrica).${pend?`<br><b style="color:var(--red)">${pend} OS ainda não marcada${pend>1?'s':''} como feita${pend>1?'s':''}: a execução aparece como este mês (prévia).</b>`:''}`;
+  $('etvG').innerHTML=etvList.map(os=>{const r={...(RELMAP.get(os)||ctl(os)),os},tk=tipoK(r),c=ctl(os),cl=c.classe||'I',ex=c.exec||today();
+    return`<div class="etvc"><div class="etvh"><span class="tagid">${esc(r.tag||'—')}</span> <b>${esc(r.equip||'')}</b><div class="sub" style="font-size:12px">${esc(r.setor||'')} · OS ${esc(os)}${c.exec?'':' · <b>prévia</b>'}</div>${tk==='se'?`<div class="seg" style="margin-top:6px"><button type="button" data-etcl="${esc(os)}|I" class="${cl==='I'?'on':''}">Classe I · próxima 12 meses</button><button type="button" data-etcl="${esc(os)}|II" class="${cl==='II'?'on':''}">Classe II · deixar em branco</button></div>`:''}</div><div class="etvw">${etiquetaHTML({tipo:tk,os,exec:ex,classe:cl})}</div></div>`}).join('')}
+$('etv').addEventListener('click',e=>{const t=e.target;if(t.id==='etv'||t.id==='etvX'){$('etv').classList.remove('on');return}
+  const b=t.closest('[data-etcl]');if(b){const[os,cl]=b.dataset.etcl.split('|');if(canWrite)apply([[os,{classe:cl}]],'Classe da segurança elétrica definida');else CTL.set(os,{...ctl(os),classe:cl});renderEtv()}});
+$('dEtq').onclick=()=>openEtq([cur]);
+
 /* ---------- planilha de pendentes disponíveis ---------- */
 let dpTipo='',dpMan='int',dpInc={naoloc:false,setor:false,padrao:false};
 const DP_SEMPRE=['corretiva','externa','baixa'];
