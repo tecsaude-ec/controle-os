@@ -161,7 +161,7 @@ button.ghost{background:transparent;color:var(--ink)}button:disabled{opacity:.45
 .fhh{font-size:14px;margin:14px 0 8px;color:var(--mute)}.pag{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
 .pa{background:var(--soft);border-radius:10px;padding:10px;display:grid;gap:6px}.pah{display:flex;justify-content:space-between;gap:8px;font-size:14px}.pah span{color:var(--mute);font-size:12px;white-space:nowrap}
 .pa textarea{width:100%;resize:vertical;font:inherit}.par{display:grid;grid-template-columns:1fr auto auto;gap:6px}
-.fhg{border-top:1px solid var(--line)}.fhg summary{display:flex;justify-content:space-between;gap:10px;padding:10px 2px;cursor:pointer;list-style:none}.fhg summary span{color:var(--mute);font-size:12px;white-space:nowrap}.fhg summary::-webkit-details-marker{display:none}
+.fhg{border-top:1px solid var(--line)}.fhg summary{display:flex;justify-content:space-between;gap:10px;padding:10px 2px;cursor:pointer;list-style:none}.fhg summary b{flex:1;min-width:0}.fhg summary span{color:var(--mute);font-size:12px;text-align:right;max-width:48%}.fhg summary::-webkit-details-marker{display:none}
 .fhi{padding:8px 10px;border-left:4px solid var(--gray);background:var(--soft);border-radius:6px;margin:0 0 6px;cursor:pointer;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.fhi .l2{flex-basis:100%;font-size:12px;color:var(--mute)}
 @media(max-width:700px){
 #nav,header .acct{display:none}.bnav{display:flex}.mob{display:inline-flex}
@@ -233,6 +233,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
     <a href="#ocorr" data-v="ocorr">✍️ Assinaturas</a>
     <a href="#fech" data-v="fech">📅 Fechamento</a>
     <a href="#corr" data-v="corr">🔧 Corretivas</a>
+    <a href="#fechadas" data-v="fechadas">✅ Fechadas</a>
     <a href="#procs" data-v="procs">Procedimentos</a>
     <a href="#importar" data-v="importar">Importar relatório</a>
   </nav>
@@ -336,6 +337,13 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
     <div class="bar"><div class="seg" id="cvMan"></div><button class="ghost" id="cvXls">⬇ Exportar (Excel)</button><span class="note" id="cvRes" style="margin:0"></span></div>
     <div class="kpis okp" id="cvSt"></div>
     <div id="cvLista"></div>
+  </section>
+
+  <section id="v-fechadas" class="hide">
+    <p class="note">Quando um relatório novo do Neovero é importado, as OS daquele tipo que <b>não vêm mais</b> nele foram fechadas lá. Elas saem da lista de controle (para não confundir a busca) e ficam registradas aqui, com o que tínhamos anotado: se já tinha sido feita por nós, se estava sumida, assinaturas e corretiva.</p>
+    <div class="bar"><input id="fcBusca" type="search" placeholder="🔍 IDEC/TAG, OS, nº série, patrimônio, equipamento ou setor" style="flex:2 1 260px"><select id="fcLote" style="flex:1 1 230px"></select><button class="ghost" id="fcXls">⬇ Excel</button></div>
+    <div class="kpis okp" id="fcSt"></div>
+    <div class="card" style="padding:6px 14px"><div id="fcLista"></div></div>
   </section>
 
   <section id="v-procs" class="hide">
@@ -455,7 +463,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
 </div></div>
 <div id="print"></div>
 <nav class="bnav" id="bnav"><a href="#registrar" data-v="registrar"><i>📝</i>Registrar</a><a href="#painel" data-v="painel"><i>📊</i>Painel</a><a href="#ocorr" data-v="ocorr"><i>✍️</i>Assinaturas</a><a href="#fech" data-v="fech"><i>📅</i>Fechamento</a><a href="#" id="bMais"><i>☰</i>Mais</a></nav>
-<div class="modal sheet" id="mais"><div><div class="mlist"><a href="#corr">🔧 Corretivas</a><a href="#geral">📋 Visão geral</a><a href="#horas">⏱ Minhas horas</a><a href="#procs">📑 Procedimentos</a><a href="#importar">⬆ Importar relatório</a><button id="mPerfil">👤 <span id="mWho"></span> · trocar quem está usando</button><button id="mInst" class="hide">📲 Instalar app</button><button id="mSair">Sair da conta</button><button class="ghost" id="mX">Fechar</button></div></div></div>
+<div class="modal sheet" id="mais"><div><div class="mlist"><a href="#corr">🔧 Corretivas</a><a href="#fechadas">✅ OS fechadas no Neovero</a><a href="#geral">📋 Visão geral</a><a href="#horas">⏱ Minhas horas</a><a href="#procs">📑 Procedimentos</a><a href="#importar">⬆ Importar relatório</a><button id="mPerfil">👤 <span id="mWho"></span> · trocar quem está usando</button><button id="mInst" class="hide">📲 Instalar app</button><button id="mSair">Sair da conta</button><button class="ghost" id="mX">Fechar</button></div></div></div>
 <div class="toast" id="toast"><span id="toastT"></span><button id="toastU" class="hide">Desfazer</button></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -502,7 +510,7 @@ const atrasada=os=>{const c=ctl(os);return stage(os)==='feita'&&today()>sextaDe(
 let tT;function toast(t,undo){$('toastT').textContent=t;const u=$('toastU');u.classList.toggle('hide',!undo);u.onclick=()=>{$('toast').classList.remove('on');undo()};$('toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('toast').classList.remove('on'),undo?12000:3500)}
 
 /* ---------- rotas ---------- */
-const VIEWS=['registrar','geral','painel','horas','ocorr','fech','corr','procs','importar'];
+const VIEWS=['registrar','geral','painel','horas','ocorr','fech','corr','fechadas','procs','importar'];
 const fmtMin=m=>{m=+m||0;if(!m)return'';const h=Math.floor(m/60),r=m%60;return h?(h+'h'+(r?String(r).padStart(2,'0'):'')):r+'min'};
 function parseTempo(t){t=String(t||'').trim().toLowerCase().replace(',','.');if(!t)return 0;let m;
   if(m=/^(\d+):(\d{1,2})$/.exec(t))return +m[1]*60+ +m[2];
@@ -599,17 +607,17 @@ function renderGeral(){const grp=f=>{const m=new Map();for(const r of REL){const
    $('pmChart').innerHTML=rows.map(([k,l])=>`<div class="hbar" data-gpm="${k}"><span>${esc(l)}</span><span class="b"><i style="width:${cnt[k]/mx*100}%;${k==='sem'?'background:var(--gray)':''}"></i></span><span class="n">${cnt[k]}</span></div>`).join('')}
   const CR=[...CTL].filter(([,c])=>c.corr).sort((x,y)=>(x[1].corr.osn?1:0)-(y[1].corr.osn?1:0)||(y[1].corr.data||'').localeCompare(x[1].corr.data||''));
   $('tCorr').innerHTML=CR.length?'<thead><tr><th>TAG</th><th>Equipamento</th><th>Setor</th><th>Motivo</th><th>OS corretiva</th><th>Data</th><th>Por</th></tr></thead><tbody>'+CR.map(([os,c])=>{const r=RELMAP.get(os)||c;return`<tr class="click" data-corr="${esc(os)}"><td><b>${esc(r.tag||'')}</b></td><td>${esc(r.equip)}</td><td>${esc(r.setor)}</td><td>${esc(c.corr.motivo)}</td><td>${c.corr.osn?esc(c.corr.osn):'<span class="tg cr">abrir</span>'}</td><td>${esc(br(c.corr.data))}</td><td>${esc(c.corr.por||'')}</td></tr>`}).join('')+'</tbody>':'<tbody><tr><td>Nenhuma corretiva encaminhada.</td></tr></tbody>';
-  const sa=[...CTL].filter(([os,c])=>!RELMAP.has(os)&&!c.lanc&&(c.and||c.obs));$('sairamCard').classList.toggle('hide',!sa.length);
+  const AQ=arqAll(),sa=[...CTL].filter(([os,c])=>!RELMAP.has(os)&&!AQ.has(os)&&!c.lanc&&(c.and||c.obs));$('sairamCard').classList.toggle('hide',!sa.length);
   $('tSairam').innerHTML='<thead><tr><th>OS</th><th>Equipamento</th><th>Setor</th><th>Andamento</th><th>Observação</th></tr></thead><tbody>'+sa.map(([os,c])=>`<tr class="click" data-open="${esc(os)}"><td>${esc(os)}</td><td>${esc(c.equip)}</td><td>${esc(c.setor)}</td><td>${esc(c.and||'')}</td><td>${esc(c.obs||'')}</td></tr>`).join('')+'</tbody>'}
 
 const IMPC={cal:'#1f3a5a',prev:'#5b8fc9',se:'#c9a92b'};
 function renderImport(){$('impBox').classList.toggle('hide',!canImp);$('impNo').classList.toggle('hide',canImp);
   const T=(META&&META.tipos)||{};const cnt={cal:0,prev:0,se:0};for(const r of RELALL)cnt[tipoK(r)]++;
   $('impBox').innerHTML=['cal','prev','se'].map(k=>{const t=T[k]||(k==='cal'&&META&&!META.tipos?{em:META.em,arquivo:META.arquivo}:null);return`<div class="imp" style="--c:${IMPC[k]}"><h3>${TIPOS[k].l==='Seg. elétrica'?'Segurança elétrica':TIPOS[k].l}</h3><p>${cnt[k]} OS no sistema${t?` · última importação ${esc(br(t.em))}`:' · nunca importado'}</p><label class="drop"><input type="file" class="hide" data-imp="${k}" accept=".xlsx,.xls,.csv" multiple><b>Importar ${k==='cal'?'calibrações':k==='prev'?'preventivas':'segurança elétrica'}</b></label></div>`}).join('');
-  const H=(META&&META.hist)||[];$('tHist').innerHTML=H.length?'<thead><tr><th>Data</th><th>Tipo</th><th>Arquivo</th><th class="n">OS</th><th class="n">Novas</th><th class="n">Saíram</th><th>Por</th></tr></thead><tbody>'+H.slice().reverse().map(h=>`<tr><td>${esc(br(h.em))}</td><td>${esc(h.tipo?TIPOS[h.tipo].l:'Calibração')}</td><td>${esc(h.arquivo)}</td><td class="n">${h.total}</td><td class="n">${h.novas}</td><td class="n">${h.sairam}</td><td>${esc(h.por||'')}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td>Nenhuma importação ainda.</td></tr></tbody>'}
+  const H=(META&&META.hist)||[];$('tHist').innerHTML=H.length?'<thead><tr><th>Data</th><th>Tipo</th><th>Arquivo</th><th class="n">OS</th><th class="n">Novas</th><th class="n">Fechadas</th><th>Por</th></tr></thead><tbody>'+H.slice().reverse().map(h=>`<tr><td>${esc(br(h.em))}</td><td>${esc(h.tipo?TIPOS[h.tipo].l:'Calibração')}</td><td>${esc(h.arquivo)}</td><td class="n">${h.total}</td><td class="n">${h.novas}</td><td class="n">${h.sairam}</td><td>${esc(h.por||'')}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td>Nenhuma importação ainda.</td></tr></tbody>'}
 
 function render(){const k=counts();renderStatus(k);const v=location.hash.slice(1)||'registrar';if(v!=='registrar')sel.clear();renderLote();
-  if(v==='geral')renderGeral();else if(v==='importar')renderImport();else if(v==='horas')renderHoras();else if(v==='procs')renderProcs();else if(v==='ocorr')renderOcorr();else if(v==='painel')renderPainel();else if(v==='fech')renderFech();else if(v==='corr')renderCorr();else renderRegistrar(k);
+  if(v==='geral')renderGeral();else if(v==='importar')renderImport();else if(v==='horas')renderHoras();else if(v==='procs')renderProcs();else if(v==='ocorr')renderOcorr();else if(v==='painel')renderPainel();else if(v==='fech')renderFech();else if(v==='corr')renderCorr();else if(v==='fechadas')renderFechadas();else renderRegistrar(k);
   if(v!=='registrar')$('lote').classList.remove('on');
   $('sub').textContent=META?`Atualizado em ${br(META.em)} · ${RELALL.filter(r=>!extDe(r)).length} OS internas${RELALL.some(extDe)?' + '+RELALL.filter(extDe).length+' externas':''} · lançamento no Neovero toda sexta`:(db?'Nenhum relatório importado ainda':'Conectando…')}
 
@@ -641,6 +649,7 @@ document.addEventListener('click',e=>{const t=e.target;
   const cvm=t.closest('[data-cvman]');if(cvm){cvMan=cvm.dataset.cvman;renderCorr();return}
   const cvs=t.closest('[data-cvst]');if(cvs){cvSt=cvs.dataset.cvst;renderCorr();return}
   const clb=t.closest('[data-clib]');if(clb){const os=clb.dataset.clib;if(cvConf!==os){cvConf=os;renderCorr();setTimeout(()=>{if(cvConf===os){cvConf='';renderCorr()}},4000);return}cvConf='';const c=ctl(os);apply([[os,{corrLib:{data:today(),por:uid||''},...(c.pmot==='corretiva'?{pmot:''}:{})}]],`Corretiva concluída: ${RELMAP.get(os)?.tag||'OS '+os} liberado para ${['feita','lancada'].includes(stage(os))?'seguir':'calibração/preventiva'}`);return}
+  const fcs=t.closest('[data-fcst]');if(fcs){fcSt=fcs.dataset.fcst;renderFechadas();return}
   const fhm=t.closest('[data-fhman]');if(fhm){fhMan=fhm.dataset.fhman;renderFech();return}
   const ptp=t.closest('[data-ptipo]');if(ptp){pTipo=ptp.dataset.ptipo;renderPainel();return}
   const pmn=t.closest('[data-pman]');if(pmn){pMan=pmn.dataset.pman;renderPainel();return}
@@ -823,7 +832,7 @@ $('ttOk').onclick=async()=>{const nome=$('ttNome').value.trim(),reg=$('ttReg').v
 let oSt='todas';
 const tn=n=>n<=3?n+'/3':n+'ª';
 const fold=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
-function recItens(m){const out=[];for(const r of RELALL){const t=tentMes(r.os,m);if(!t.length)continue;const last=t[t.length-1],nok=t.filter(a=>a.st!=='OK').length;
+function recItens(m){const out=[];for(const r of [...RELALL,...[...arqAll().values()].filter(x=>!RELMAP.has(x.os)).map(x=>({...x,_fechada:true}))]){const t=tentMes(r.os,m);if(!t.length)continue;const last=t[t.length-1],nok=t.filter(a=>a.st!=='OK').length;
     out.push({os:r.os,r,t,m,setor:r.setor||'(sem setor)',ok:last.st==='OK',last:last.st,nok,tres:nok>=3&&last.st!=='OK',apos:nok>=3&&last.st==='OK',res:['feita','lancada'].includes(stage(r.os))})}return out}
 function mesesDisp(){const s=new Set([mesAtual()]);for(const c of CTL.values())for(const a of (c.tent||[]))s.add(mesOf(a));return[...s].filter(Boolean).sort().reverse()}
 const OST=[['todas','Com tentativa','equipamentos','var(--brand)'],['nl','Não localizados','ainda NL (último status)','var(--c-nl)'],['nd','Não disponibilizados','ainda ND (último status)','var(--c-nd)'],['tres','3/3 — respaldo completo','prontos para a Qualidade','var(--red)'],['ok','Disponibilizados','OK após tentativa','var(--c-ok)'],['apos','Localizados após 3+','achados depois do respaldo','var(--s6)']];
@@ -845,7 +854,7 @@ function renderOcorr(){const{ms,m,base,F,L,se,eq}=oFiltro();
   $('oRes').textContent=`${L.length} equipamento${L.length===1?'':'s'} ${per}${filtrado?' com esses filtros':''}`;
   if(!L.length){$('oLista').innerHTML=`<div class="empty">${base.length?'Nada encontrado com esses filtros.':'Nenhuma tentativa registrada '+esc(per)+'. Na OS (⋯) ou em lote, use “📋 Tentativa NL/ND/OK”.'}</div>`;return}
   const G=new Map();for(const x of L)(G.get(x.setor)||G.set(x.setor,[]).get(x.setor)).push(x);
-  $('oLista').innerHTML=[...G].map(([g,xs])=>`<div class="grp open"><div class="gh" style="cursor:default;grid-template-columns:1fr auto"><div><h3>${esc(g)}</h3><div class="meta">${xs.length} registro${xs.length>1?'s':''} · ${xs.filter(x=>!x.ok&&x.last==='NL').length} NL · ${xs.filter(x=>!x.ok&&x.last==='ND').length} ND · ${xs.filter(x=>x.tres).length} com 3/3 · ${xs.filter(x=>x.ok).length} disponibilizados${xs.some(x=>x.apos)?` (${xs.filter(x=>x.apos).length} após 3+)`:''}</div></div><div class="acts">${m==='*'?'':`<button data-oplan="${esc(g)}" style="background:#5b2d91;border-color:#5b2d91">⬇ Planilha ${esc(mesLabel(m))} (PDF)</button>`}</div></div><div class="rows">${xs.map(x=>{const{os,r,t,ok,tres,res,last,m:mm}=x;return`<div class="os" style="--c:${ok?'var(--green)':tres?'var(--red)':last==='NL'?'var(--c-nl)':'var(--c-nd)'}"><span></span><div class="t" data-open="${esc(os)}"><span class="tagid">${esc(r.tag||'—')}</span><b>${esc(r.equip||'')}</b><span class="tags">${tipoTag(r)}${tres?`<span class="tg r">${t.length>3?t.length+' tentativas':'3/3'} — respaldo completo</span>`:x.apos?`<span class="tg g">Localizado após ${t.length-1} tentativas</span>`:ok?'<span class="tg g">Disponibilizado</span>':`<span class="tg pm">${last==='NL'?'Não localizado':'Não disponível'} · ${tn(t.length)}</span>`}${res?'<span class="tg g">OS feita</span>':''}</span><div class="l2">${m==='*'?'<b>'+esc(mesLabel(mm))+'</b> · ':''}OS ${esc(os)} · série ${esc(r.serie||'—')}${r.pat?' · pat. '+esc(r.pat):''}</div>${t.map(a=>`<div class="obs">${tn(a.n)} · ${esc(brDT(a.em))} · <b>${a.st}</b> · ${a.recusa?`🚫 <b>setor recusou</b> (${esc(a.nome||'')}${a.cargo?', '+esc(a.cargo):''}) · declarado por ${esc(a.tec||'')}${a.test?' · testemunha '+esc(a.test):' · sem testemunha'}`:`✍ ${a.hash?esc(a.nome||''):'<i>sem assinatura</i>'}${a.cargo?' · '+esc(a.cargo):''}${a.reg?' ('+esc(a.reg)+')':''} · téc. ${esc(a.tec||a.quem||'')}`}</div>`).join('')}</div><div class="acts">${mm===mesAtual()?`<button class="${ok?'ghost':'b-go'}" data-tt="${esc(os)}">+ Tentativa ${tn(t.length+1)}</button>`:''}</div></div>`}).join('')}</div></div>`).join('')}
+  $('oLista').innerHTML=[...G].map(([g,xs])=>`<div class="grp open"><div class="gh" style="cursor:default;grid-template-columns:1fr auto"><div><h3>${esc(g)}</h3><div class="meta">${xs.length} registro${xs.length>1?'s':''} · ${xs.filter(x=>!x.ok&&x.last==='NL').length} NL · ${xs.filter(x=>!x.ok&&x.last==='ND').length} ND · ${xs.filter(x=>x.tres).length} com 3/3 · ${xs.filter(x=>x.ok).length} disponibilizados${xs.some(x=>x.apos)?` (${xs.filter(x=>x.apos).length} após 3+)`:''}</div></div><div class="acts">${m==='*'?'':`<button data-oplan="${esc(g)}" style="background:#5b2d91;border-color:#5b2d91">⬇ Planilha ${esc(mesLabel(m))} (PDF)</button>`}</div></div><div class="rows">${xs.map(x=>{const{os,r,t,ok,tres,res,last,m:mm}=x;return`<div class="os" style="--c:${ok?'var(--green)':tres?'var(--red)':last==='NL'?'var(--c-nl)':'var(--c-nd)'}"><span></span><div class="t" data-open="${esc(os)}"><span class="tagid">${esc(r.tag||'—')}</span><b>${esc(r.equip||'')}</b><span class="tags">${tipoTag(r)}${tres?`<span class="tg r">${t.length>3?t.length+' tentativas':'3/3'} — respaldo completo</span>`:x.apos?`<span class="tg g">Localizado após ${t.length-1} tentativas</span>`:ok?'<span class="tg g">Disponibilizado</span>':`<span class="tg pm">${last==='NL'?'Não localizado':'Não disponível'} · ${tn(t.length)}</span>`}${res?'<span class="tg g">OS feita</span>':''}${r._fechada?'<span class="tg tm">OS fechada no Neovero</span>':''}</span><div class="l2">${m==='*'?'<b>'+esc(mesLabel(mm))+'</b> · ':''}OS ${esc(os)} · série ${esc(r.serie||'—')}${r.pat?' · pat. '+esc(r.pat):''}</div>${t.map(a=>`<div class="obs">${tn(a.n)} · ${esc(brDT(a.em))} · <b>${a.st}</b> · ${a.recusa?`🚫 <b>setor recusou</b> (${esc(a.nome||'')}${a.cargo?', '+esc(a.cargo):''}) · declarado por ${esc(a.tec||'')}${a.test?' · testemunha '+esc(a.test):' · sem testemunha'}`:`✍ ${a.hash?esc(a.nome||''):'<i>sem assinatura</i>'}${a.cargo?' · '+esc(a.cargo):''}${a.reg?' ('+esc(a.reg)+')':''} · téc. ${esc(a.tec||a.quem||'')}`}</div>`).join('')}</div><div class="acts">${mm===mesAtual()&&!r._fechada?`<button class="${ok?'ghost':'b-go'}" data-tt="${esc(os)}">+ Tentativa ${tn(t.length+1)}</button>`:''}</div></div>`}).join('')}</div></div>`).join('')}
 $('oEquip').onchange=renderOcorr;{let tb;$('oBusca').oninput=()=>{clearTimeout(tb);tb=setTimeout(renderOcorr,200)}}
 $('oLimpa').onclick=()=>{$('oBusca').value='';$('oSetor').value='';$('oEquip').value='';oSt='todas';renderOcorr()};
 $('oSetor').onchange=renderOcorr;$('oMes').onchange=renderOcorr;
@@ -916,6 +925,27 @@ function exportRel(){if(typeof XLSX==='undefined'){toast('O gerador de Excel nã
   const it=recItens(m).filter(x=>B.includes(x.r));XLSX.utils.book_append_sheet(wb,xSheet(tentRows(it,m),TENT_COLS),'Tentativas '+mesLabel(m).replace('/','-'));
   salvarXlsx(wb,`Relatorio_OS_${pTipo?TIPOS[pTipo].sh:'TODAS'}_${pMan}_${today()}.xlsx`)}
 $('pXls').onclick=exportRel;$('oXls').onclick=exportTent;
+/* ---------- OS fechadas no Neovero (saíram do relatório na importação) ---------- */
+let fcLote='',fcSt='todas';
+function arqLotes(){return[...CTL].filter(([k])=>k.startsWith('ENC:')).map(([k,v])=>({k,...v})).sort((a,b)=>b.k.localeCompare(a.k))}
+function arqAll(){const M=new Map();for(const L of arqLotes().reverse())for(const it of L.itens||[])M.set(it.os,{...it,_lote:L.k,_em:L.em,_arq:L.arquivo});return M}
+function encItem(r){const c=ctl(r.os),t=c.tent||[];return{...r,_st:stage(r.os),_mot:pmOf(r.os)||'',_nt:t.length,_nok:t.filter(a=>a.st!=='OK').length,_corr:!!(c.corr&&!c.corrLib),_exec:c.exec||'',_exe:exeOf(c)||'',_obs:c.obs||''}}
+const FCST=[['todas','Fechadas no Neovero','saíram do relatório','var(--brand)'],['nossa','Já feitas por nós','feita/lançada no controle','var(--green)'],['semreg','Fechadas sem registro nosso','estavam a fazer/sumidas','var(--amber)'],['assin','Tinham assinatura','tentativas NL/ND','var(--c-nd)'],['corr','Estavam em corretiva','corretiva em aberto','var(--red)']];
+const fcOk=(x,k)=>k==='todas'||k==='nossa'&&['feita','lancada'].includes(x._st)||k==='semreg'&&!['feita','lancada'].includes(x._st)||k==='assin'&&x._nok>0||k==='corr'&&x._corr;
+function fcFiltro(){const A=[...arqAll().values()].filter(x=>!RELMAP.has(x.os)),L0=fcLote?A.filter(x=>x._lote===fcLote):A,q=fold($('fcBusca').value.trim()),qn=norm($('fcBusca').value);
+  const F=L0.filter(x=>!q||[x.tag,x.os,x.serie,x.pat,x.equip,x.setor].some(v=>fold(v).includes(q))||(qn&&[x.tag,x.os,x.serie,x.pat].some(v=>norm(v).includes(qn))));return{A,F,L:F.filter(x=>fcOk(x,fcSt))}}
+function renderFechadas(){const lotes=arqLotes();$('fcLote').innerHTML='<option value="">Todas as importações</option>'+lotes.map(l=>`<option value="${esc(l.k)}"${l.k===fcLote?' selected':''}>${esc(br(l.em))} · ${esc(TIPOS[l.tipo]?.l||'')} · ${(l.itens||[]).length} OS</option>`).join('');
+  const{F,L}=fcFiltro();
+  $('fcSt').innerHTML=FCST.map(([k,l,s,c])=>`<button class="kp${fcSt===k?' on':''}" data-fcst="${k}" style="--c:${c}"><small>${l}</small><b>${F.filter(x=>fcOk(x,k)).length}</b><span>${s}</span></button>`).join('');
+  if(!lotes.length){$('fcLista').innerHTML='<div class="empty">Ainda não há OS fechadas registradas. Na próxima importação, as OS que não vierem no relatório novo do Neovero aparecem aqui.</div>';return}
+  if(!L.length){$('fcLista').innerHTML='<div class="empty">Nada encontrado com esses filtros.</div>';return}
+  const G=new Map();for(const x of L)(G.get(x.setor||'(sem setor)')||G.set(x.setor||'(sem setor)',[]).get(x.setor||'(sem setor)')).push(x);
+  $('fcLista').innerHTML=[...G].sort((a,b)=>a[0].localeCompare(b[0],'pt')).map(([g,xs])=>`<details class="fhg"${G.size<=3?' open':''}><summary><b>${esc(g)}</b><span>${xs.length} fechada${xs.length>1?'s':''}${xs.some(x=>!['feita','lancada'].includes(x._st))?` · ${xs.filter(x=>!['feita','lancada'].includes(x._st)).length} sem registro nosso`:''}</span></summary>${xs.map(x=>`<div class="fhi" style="border-left-color:${['feita','lancada'].includes(x._st)?'var(--green)':'var(--amber)'}"><span class="tagid">${esc(x.tag||'—')}</span><b>${esc(x.equip||'')}</b>${tipoTag(x)}<span class="tg ${['feita','lancada'].includes(x._st)?'g':'w'}">${['feita','lancada'].includes(x._st)?'Feita por nós'+(x._exec?' '+esc(br(x._exec).slice(0,5)):''):'Fechada sem registro nosso'}</span>${x._nok?`<span class="tg sg">✍️ ${x._nt} tentativa${x._nt>1?'s':''}</span>`:''}${x._corr?'<span class="tg cr">em corretiva</span>':''}<div class="l2">OS ${esc(x.os)} · saiu na importação de ${esc(br(x._em))}${x.serie?' · série '+esc(x.serie):''}${x._mot?' · motivo: '+esc(pmNome(x._mot)):''}${x._exe?' · téc. '+esc(x._exe):''}${x._obs?' · '+esc(x._obs):''}</div></div>`).join('')}</details>`).join('')}
+{let tb;$('fcBusca').oninput=()=>{clearTimeout(tb);tb=setTimeout(renderFechadas,200)}}$('fcLote').onchange=()=>{fcLote=$('fcLote').value;renderFechadas()};
+$('fcXls').onclick=()=>{if(typeof XLSX==='undefined'){toast('O gerador de Excel não carregou. Recarregue a página.');return}const{L}=fcFiltro();if(!L.length){toast('Nada nesse filtro para exportar');return}
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,xSheet(L,[['Saiu na importação de',x=>br(x._em),14],['Arquivo',x=>x._arq,30],['Setor',x=>x.setor,24],['IDEC / TAG',x=>x.tag,13],['OS',x=>x.os,12],['Tipo',x=>TIPOS[tipoK(x)].l,12],['Equipamento',x=>x.equip,28],['Modelo',x=>[x.modelo,x.fab].filter(Boolean).join(' · '),22],['Nº série',x=>x.serie,16],['Patrimônio',x=>x.pat,11],['No nosso controle',x=>['feita','lancada'].includes(x._st)?(x._st==='lancada'?'Lançada':'Feita, não lançada'):'Fechada sem registro nosso',24],['Data da execução',x=>br(x._exec),14],['Técnico',x=>x._exe,14],['Motivo da pendência',x=>x._mot?pmNome(x._mot):'',26],['Tentativas assinadas',x=>x._nt,12],['NL/ND',x=>x._nok,8],['Corretiva em aberto',x=>x._corr?'Sim':'',12],['Observação',x=>x._obs,40]]),'OS fechadas');
+  salvarXlsx(wb,`OS_fechadas_Neovero_${today()}.xlsx`)};
+
 /* ---------- corretivas ---------- */
 let cvMan='int',cvSt='abertas',cvConf='';
 function emCorr(r){const c=ctl(r.os);if(c.corrLib)return false;if(c.corr)return true;return!['feita','lancada'].includes(stage(r.os))&&pmOf(r.os)==='corretiva'}
@@ -1090,9 +1120,9 @@ async function readFile(f){const wb=XLSX.read(await f.arrayBuffer(),{type:'array
 let impTipo='cal';
 function preview(items,arquivo,k){const doTipo=items.filter(r=>tipoK(r)===k),outros=items.length-doTipo.length;
   if(!doTipo.length){$('impPrev').classList.remove('hide');$('impPrev').innerHTML=`<p style="color:var(--red)"><b>${esc(arquivo)}</b>: nenhuma OS de <b>${esc(TIPOS[k].l)}</b> nesse arquivo. Confira se exportou o relatório certo no Neovero ou se escolheu o botão de importação certo.</p>`;return}
-  const atual=RELALL.filter(r=>tipoK(r)===k),ids=new Set(doTipo.map(r=>r.os)),novas=doTipo.filter(r=>!RELMAP.has(r.os)).length,sairam=atual.filter(r=>!ids.has(r.os)).length;
+  const atual=RELALL.filter(r=>tipoK(r)===k),ids=new Set(doTipo.map(r=>r.os)),novas=doTipo.filter(r=>!RELMAP.has(r.os)).length,saiR=atual.filter(r=>!ids.has(r.os)),sairam=saiR.length,saiF=saiR.filter(r=>['feita','lancada'].includes(stage(r.os))).length;
   pending={items:doTipo,arquivo,novas,sairam,tipo:k};
-  $('impPrev').classList.remove('hide');$('impPrev').innerHTML=`<div class="sibbox" style="border-color:${IMPC[k]};background:var(--panel)"><p style="margin:0"><b>${esc(TIPOS[k].l)}</b> — ${esc(arquivo)}</p><p style="margin:6px 0">${doTipo.length} OS · <b>${novas}</b> novas · <b>${sairam}</b> saíram do relatório · ${doTipo.length-novas} continuam (registros mantidos).${outros?`<br><span style="color:var(--red)">${outros} OS de outros tipos no arquivo serão ignoradas (importe-as no botão do tipo delas).</span>`:''}<br><span class="note">As OS de outros tipos já no sistema não serão alteradas.</span></p><div class="acts" style="justify-content:flex-start"><button id="bImp">Confirmar importação</button><button class="ghost" id="bImpX">Cancelar</button></div></div>`;
+  $('impPrev').classList.remove('hide');$('impPrev').innerHTML=`<div class="sibbox" style="border-color:${IMPC[k]};background:var(--panel)"><p style="margin:0"><b>${esc(TIPOS[k].l)}</b> — ${esc(arquivo)}</p><p style="margin:6px 0">${doTipo.length} OS · <b>${novas}</b> novas · <b>${sairam}</b> foram fechadas no Neovero · ${doTipo.length-novas} continuam (registros mantidos).${sairam?`<br><span style="color:#0b7a3b"><b>✅ ${sairam} OS fechadas</b> saem da lista de controle e vão para o levantamento “OS fechadas” (${saiF} já feitas por nós · ${sairam-saiF} fechadas sem registro nosso).</span>`:''}${outros?`<br><span style="color:var(--red)">${outros} OS de outros tipos no arquivo serão ignoradas (importe-as no botão do tipo delas).</span>`:''}<br><span class="note">As OS de outros tipos já no sistema não serão alteradas.</span></p><div class="acts" style="justify-content:flex-start"><button id="bImp">Confirmar importação</button><button class="ghost" id="bImpX">Cancelar</button></div></div>`;
   $('bImp').onclick=()=>doImport();$('bImpX').onclick=()=>{pending=null;$('impPrev').classList.add('hide')}}
 document.addEventListener('change',async e=>{const inp=e.target.closest('[data-imp]');if(!inp)return;const k=inp.dataset.imp,fs=[...inp.files];inp.value='';if(!fs.length)return;
   if(typeof XLSX==='undefined'){toast('O leitor de Excel não carregou. Recarregue a página.');return}
@@ -1102,12 +1132,13 @@ document.addEventListener('change',async e=>{const inp=e.target.closest('[data-i
 async function doImport(){if(!pending||!sb)return;const{items,arquivo,novas,sairam}=pending,k=pending.tipo||'cal';const b=$('bImp');if(b){b.disabled=true;b.textContent='Importando…'}
   const hoje=today();for(const r of items)r.inc=r.inc||RELMAP.get(r.os)?.inc||hoje;
   try{for(let i=0;i<items.length;i+=400){const {error}=await sb.from('os_rel').upsert(items.slice(i,i+400).map(r=>({os:r.os,data:r})));if(error)throw error}
-    const ids=new Set(items.map(r=>r.os)),out=RELALL.filter(r=>tipoK(r)===k&&!ids.has(r.os)).map(r=>r.os);
+    const ids=new Set(items.map(r=>r.os)),outR=RELALL.filter(r=>tipoK(r)===k&&!ids.has(r.os)),out=outR.map(r=>r.os);
+    if(outR.length){const key='ENC:'+agoraLocal().replace(/\D/g,'').slice(0,14)+'-'+k;if(!(await writeCtl(key,{em:hoje,por:uid||'',arquivo,tipo:k,itens:outR.map(encItem)})))throw new Error('arquivo das fechadas')}
     for(let i=0;i<out.length;i+=200){const {error}=await sb.from('os_rel').delete().in('os',out.slice(i,i+200));if(error)throw error}
     const hist=[...(META?.hist||[]),{em:hoje,tipo:k,arquivo,total:items.length,novas,sairam,por:uid||''}].slice(-60);
     const tipos={...((META&&META.tipos)||(META&&META.em?{cal:{em:META.em,arquivo:META.arquivo,total:META.total}}:{})),[k]:{em:hoje,arquivo,total:items.length}};
     const {error}=await sb.from('rel_meta').upsert({id:1,data:{em:hoje,arquivo,total:RELALL.filter(r=>tipoK(r)!==k).length+items.length,tipos,hist}});if(error)throw error;
-    pending=null;$('impPrev').innerHTML=`<p><b>Importação de ${esc(TIPOS[k].l)} concluída:</b> ${items.length} OS, ${novas} novas, ${sairam} saíram.</p>`;toast('Relatório importado');await loadAll()}
+    pending=null;$('impPrev').innerHTML=`<p><b>Importação de ${esc(TIPOS[k].l)} concluída:</b> ${items.length} OS, ${novas} novas, ${sairam} fechadas no Neovero${sairam?' — <a href="#fechadas">ver o levantamento das fechadas</a>':''}.</p>`;toast('Relatório importado');await loadAll()}
   catch(e){console.warn(e);if(b){b.disabled=false;b.textContent='Tentar de novo'}toast(/security|42501/.test((e&&e.message||'')+(e&&e.code||''))?'Só administradores podem importar.':'Falhou no meio da importação. Tente de novo: nada se perde.')}}
 
 /* ---------- dados (Supabase) ---------- */
