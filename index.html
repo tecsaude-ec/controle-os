@@ -381,10 +381,10 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
       <div id="impPrev" class="hide" style="margin-top:14px"></div>
       <p class="note hide" id="impNo">Só administradores podem importar. Peça ao responsável.</p>
     </div>
-    <div class="card" style="border-top:4px solid #5b2d91"><h2>Relatório geral (outras OS) — a cada 6 meses</h2>
-      <p class="note">Exporte no Neovero o “Relatório de OS sintético” <b>com todos os tipos</b> (ADM/gerencial, inspeção, recebimento, empréstimo, instalação…). Nada disso entra na lista de controle: o sistema só guarda as OS que têm equipamento e <b>avisa nas nossas planejadas</b> quando o mesmo equipamento tem outra OS aberta — para ninguém procurar à toa.</p>
+    <div class="card" style="border-top:4px solid #5b2d91"><h2>Relatório geral — tudo de uma vez</h2>
+      <p class="note">Exporte no Neovero o “Relatório de OS sintético” <b>com todos os tipos</b>. Numa importação só, o sistema <b>atualiza calibração, preventiva e segurança elétrica</b> (igual aos botões acima) e guarda as <b>outras OS</b> (ADM/gerencial, inspeção, recebimento, empréstimo…) só para <b>avisar nas nossas planejadas</b> quando o mesmo equipamento tem outra OS aberta — essas não entram na lista de controle.</p>
       <label class="drop" style="padding:14px">⬆ Escolher o relatório geral (.xlsx)<input type="file" id="gerFile" accept=".xlsx,.xls" hidden></label>
-      <p class="note" id="gerInfo"></p><div class="scroll" id="gerLista" style="max-height:420px;overflow:auto"></div>
+      <div id="gerPrev" class="hide" style="margin-top:10px"></div><p class="note" id="gerInfo"></p><div class="scroll" id="gerLista" style="max-height:420px;overflow:auto"></div>
     </div>
     <div class="card"><h2>Histórico de importações</h2><div class="scroll"><table class="stack" id="tHist"></table></div></div>
   </section>
@@ -1039,12 +1039,26 @@ function renderGeral0(){const g=CTL.get('GERAL'),box=$('gerInfo');if(!box)return
   const M=RELALL.filter(r=>outrasDe(r).length),cnt={};for(const r of M)for(const x of outrasDe(r)){const n=outraInfo(x.tipo)[1];cnt[n]=(cnt[n]||0)+1}
   box.innerHTML=`Última importação: <b>${esc(br(g.em))}</b> por ${esc(g.por||'')} · ${(g.itens||[]).length} OS de outros tipos com equipamento.${venc?` <b style="color:var(--red)">Já passou de 6 meses — vale importar de novo.</b>`:` Próxima sugerida: ${esc(br(prox.toISOString().slice(0,10)))}.`}<br><b>${M.length}</b> OS planejadas nossas têm outra OS aberta para o mesmo equipamento${Object.keys(cnt).length?' ('+Object.entries(cnt).map(([k,v])=>`${v} ${k}`).join(' · ')+')':''}.`
   $('gerLista').innerHTML=M.length?`<table class="stack"><thead><tr><th>IDEC</th><th>Equipamento</th><th>Setor</th><th>Nossa OS</th><th>Outra OS aberta</th></tr></thead><tbody>${M.slice(0,300).map(r=>`<tr class="click" data-open="${esc(r.os)}"><td><b>${esc(r.tag||'')}</b></td><td>${esc(r.equip||'')}</td><td>${esc(r.setor||'')}</td><td>${esc(TIPOS[tipoK(r)].sh)} ${esc(r.os)}</td><td>${outrasDe(r).map(x=>`${esc(outraInfo(x.tipo)[1])} ${esc(x.os)} (${esc((x.abert||'').slice(0,10))})${x.ocor?' — '+esc(x.ocor):''}`).join('<br>')}</td></tr>`).join('')}</tbody></table>`:''}
+let gerPend=null;
 async function importarGeral(f){if(!canWrite){toast('Só quem pode importar consegue atualizar o relatório geral');return}toast('Lendo o relatório geral…');
   try{const it=await readFile(f);if(!it||!it.length){toast('Não reconheci o relatório (precisa das colunas OS e Equipamento)');return}
     const out=it.filter(o=>o.tipo&&!FOCO.test(o.tipo.toUpperCase())&&(o.tag||o.serie||o.pat)).map(o=>({os:o.os,tipo:o.tipo,sit:o.sit||'',tag:o.tag||'',pat:o.pat||'',serie:o.serie||'',equip:o.equip||'',setor:o.setor||'',abert:o.abert||'',ocor:o.ocor||'',serv:o.serv||'',pend:o.pend||'',assist:o.assist||'',resp:o.resp||''}));
-    const foco=it.filter(o=>o.tipo&&FOCO.test(o.tipo.toUpperCase())).length;
-    const g={em:today(),por:uid||'',arquivo:f.name,total:it.length,foco,itens:out};CTL.set('GERAL',g);if(!(await writeCtl('GERAL',g))){toast('Não consegui salvar — confira a internet');return}
-    GERK=null;render();renderGeral0();toast(`Relatório geral importado: ${out.length} OS de outros tipos com equipamento (de ${it.length})`)}catch(e){console.warn(e);toast('Não consegui ler esse arquivo')}}
+    const foco=it.filter(o=>o.tipo&&FOCO.test(o.tipo.toUpperCase()));
+    const tps=['cal','prev','se'].map(k=>{const d=foco.filter(r=>tipoK(r)===k),ids=new Set(d.map(r=>r.os)),at=RELALL.filter(r=>tipoK(r)===k);return{k,itens:d,novas:d.filter(r=>!RELMAP.has(r.os)).length,sairam:d.length?at.filter(r=>!ids.has(r.os)).length:0,atual:at.length}});
+    gerPend={arquivo:f.name,total:it.length,out,tps};
+    $('gerPrev').classList.remove('hide');$('gerPrev').innerHTML=`<div class="sibbox" style="border-color:#5b2d91;background:var(--panel)"><p style="margin:0 0 6px"><b>${esc(f.name)}</b> — ${it.length} OS no arquivo</p>
+      ${tps.map(t=>`<p style="margin:3px 0"><span class="tg tp ${t.k}">${TIPOS[t.k].sh}</span> <b>${esc(TIPOS[t.k].l)}</b>: ${t.itens.length?`${t.itens.length} OS · <b>${t.novas}</b> novas · <b>${t.sairam}</b> fechadas no Neovero${t.sairam>=10&&t.sairam>t.atual*0.5?' <b style="color:var(--red)">(mais da metade — confira se o relatório geral veio completo)</b>':''}`:'<i>nenhuma no arquivo — não será alterado</i>'}</p>`).join('')}
+      <p style="margin:3px 0">🗂 <b>Outras OS</b> (ADM/gerencial, inspeção, recebimento…): ${out.length} com equipamento — usadas só para os avisos.</p>
+      <p class="note">Calibração, preventiva e segurança elétrica são atualizadas como nas importações separadas: o que a equipe registrou é mantido e as OS que sumiram vão para “OS fechadas”.</p>
+      <div class="acts" style="justify-content:flex-start"><button class="b-lanc" id="gerOk">Importar tudo</button><button class="ghost" id="gerX">Cancelar</button></div></div>`;
+    $('gerX').onclick=()=>{gerPend=null;$('gerPrev').classList.add('hide')};$('gerOk').onclick=confirmarGeral}catch(e){console.warn(e);toast('Não consegui ler esse arquivo')}}
+async function confirmarGeral(){const G=gerPend;if(!G)return;const b=$('gerOk');b.disabled=true;const feitos=[];
+  try{for(const t of G.tps){if(!t.itens.length)continue;b.textContent=`Importando ${TIPOS[t.k].l}…`;const ids=new Set(t.itens.map(r=>r.os));
+      pending={items:t.itens,arquivo:G.arquivo+' (geral)',novas:t.itens.filter(r=>!RELMAP.has(r.os)).length,sairam:RELALL.filter(r=>tipoK(r)===t.k&&!ids.has(r.os)).length,tipo:t.k};
+      await doImport();if(pending){throw new Error('falhou em '+t.k)}feitos.push(`${TIPOS[t.k].l} ${t.itens.length}`)}
+    b.textContent='Salvando outras OS…';const g={em:today(),por:uid||'',arquivo:G.arquivo,total:G.total,itens:G.out};CTL.set('GERAL',g);if(!(await writeCtl('GERAL',g)))throw new Error('geral');
+    gerPend=null;GERK=null;$('gerPrev').innerHTML=`<p><b>Relatório geral importado:</b> ${feitos.join(' · ')} · ${G.out.length} outras OS com equipamento. <a href="#fechadas">Ver OS fechadas</a></p>`;$('impPrev').classList.add('hide');render();renderGeral0();toast('Relatório geral importado')}
+  catch(e){console.warn(e);b.disabled=false;b.textContent='Tentar de novo';toast('Falhou no meio. Tente de novo: nada se perde.')}}
 $('gerFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importarGeral(f)};
 
 /* ---------- onde está o equipamento (considera todas as OS do mesmo equipamento) ---------- */
