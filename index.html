@@ -36,12 +36,13 @@ footer{text-align:center;color:var(--mute);font-size:11px;padding:10px 0 20px}fo
 nav{display:flex;gap:2px;overflow-x:auto}
 nav a{flex:none;color:inherit;text-decoration:none;padding:9px 14px;font-weight:600;font-size:13px;border-radius:6px 6px 0 0;white-space:nowrap;opacity:.75}
 nav a.on{background:var(--bg);color:var(--brand);opacity:1}
-.status{padding:11px 0;color:#fff;background:var(--green);transition:background .3s}
-.status.warn{background:var(--amber)}.status.alarm{background:var(--red)}
-.status .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between}
-.status b{font:700 clamp(17px,3vw,26px)/1.1 "Inter Tight",sans-serif}
-.status p{margin:4px 0 0;font-size:13px;opacity:.95}
-.status button{background:#fff;color:#111;border-color:#fff}
+.status{--acc:var(--green);--tint:light-dark(#e7f6ec,#10301e);padding:14px 0 0;color:var(--ink);background:transparent}
+.status.warn{--acc:#d97706;--tint:light-dark(#fff4e0,#3a2a10)}.status.alarm{--acc:var(--red);--tint:light-dark(#fde8e6,#3d1815)}.status.ext{--acc:#475569;--tint:light-dark(#eef1f5,#1f2833)}
+.stc{display:flex;align-items:center;gap:14px;background:linear-gradient(90deg,var(--tint),var(--panel) 75%);border:1px solid var(--line);border-left:6px solid var(--acc);border-radius:14px;padding:12px 16px;box-shadow:0 2px 12px #0000000f;transition:border-color .3s}
+.sti{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#fff;font-size:20px;font-weight:800;flex:none;box-shadow:0 0 0 5px color-mix(in srgb,var(--acc) 18%,transparent)}
+.stx{flex:1;min-width:0}.stx b{display:block;font:700 18px/1.25 "Inter Tight",sans-serif;color:var(--ink)}.stx p{margin:3px 0 0;font-size:13px;color:var(--mute)}
+.stchip{flex:none;font-size:12.5px;font-weight:700;padding:7px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--ink);white-space:nowrap}
+.status #stB{flex:none;background:var(--acc);color:#fff;border-color:var(--acc);border-radius:10px}
 main{padding:20px 0 40px}
 /* esteira */
 .pipe{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--brand2);border-radius:10px;padding:16px;margin-bottom:16px}
@@ -210,7 +211,7 @@ header .acct .sair{background:transparent;border-color:transparent;opacity:.8}
 header{padding:8px 0 0;border-bottom-width:3px}header .wrap{flex-wrap:nowrap;align-items:center;padding-bottom:8px}
 .brand{gap:10px;flex-wrap:nowrap}.logo{margin:0;padding:4px 7px;flex:none}.logo img{height:20px}header h1{font-size:16px}
 header small{margin:1px 0 0;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.status{padding:7px 0}.status .wrap{flex-wrap:nowrap;gap:10px}.status b{font-size:14.5px}.status p{font-size:11.5px;margin-top:2px}.status button{min-height:32px;font-size:12px;padding:0 10px;flex:none;max-width:38%;white-space:normal;line-height:1.15}
+.status{padding:10px 0 0}.stc{gap:10px;padding:10px 12px;border-radius:12px;border-left-width:5px;flex-wrap:wrap}.sti{width:32px;height:32px;font-size:16px;box-shadow:none}.stx{flex:1 1 calc(100% - 46px)}.stx b{font-size:15px}.stx p{font-size:11.5px}.stchip{font-size:11px;padding:4px 9px;order:3}.status #stB{min-height:32px;font-size:12px;padding:0 10px;white-space:normal;line-height:1.15;order:4;margin-left:auto}
 main{padding:12px 0 24px}body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
 .lote{bottom:calc(68px + env(safe-area-inset-bottom))}body .toast{bottom:calc(74px + env(safe-area-inset-bottom))}.bar>button.fcorr,#fMais{display:inline-flex;align-items:center;justify-content:center;min-height:40px}
 input,select,textarea{font-size:16px!important}
@@ -286,7 +287,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
     </div></div>
   </nav></div>
 </header>
-<section class="status" id="status"><div class="wrap"><div><b id="stT">Conectando…</b><p id="stP"></p></div><button id="stB" class="hide">Ver o que falta lançar</button></div></section>
+<section class="status" id="status"><div class="wrap"><div class="stc"><span class="sti" id="stI">⟳</span><div class="stx"><b id="stT">Conectando…</b><p id="stP"></p></div><span class="stchip hide" id="stC"></span><button id="stB" class="hide">Ver o que falta lançar</button></div></div></section>
 
 <main class="wrap">
   <section id="v-registrar">
@@ -633,10 +634,10 @@ function counts(){const k={afazer:0,feita:0,lancada:0,atr:0,aguard:0,sem:0,corr:
   for(const r of REL){const s=stage(r.os);k[s]++;if(atrasada(r.os))k.atr++;const cr=ctl(r.os).corr;if(cr){k.corr++;if(!cr.osn)k.corrSem++}}
   for(const c of CTL.values())if(c.lanc&&c.dlanc>=seg)k.sem++;return k}
 
-function renderStatus(k){if(fExt){const fn=[...new Set(REL.map(r=>r.assist).filter(Boolean))];const s=$('status');s.className='status';s.style.background='#475569';$('stT').textContent=`🏭 Manutenções externas (${REL.length} OS)`;$('stP').textContent=(fn.length?fn.slice(0,4).join(' · ')+(fn.length>4?' e outros':''):'Fornecedores / laboratórios')+' — calibração e preventiva feitas pelo fornecedor. Só acompanhamento: fora dos alertas e contadores da equipe.';$('stB').classList.add('hide');return}$('status').style.background='';const s=$('status'),sex=new Date().getDay()===5;$('stB').classList.toggle('hide',!k.feita);const fc=$('fCorr');fc.textContent=`⚠ Corretivas ${k.corr}${k.corrSem?' ('+k.corrSem+' sem OS)':''}`;fc.classList.toggle('on',fCorr);
-  if(k.atr){s.className='status alarm';$('stT').textContent=`${k.atr} OS feita${k.atr>1?'s':''} e NÃO lançada${k.atr>1?'s':''} — a sexta já passou`;$('stP').textContent='Lance no Neovero hoje e marque aqui.'}
-  else if(k.feita){s.className='status warn';$('stT').textContent=sex?`Hoje é sexta: ${k.feita} OS para lançar no Neovero`:`${k.feita} OS feita${k.feita>1?'s':''} para lançar até sexta (${br(sextaDe(today()))})`;$('stP').textContent='Lançamento no Neovero obrigatório toda sexta-feira.'}
-  else{s.className='status';$('stT').textContent='Tudo em dia com o Neovero';$('stP').textContent=`Próxima sexta de lançamento: ${br(sextaDe(today()))}`}
+function renderStatus(k){if(fExt){const fn=[...new Set(REL.map(r=>r.assist).filter(Boolean))];const s=$('status');s.className='status ext';$('stI').textContent='🏭';$('stC').classList.add('hide');$('stT').textContent=`🏭 Manutenções externas (${REL.length} OS)`;$('stP').textContent=(fn.length?fn.slice(0,4).join(' · ')+(fn.length>4?' e outros':''):'Fornecedores / laboratórios')+' — calibração e preventiva feitas pelo fornecedor. Só acompanhamento: fora dos alertas e contadores da equipe.';$('stB').classList.add('hide');return}const s=$('status'),sex=new Date().getDay()===5;{const sx=sextaDe(today()),d=Math.round((new Date(sx+'T12:00')-new Date(today()+'T12:00'))/864e5),c=$('stC');c.classList.remove('hide');c.textContent=`📅 Sexta ${br(sx).slice(0,5)} · ${d<=0?'hoje':d===1?'amanhã':'em '+d+' dias'}`}$('stB').classList.toggle('hide',!k.feita);const fc=$('fCorr');fc.textContent=`⚠ Corretivas ${k.corr}${k.corrSem?' ('+k.corrSem+' sem OS)':''}`;fc.classList.toggle('on',fCorr);
+  if(k.atr){s.className='status alarm';$('stI').textContent='!';$('stT').textContent=`${k.atr} OS feita${k.atr>1?'s':''} e NÃO lançada${k.atr>1?'s':''} — a sexta já passou`;$('stP').textContent='Lance no Neovero hoje e marque aqui.'}
+  else if(k.feita){s.className='status warn';$('stI').textContent='⏰';$('stT').textContent=sex?`Hoje é sexta: ${k.feita} OS para lançar no Neovero`:`${k.feita} OS feita${k.feita>1?'s':''} para lançar até sexta (${br(sextaDe(today()))})`;$('stP').textContent='Lançamento no Neovero obrigatório toda sexta-feira.'}
+  else{s.className='status';$('stI').textContent='✓';$('stT').textContent='Tudo em dia com o Neovero';$('stP').textContent='Nenhuma OS feita esperando lançamento.'}
   if(k.corrSem)$('stP').textContent+=` · ${k.corrSem} corretiva${k.corrSem>1?'s':''} sem OS aberta no Neovero.`}
 
 /* ---------- registrar ---------- */
