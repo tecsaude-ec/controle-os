@@ -304,6 +304,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
       <button class="fcorr mfilt hide" id="fOut" style="--fc:#4b35b0">🗂 Outra OS aberta</button>
       <button class="ghost mob" id="fMais">⚙ Mais filtros</button>
       <button class="flanc" id="fLanc" title="Mostrar só as OS feitas que faltam lançar no Neovero">🚀 Só a lançar</button>
+      <button class="ghost" id="bRelTela" title="Imprimir a relação dos equipamentos que estão na tela, com os filtros atuais">🖨 Imprimir esta lista</button>
       <button class="ghost" id="bDispo" title="Planilha para imprimir só os pendentes que dá para executar">🖨 Pendentes disponíveis</button>
       <button class="fcorr mfilt" id="fCorr">⚠ Corretivas</button>
       <button class="fcorr mfilt" id="fTent" style="--fc:#5b2d91">📋 NL/ND no mês</button>
@@ -1096,8 +1097,8 @@ let LASTG=new Map();
 function relInfo(r){const p=[],o=ondeEq(r),c=ctl(r.os);if(o)p.push(o.p===1?'⛔ NÃO PROCURAR: em corretiva':o.p===2?'⛔ NÃO PROCURAR: serviço externo':o.p===3?'⛔ NÃO PROCURAR: baixa':o.txt.replace(/ \(pela OS de [A-Z]+\)$/,'').slice(0,90));
   for(const x of outrasDe(r))p.push(`Outra OS: ${outraInfo(x.tipo)[1]} ${x.os}`);const t=tentMes(r.os,mesAtual());if(t.length&&!o)p.push(`${t.length} tentativa(s), últ. ${t[t.length-1].st}`);if(c.obs)p.push(c.obs.slice(0,60));return p.join(' · ')}
 async function imprimirRelacao(rows,setor){rows=rows.slice().sort((a,b)=>(a.setor||'').localeCompare(b.setor||'','pt')||(a.equip||'').localeCompare(b.equip||'','pt')||(a.tag||'').localeCompare(b.tag||''));if(!rows.length){toast('Nada para imprimir');return}
-  toast('Montando a relação…');const fil=[fTipo?TIPOS[fTipo].l:'Todos os tipos',{int:'Internas',ext:'Externas',todas:'Internas e externas'}[fMan]||'',{fazer:'A fazer',feita:'Feitas, falta lançar',lancada:'Lançadas',todas:'Todas as etapas',afazer:'A fazer'}[fStage]||'',$('fBusca').value.trim()?'busca: '+$('fBusca').value.trim():''].filter(Boolean).join(' · ');
-  try{await pdfDePaginas(dispoPaginas({titulo:`RELAÇÃO DE EQUIPAMENTOS PARA BUSCA<br>${esc(setor||'SELEÇÃO')}`,por:12,rodape:'Relação de equipamentos para busca',lblExcl:'Setor',excluidos:setor||[...new Set(rows.map(r=>r.setor))].join(', '),geradoEm:brDT(agoraLocal()),geradoPor:uid,filtros:fil,
+  toast('Montando a relação…');const fil=[...(fLoc!=='todos'?[LOCL[fLoc]]:[]),...(fCorr?['só corretivas']:[]),...(fInv?['investigar']:[]),...(fOut?['outra OS aberta']:[]),...(fTent?['NL/ND no mês']:[]),...(fMulti?['mesmo equipamento']:[]),...($('fEquip').value?[$('fEquip').value]:[]),fTipo?TIPOS[fTipo].l:'Todos os tipos',{int:'Internas',ext:'Externas',todas:'Internas e externas'}[fMan]||'',{fazer:'A fazer',feita:'Feitas, falta lançar',lancada:'Lançadas',todas:'Todas as etapas',afazer:'A fazer'}[fStage]||'',$('fBusca').value.trim()?'busca: '+$('fBusca').value.trim():''].filter(Boolean).join(' · ');
+  try{await pdfDePaginas(dispoPaginas({titulo:`RELAÇÃO DE EQUIPAMENTOS PARA BUSCA<br>${esc(setor||(fLoc!=='todos'?LOCL[fLoc].replace(/^\S+ /,'').toUpperCase():'SELEÇÃO'))}`,por:12,rodape:'Relação de equipamentos para busca',lblExcl:'Setor',excluidos:setor||(()=>{const ss=[...new Set(rows.map(r=>r.setor))];return ss.length>4?ss.length+' setores (em ordem alfabética)':ss.join(', ')})(),geradoEm:brDT(agoraLocal()),geradoPor:uid,filtros:fil,
       itens:rows.map(r=>({setor:r.setor||'',tag:r.tag||'',os:r.os,tipo:TIPOS[tipoK(r)].sh,equip:r.equip||'',modelo:[r.modelo,r.fab].filter(Boolean).join(' · '),serie:r.serie||'',pat:r.pat||'',info:relInfo(r)}))}),`Relacao_${(setor||'selecao').replace(/[^\wÀ-ú]+/g,'_')}_${today()}.pdf`);toast('Relação gerada')}catch(e){console.warn(e);toast('Não consegui gerar o PDF. Confira a internet e tente de novo.')}}
 
 /* ---------- relatório geral (outras OS do Neovero): referência cruzada, não entra no controle ---------- */
@@ -1244,6 +1245,7 @@ $('dpXls').onclick=()=>{if(typeof XLSX==='undefined'){toast('O gerador de Excel 
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,xSheet(L,[['Setor',r=>r.setor,24],['IDEC / TAG',r=>r.tag,13],['OS',r=>r.os,12],['Tipo',r=>TIPOS[tipoK(r)].l,12],['Equipamento',r=>r.equip,28],['Modelo',r=>[r.modelo,r.fab].filter(Boolean).join(' · '),22],['Nº série',r=>r.serie,16],['Patrimônio',r=>r.pat,11],['Observação do sistema',r=>dpInfo(r),40],['Executado',r=>'',10],['Data',r=>'',10],['Técnico',r=>'',14]]),'Pendentes disponíveis');
   salvarXlsx(wb,`Pendentes_disponiveis_${today()}.xlsx`)};
 $('bDispo').onclick=openDispo;
+$('bRelTela').onclick=()=>{const L=[...LASTG.values()].flat();if(!L.length){toast('Nenhum equipamento na lista com esses filtros');return}imprimirRelacao(L,$('fSetor').value||'')};
 
 /* ---------- OS fechadas no Neovero (saíram do relatório na importação) ---------- */
 let fcLote='',fcSt='todas';
