@@ -103,6 +103,14 @@ button.ghost{background:transparent;color:var(--ink)}button:disabled{opacity:.45
 .ttlw{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px}.ttl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line);font-size:13px}.ttl:last-child{border-bottom:0}.ttle small{display:block;color:var(--mute);font-size:11px}
 .ttlb{display:inline-flex;gap:3px}.ttlb button{min-height:28px;padding:0 9px;font-size:12px;background:var(--soft);color:var(--ink);border:1px solid var(--line)}.ttlb button.on.NL{background:var(--c-nl);color:#fff;border-color:transparent}.ttlb button.on.ND{background:var(--c-nd);color:#fff;border-color:transparent}.ttlb button.on.OK{background:var(--c-ok);color:#fff;border-color:transparent}
 .gtx{}@media(max-width:700px){.gtx{display:none}}.gtt{min-height:30px;padding:0 9px;background:transparent;color:#5b2d91;border:1px solid light-dark(#d6c6ee,#4a3866);font-size:12px;font-weight:700}
+.ss{position:relative;display:inline-block;min-width:0;flex:1 1 200px}.ss .ssNat{display:none!important}
+.ssBtn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;padding:0 12px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;font:500 14px Inter,sans-serif;text-align:left;cursor:pointer}
+.ssBtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ssBtn i{font-style:normal;font-size:11px;color:var(--mute)}.ssBtn.val{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand) inset}
+.ssPan{display:none;position:absolute;z-index:40;left:0;top:calc(100% + 4px);width:max(100%,300px);max-width:92vw;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 14px 40px #0003;padding:8px}
+.ss.on .ssPan{display:block}.ssIn{width:100%;margin:0 0 6px}.ssList{max-height:min(55vh,380px);overflow:auto}
+.ssO{padding:9px 10px;border-radius:6px;cursor:pointer;font-size:14px;line-height:1.25}.ssO:hover,.ssO.act{background:var(--soft)}.ssO.on{background:light-dark(#e5eef6,#1f3242);color:var(--brand);font-weight:700}.ssO mark{background:#ffe066;color:inherit;border-radius:2px;padding:0 1px}
+.ssG{position:sticky;top:0;background:var(--panel);font-size:11px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;padding:8px 10px 4px}.ssE{padding:12px;color:var(--mute);font-size:13px}
+@media(max-width:700px){.ssPan{position:fixed;left:8px;right:8px;top:70px;width:auto;max-width:none}.ssList{max-height:60vh}}
 .ttrec{width:100%;margin:0 0 12px;background:transparent;color:#b42318;border:1px dashed #e4a49b;min-height:40px;font-weight:700}.ttrec.on{background:#b42318;color:#fff;border-style:solid}
 .tg.sg{background:#5b2d91;color:#fff}.tg.sg.r{background:var(--red)}.tg.sg.g{background:var(--green)}.tg.sg0{background:light-dark(#efe7f8,#2c1f3d);color:light-dark(#5b2d91,#cdb5f0)}
 .os .t{cursor:pointer}
@@ -650,7 +658,7 @@ function renderPipe(k){const tot=REL.length||1;
   const pct=Math.round(k.lancada/tot*100);
   $('steps').innerHTML=[['afazer','A fazer',`${Math.round(k.afazer/tot*100)}% do relatório`],['feita','Feitas, falta lançar',k.atr?`${k.atr} atrasada${k.atr>1?'s':''}!`:'lançar até sexta'],['lancada','Lançadas no Neovero',`${pct}% concluído · ${k.sem} esta semana`]]
     .map(([s,l,e])=>`<button class="step s-${s}${(fStage===s||(fStage==='fazer'&&s==='afazer'))?' on':''}${s==='feita'&&k.atr?' alarm':''}" data-stage="${s}"><span>${l}</span><strong>${k[s]}</strong><em>${esc(e)}</em></button>`).join('')}
-function opts(id,f,label){const s=$(id),v=s.value,vals=[...new Set(REL.map(r=>r[f]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));s.innerHTML=`<option value="">${label}</option>`+vals.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}
+function opts(id,f,label,rows){const s=$(id),v=s.value,vals=[...new Set((rows||REL).map(r=>r[f]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));s.innerHTML=`<option value="">${label}</option>`+vals.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}
 const norm=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const terms=()=>$('fBusca').value.split(/[,;\n\t]+/).flatMap(ch=>{const ps=ch.trim().split(/\s+/).map(norm).filter(Boolean);return ps.length>1&&ps.every(x=>/^[A-Z_]*[A-Z][A-Z_]*[0-9]+$|^[0-9]{6,}$/.test(x))?ps:[ps.join('')]}).filter(Boolean);
 const searching=()=>terms().length>0;
@@ -690,7 +698,7 @@ function rowHTML(r){const s=stage(r.os),c=ctl(r.os),on=sel.has(r.os);let tags=(e
   b+=`<button class="b-go" data-open="${esc(r.os)}" aria-label="Detalhes e observação">${c.obs?'📝':'⋯'}</button>`;
   const ondeL=s==='afazer'?ondeHTML(ondeEq(r))+outrasHTML(r):'';
   return`<div class="os${on?' sel':''}${corLinha(r)}${flash.has(r.os)?' flash':''}" style="--c:${ST[s].c}"><input type="checkbox" class="ck" data-sel="${esc(r.os)}"${on?' checked':''} aria-label="Selecionar OS ${esc(r.os)}"><div class="t" data-open="${esc(r.os)}"><span class="tagid">${esc(r.tag||'sem TAG')}</span><b>${esc(r.equip)}</b><span class="tags">${tags}</span><div class="l2">OS ${esc(r.os)} · ${esc([r.modelo,r.fab].filter(Boolean).join(' '))}${r.serie?' · série '+esc(r.serie):''}${r.pat?' · pat. '+esc(r.pat):''} · aberta ${esc((r.abert||'').slice(0,10))}${(()=>{const d=dias(r.abert);return d!=null&&d>30?` <b style="color:${d>180?'var(--red)':'var(--amber)'}">(há ${d} dias)</b>`:''})()}</div>${ondeL}${c.corr?`<div class="corr">⚠ ${esc(c.corr.motivo)}</div>`:''}${c.obs?`<div class="obs">📝 ${esc(c.obs)}</div>`:''}</div><div class="acts">${b}</div></div>`}
-function renderRegistrar(k){renderPipe(k);opts('fEquip','equip','Todos os equipamentos');{const sS=$('fSetor'),v=sS.value,vals=[...new Set(REL.map(r=>r.setor).filter(Boolean))].sort(porNome),gC=vals.filter(x=>locDe(x)==='cias'),gF=vals.filter(x=>locDe(x)==='fora'),o=x=>`<option${x===v?' selected':''}>${esc(x)}</option>`;sS.innerHTML='<option value="">Todos os setores</option>'+optLoc(vals,v,fLoc);if(v&&![...sS.options].some(x=>x.value===v))sS.value=''}
+function renderRegistrar(k){renderPipe(k);{const se=$('fSetor').value;opts('fEquip','equip','Todos os equipamentos',REL.filter(r=>(!se||r.setor===se)&&(fLoc==='todos'||locDe(r.setor)===fLoc)))}{const sS=$('fSetor'),v=sS.value,vals=[...new Set(REL.map(r=>r.setor).filter(Boolean))].sort(porNome),gC=vals.filter(x=>locDe(x)==='cias'),gF=vals.filter(x=>locDe(x)==='fora'),o=x=>`<option${x===v?' selected':''}>${esc(x)}</option>`;sS.innerHTML='<option value="">Todos os setores</option>'+optLoc(vals,v,fLoc);if(v&&![...sS.options].some(x=>x.value===v))sS.value=''}
   const want0=searching()||fCorr||fMulti||fTent||fInv||fOut?STG.todas:STG[fStage],ns=REL.filter(r=>baseFilter(r,true)&&want0.includes(stage(r.os))),nA=ns.filter(r=>r.sit==='Aberta').length,nP=ns.filter(r=>r.sit==='Pendente').length,base=REL.filter(r=>baseFilter(r));
   {const nt={'':0,cal:0,prev:0,se:0};for(const r of REL.filter(r=>{const k=fTipo;fTipo='';const ok=baseFilter(r);fTipo=k;return ok})){nt['']++;nt[tipoK(r)]++}
    $('segTipo').innerHTML=[['','Todos os tipos'],['cal','Calibração'],['prev','Preventiva'],['se','Seg. elétrica']].map(([v,l])=>`<button data-tipo="${v}" class="${fTipo===v?'on':''}">${l}<b>${nt[v]}</b></button>`).join('');
@@ -1091,6 +1099,27 @@ function exportRel(){if(typeof XLSX==='undefined'){toast('O gerador de Excel nã
   const it=recItens(m).filter(x=>B.includes(x.r));XLSX.utils.book_append_sheet(wb,xSheet(tentRows(it,m),TENT_COLS),'Tentativas '+mesLabel(m).replace('/','-'));
   salvarXlsx(wb,`Relatorio_OS_${pTipo?TIPOS[pTipo].sh:'TODAS'}_${pMan}_${today()}.xlsx`)}
 $('pXls').onclick=exportRel;$('oXls').onclick=exportTent;
+
+/* ---------- seletores com pesquisa (setores / equipamentos) ---------- */
+function ssFold(x){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+function makeSearchable(sel,ph){if(!sel||sel.dataset.ss)return;sel.dataset.ss='1';const w=document.createElement('div');w.className='ss';w.style.cssText=sel.getAttribute('style')||'';sel.parentNode.insertBefore(w,sel);w.appendChild(sel);sel.classList.add('ssNat');
+  const b=document.createElement('button');b.type='button';b.className='ssBtn';w.appendChild(b);const pn=document.createElement('div');pn.className='ssPan';pn.innerHTML=`<input type="search" class="ssIn" placeholder="${ph}"><div class="ssList"></div>`;w.appendChild(pn);
+  const inp=pn.querySelector('.ssIn'),list=pn.querySelector('.ssList');let act=-1;
+  const lab=()=>{const o=sel.options[sel.selectedIndex];b.innerHTML=`<span>${o?esc(o.text):''}</span><i>▾</i>`;b.classList.toggle('val',!!sel.value)};
+  const items=()=>{const out=[];for(const ch of sel.children){if(ch.tagName==='OPTGROUP'){out.push({g:ch.label});for(const o of ch.children)out.push({v:o.value,t:o.text})}else out.push({v:ch.value,t:ch.text})}return out};
+  const draw=()=>{const q=ssFold(inp.value.trim()),all=items();let html='',n=0,lastG=null;for(const x of all){if(x.g!==undefined){lastG=x.g;continue}if(q&&x.v&&!ssFold(x.t).includes(q))continue;if(q&&!x.v)continue;if(lastG){html+=`<div class="ssG">${esc(lastG)}</div>`;lastG=null}
+      const t=q?esc(x.t).replace(new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','i'),'<mark>$1</mark>'):esc(x.t);html+=`<div class="ssO${x.v===sel.value?' on':''}" data-v="${esc(x.v)}" data-i="${n++}">${x.v?t:'<b>'+t+'</b>'}</div>`}
+    list.innerHTML=html||'<div class="ssE">Nada encontrado</div>';act=-1};
+  const open=()=>{document.querySelectorAll('.ss.on').forEach(x=>{if(x!==w)x.classList.remove('on')});w.classList.add('on');inp.value='';draw();setTimeout(()=>inp.focus(),20);const o=list.querySelector('.ssO.on');if(o)o.scrollIntoView({block:'nearest'})};
+  const close=()=>w.classList.remove('on');
+  const pick=v=>{sel.value=v;lab();close();sel.dispatchEvent(new Event('change',{bubbles:true}))};
+  b.onclick=e=>{e.stopPropagation();w.classList.contains('on')?close():open()};
+  inp.oninput=draw;inp.onkeydown=e=>{const os=[...list.querySelectorAll('.ssO')];if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();act=Math.max(0,Math.min(os.length-1,act+(e.key==='ArrowDown'?1:-1)));os.forEach((o,i)=>o.classList.toggle('act',i===act));os[act]&&os[act].scrollIntoView({block:'nearest'})}else if(e.key==='Enter'){e.preventDefault();const o=os[act>=0?act:(inp.value.trim()?os.findIndex(x=>x.dataset.v):-1)];if(o)pick(o.dataset.v)}else if(e.key==='Escape')close()};
+  list.onclick=e=>{const o=e.target.closest('.ssO');if(o){e.stopPropagation();pick(o.dataset.v)}};pn.onclick=e=>e.stopPropagation();
+  new MutationObserver(lab).observe(sel,{childList:true,subtree:true});sel.addEventListener('change',lab);const d=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');Object.defineProperty(sel,'value',{get(){return d.get.call(this)},set(v){d.set.call(this,v);lab()},configurable:true});lab()}
+document.addEventListener('click',()=>document.querySelectorAll('.ss.on').forEach(x=>x.classList.remove('on')));
+[['fSetor','Pesquisar setor…'],['fEquip','Pesquisar equipamento…'],['oSetor','Pesquisar setor…'],['oEquip','Pesquisar equipamento…'],['cvSetor','Pesquisar setor…'],['cvEquip','Pesquisar equipamento…'],['dpSetor','Pesquisar setor…']].forEach(([id,ph])=>makeSearchable($(id),ph));
+
 
 /* ---------- relação de equipamentos para busca (imprimir o que está na tela) ---------- */
 let LASTG=new Map();
